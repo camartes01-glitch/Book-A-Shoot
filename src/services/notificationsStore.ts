@@ -261,6 +261,7 @@ function mapBackendNotification(n: BackendNotification): AppNotification {
     "draft_resume_nudge",
     "draft_followup_nudge",
     "marketing_nudge",
+    "support_ticket",
   ]);
   if (n.type && CANONICAL_TYPES.has(n.type)) {
     const canonicalType = (n.type === "new_match" ? "new_search_dispatched" : n.type) as AppNotification["type"];

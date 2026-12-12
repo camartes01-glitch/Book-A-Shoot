@@ -74,6 +74,8 @@ export function categoryForType(type: AppNotificationType | undefined): AppNotif
 }
 
 export function isPaymentRelated(input: { type?: string; title?: string; body?: string }): boolean {
+  // A support reply may mention a payment; the customer must still see it
+  if (input.type === "support_ticket") return false;
   const haystack = `${input.type || ""} ${input.title || ""} ${input.body || ""}`.toLowerCase();
   return /\bpayment|razorpay|invoice|\bpaid\b|payout|refund/.test(haystack);
 }

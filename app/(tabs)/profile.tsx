@@ -34,7 +34,8 @@ import {
 import { ScreenContainer } from "@/src/components/ScreenContainer";
 import { useAppStore } from "@/src/state/AppProvider";
 import { colors, spacing } from "@/src/constants/theme";
-import { submitUserFeedback } from "@/src/services/feedbackApi";
+import { createSupportTicket } from "@/src/services/supportApi";
+import { SupportBoxes } from "@/src/components/SupportBoxes";
 import { openAppStoreReview } from "@/src/utils/storeReview";
 
 interface FAQItem {
@@ -110,6 +111,7 @@ export default function ProfileScreen() {
   const [sendingFeedback, setSendingFeedback] = useState(false);
   const [feedbackSent, setFeedbackSent] = useState(false);
   const [feedbackError, setFeedbackError] = useState("");
+  const [supportRefresh, setSupportRefresh] = useState(0);
 
   // Delete account state
   const [showDeleteAccount, setShowDeleteAccount] = useState(false);
@@ -215,14 +217,9 @@ export default function ProfileScreen() {
     setSendingFeedback(true);
     setFeedbackError("");
     try {
-      await submitUserFeedback({
-        name: profile?.name || "Customer",
-        email: profile?.email || "anonymous@bookashoot.online",
-        phone: profile?.mobile,
-        category: feedbackType,
-        message: feedbackText.trim(),
-      });
+      await createSupportTicket({ category: `Feedback - ${feedbackType}`, message: feedbackText });
       setFeedbackSent(true);
+      setSupportRefresh((value) => value + 1);
     } catch (err: any) {
       setFeedbackError(err?.message || "Could not send feedback. Please try again.");
     } finally {
@@ -388,9 +385,9 @@ export default function ProfileScreen() {
                   )}
 
                   {profile?.email ? (
-                    <View style={styles.contactChip}>
+                    <View style={[styles.contactChip, styles.emailChip]}>
                       <Mail size={12} color={colors.primaryDark} />
-                      <Text style={styles.contactChipText} numberOfLines={1}>
+                      <Text style={[styles.contactChipText, styles.emailChipText]} numberOfLines={1}>
                         {profile.email}
                       </Text>
                     </View>
@@ -417,7 +414,7 @@ export default function ProfileScreen() {
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.sectionTitle}>Contact Customer Care</Text>
-              <Text style={styles.sectionSubtitle}>Call, WhatsApp & Email assistance</Text>
+              <Text style={styles.sectionSubtitle}>Call, WhatsApp, Email & Report</Text>
             </View>
           </View>
           {showContactCare ? (
@@ -476,6 +473,8 @@ export default function ProfileScreen() {
                 <Text style={styles.contactCardValue}>+91 96032 15551</Text>
               </View>
             </Pressable>
+
+            <SupportBoxes refreshKey={supportRefresh} />
           </View>
         ) : null}
       </View>
@@ -538,7 +537,7 @@ export default function ProfileScreen() {
                 </View>
                 <Text style={styles.feedbackSuccessTitle}>Thank you for your feedback!</Text>
                 <Text style={styles.feedbackSuccessText}>
-                  Your message has been delivered to info@bookashoot.online. Our core product team reviews every suggestion.
+                  Our team has received it. Replies appear under Contact Customer Care, and we will notify you.
                 </Text>
                 <Pressable
                   style={styles.feedbackResetBtn}
@@ -933,6 +932,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 8,
+  },
+  emailChip: {
+    maxWidth: "100%",
+  },
+  emailChipText: {
+    flexShrink: 1,
   },
   contactChipText: {
     fontSize: 12,

@@ -64,6 +64,7 @@ type AppContextValue = {
   login: (emailOrPhone: string, password: string) => Promise<void>;
   signup: (input: { name: string; email: string; phone: string; password: string }) => Promise<void>;
   loginWithGoogle: (idToken: string, nonce?: string) => Promise<CustomerProfile>;
+  loginWithApple: (credential: Parameters<typeof authApi.loginWithApple>[0]) => Promise<CustomerProfile>;
   logout: () => Promise<void>;
   deleteAccount: () => Promise<void>;
   updateProfile: (patch: Partial<CustomerProfile>) => Promise<void>;
@@ -362,11 +363,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       try {
         const candidate = await getPendingReviewBooking(bookings);
         const candidateId = candidate ? candidate.remoteBookingId || candidate.bookingId : "";
-        if (!cancelled && candidate && candidateId && !promptedReviewIdsRef.current.has(candidateId)) {
-          promptedReviewIdsRef.current.add(candidateId);
+        // Ask at most once each time the app is opened, so rating one shoot never opens the next
+        if (!cancelled && candidate && candidateId && promptedReviewIdsRef.current.size === 0) {
           // Subtle delay so screen transition finishes before slider appears
           setTimeout(() => {
-            if (!cancelled) setPendingReviewBooking(candidate);
+            if (cancelled || promptedReviewIdsRef.current.size > 0) return;
+            promptedReviewIdsRef.current.add(candidateId);
+            setPendingReviewBooking(candidate);
           }, 1200);
         }
       } catch {
@@ -415,6 +418,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const loginWithGoogle = useCallback(
     async (idToken: string, nonce?: string) => {
       const result = await authApi.loginWithGoogle(idToken, nonce);
+      setProfile(result);
+      await adoptAuthenticatedBookings(result.customerId);
+      void maybeSendWelcomeNotification(result);
+      return result;
+    },
+    [adoptAuthenticatedBookings],
+  );
+
+  const loginWithApple = useCallback(
+    async (credential: Parameters<typeof authApi.loginWithApple>[0]) => {
+      const result = await authApi.loginWithApple(credential);
       setProfile(result);
       await adoptAuthenticatedBookings(result.customerId);
       void maybeSendWelcomeNotification(result);
@@ -804,6 +818,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       login,
       signup,
       loginWithGoogle,
+      loginWithApple,
       logout,
       deleteAccount,
       updateProfile: updateProfileFn,
@@ -850,6 +865,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       login,
       signup,
       loginWithGoogle,
+      loginWithApple,
       logout,
       deleteAccount,
       updateProfileFn,

@@ -6,6 +6,7 @@ import { WizardScreen } from "@/src/components/WizardScreen";
 import { Button, Card, Muted, SectionTitle } from "@/src/components/ui";
 import { BookingSuccessModal } from "@/src/components/BookingSuccessModal";
 import { useAppStore } from "@/src/state/AppProvider";
+import { needsPhoneForBooking, PhoneNeededModal } from "@/src/components/PhoneNeededModal";
 import { selectedPackageQuote } from "@/src/engine/pricing";
 import { formatDateLong, formatInr, formatInrRange, formatPackageOverallLabel, formatTime12h } from "@/src/utils/format";
 import { durationMinutes, formatDuration } from "@/src/utils/dateTime";
@@ -78,6 +79,7 @@ export default function ConfirmBookingScreen() {
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [fetchingMatches, setFetchingMatches] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [askPhone, setAskPhone] = useState(false);
   const submittingRef = useRef(false);
   const [successData, setSuccessData] = useState<{
     bookingId: string;
@@ -150,6 +152,10 @@ export default function ConfirmBookingScreen() {
     }
     if (editingSentRequest) {
       void onUpdateRequest();
+      return;
+    }
+    if (needsPhoneForBooking(profile.mobile)) {
+      setAskPhone(true);
       return;
     }
     // One dispatch at a time: a double tap must never send the request twice
@@ -519,6 +525,7 @@ export default function ConfirmBookingScreen() {
           }
         }}
       />
+      <PhoneNeededModal visible={askPhone} onClose={() => setAskPhone(false)} />
     </WizardScreen>
   );
 }

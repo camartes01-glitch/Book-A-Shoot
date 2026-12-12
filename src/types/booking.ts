@@ -361,7 +361,8 @@ export type AppNotificationType =
   | "reminder"
   | "match"
   | "new_review"
-  | "review";
+  | "review"
+  | "support_ticket";
 
 export type AppNotification = {
   id: string;

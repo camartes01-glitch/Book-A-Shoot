@@ -85,6 +85,10 @@ function draftResumeRoute(n: AppNotification, bookings: Booking[]): ResolvedRout
  * precomputed `data.resumeRoute`.
  */
 export function resolveNotificationRoute(n: AppNotification, bookings: Booking[] = []): ResolvedRoute {
+  if (n.type === "support_ticket") {
+    const ticketId = str(n.data?.ticket_id);
+    return ticketId ? { pathname: "/support/[ticketId]", params: { ticketId } } : NOTIFICATIONS_ROUTE;
+  }
   if (isChatType(n)) return chatRoute(n);
 
   switch (n.type) {

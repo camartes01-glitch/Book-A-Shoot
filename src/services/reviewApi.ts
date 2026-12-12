@@ -110,7 +110,7 @@ export async function getPendingReviewBooking(bookings: Booking[]): Promise<Book
     if (!confirmedVendor) continue;
 
     // Check if already reviewed on server or locally
-    if (b.reviewSubmitted || (b as any).review_submitted || (b as any).client_review_submitted) {
+    if (b.reviewSubmitted || (b as any).client_review_submitted) {
       void markBookingReviewed(bId);
       continue;
     }

@@ -3,7 +3,7 @@
     "name": "BOOK A SHOOT",
     "slug": "book-a-shoot",
     "owner": "camartes01",
-    "version": "1.1.6",
+    "version": "1.1.7",
     "orientation": "portrait",
     "icon": "./assets/images/applogo.png",
     "scheme": "camartescustomer",
@@ -11,7 +11,8 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.camartes.customer",
-      "buildNumber": "14",
+      "buildNumber": "15",
+      "usesAppleSignIn": true,
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Camartes uses your location to find your event address and match nearby photographers and videographers.",
         "ITSAppUsesNonExemptEncryption": false
@@ -23,7 +24,7 @@
     },
     "android": {
       "package": "com.camartes.customer",
-      "versionCode": 14,
+      "versionCode": 16,
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
@@ -79,6 +80,7 @@
       ],
       "@react-native-community/datetimepicker",
       "expo-web-browser",
+      "expo-apple-authentication",
       [
         "@react-native-google-signin/google-signin",
         {

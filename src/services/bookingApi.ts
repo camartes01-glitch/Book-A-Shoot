@@ -251,6 +251,7 @@ function remoteOnlyBooking(customerId: string, remote: ReturnType<typeof parseRe
     assigned_photographers: remote.assignedPhotographers,
     eventType: remote.eventType,
     eventName: remote.eventType,
+    reviewSubmitted: remote.reviewSubmitted,
   };
 }
 

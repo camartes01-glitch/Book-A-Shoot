@@ -16,6 +16,7 @@ import { Stepper } from "@/src/components/Stepper";
 import { DateField, TimeField } from "@/src/components/DateField";
 import { PlaceAutocompleteField } from "@/src/components/PlaceAutocompleteField";
 import { useAppStore } from "@/src/state/AppProvider";
+import { needsPhoneForBooking, PhoneNeededModal } from "@/src/components/PhoneNeededModal";
 import { discardReelsDraft, fetchCamReelsPricing } from "@/src/services/reelsBookingApi";
 import { sendReelsRequest } from "@/src/services/reelsBookingApi";
 import { validateReelsInput, type ReelsBookingInput } from "@/src/domain/reelsRequest";
@@ -64,6 +65,7 @@ export default function CamReelsBookingScreen() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
+  const [askPhone, setAskPhone] = useState(false);
   // Failed-attempt draft id: reused on retry with the same details (no duplicate requests).
   const draftRef = useRef<{ id: string; key: string } | null>(null);
   const sentRef = useRef(false);
@@ -123,6 +125,10 @@ export default function CamReelsBookingScreen() {
       setErrors(Object.fromEntries(issues.map((i) => [i.field, i.message])));
       const firstStep = STEP_FIELDS.findIndex((fields) => fields.includes(issues[0].field));
       if (firstStep >= 0) setStep(firstStep);
+      return;
+    }
+    if (needsPhoneForBooking(profile.mobile)) {
+      setAskPhone(true);
       return;
     }
     const full = input as ReelsBookingInput;
@@ -338,6 +344,7 @@ export default function CamReelsBookingScreen() {
         ) : null}
 
       </View>
+      <PhoneNeededModal visible={askPhone} onClose={() => setAskPhone(false)} />
     </ScreenContainer>
   );
 }

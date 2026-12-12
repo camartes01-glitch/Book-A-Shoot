@@ -17,6 +17,7 @@ import { ScreenContainer } from "@/src/components/ScreenContainer";
 import { BookAShootLogo } from "@/src/components/BookAShootLogo";
 import { Button, Divider, Field, Muted } from "@/src/components/ui";
 import { GoogleSignInButton } from "@/src/components/GoogleSignInButton";
+import { AppleSignInButton, signInWithApple } from "@/src/components/AppleSignInButton";
 import { useAppStore } from "@/src/state/AppProvider";
 import { isDemoAuthMode } from "@/src/config/authMode";
 import { getDraftResumeRoute } from "@/src/domain/bookingRequest";
@@ -123,7 +124,7 @@ function OrangeLoadingAnimation({ message }: { message: string }) {
 }
 
 export default function LoginScreen() {
-  const { login, signup, ready, profile, activeDraft, loginWithGoogle } = useAppStore();
+  const { login, signup, ready, profile, activeDraft, loginWithGoogle, loginWithApple } = useAppStore();
   const params = useLocalSearchParams<{ returnTo?: string; reauth?: string }>();
   const explicitReturn = Array.isArray(params.returnTo) ? params.returnTo[0] : params.returnTo;
   const isReauth = (Array.isArray(params.reauth) ? params.reauth[0] : params.reauth) === "1";
@@ -147,7 +148,8 @@ export default function LoginScreen() {
   useEffect(() => {
     if (ready && profile && !isReauth) {
       const hasMobile = Boolean(profile.mobile && profile.mobile.length >= 10);
-      if (!hasMobile) {
+      // iOS never asks for a number here; it is asked when a booking request is sent
+      if (!hasMobile && Platform.OS !== "ios") {
         router.replace({
           pathname: "/(auth)/complete-profile",
           params: { returnTo: returnTarget },
@@ -178,7 +180,7 @@ export default function LoginScreen() {
       const idToken = await signInWithGoogleNative();
       const authedProfile = await loginWithGoogle(idToken);
       const hasMobile = Boolean(authedProfile?.mobile && authedProfile.mobile.length >= 10);
-      if (!hasMobile) {
+      if (!hasMobile && Platform.OS !== "ios") {
         router.replace({
           pathname: "/(auth)/complete-profile",
           params: { returnTo: returnTarget },
@@ -196,6 +198,24 @@ export default function LoginScreen() {
     } finally {
       googleInFlight.current = false;
       if (!redirecting) setGoogleBusy(false);
+    }
+  };
+
+  const onAppleSignIn = async () => {
+    if (googleInFlight.current || googleBusy || loading) return;
+    googleInFlight.current = true;
+    setError("");
+    try {
+      const credential = await signInWithApple();
+      if (!credential) return;
+      setLoading(true);
+      await loginWithApple(credential);
+      router.replace(resolveAppRoute(returnTarget) as any);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not sign in with Apple.");
+    } finally {
+      googleInFlight.current = false;
+      setLoading(false);
     }
   };
 
@@ -325,13 +345,17 @@ export default function LoginScreen() {
             onChangeText={setEmail}
           />
           <Field
-            label="Mobile number (For Venue Coordination)"
+            label={Platform.OS === "ios" ? "Mobile number (optional)" : "Mobile number (For Venue Coordination)"}
             placeholder="98765 43210"
             keyboardType="phone-pad"
             maxLength={10}
             value={phone.replace(/\D/g, "").slice(0, 10)}
             onChangeText={(text) => setPhone(text.replace(/\D/g, "").slice(0, 10))}
-            hint="Required for your photographer to coordinate on-location arrival and venue access"
+            hint={
+              Platform.OS === "ios"
+                ? "You can add it later, when you send a booking request"
+                : "Required for your photographer to coordinate on-location arrival and venue access"
+            }
           />
           <Field
             label="Password"
@@ -349,7 +373,7 @@ export default function LoginScreen() {
               loading ||
               !name.trim() ||
               !email.includes("@") ||
-              phone.replace(/\D/g, "").length !== 10 ||
+              (phone.replace(/\D/g, "").length !== 10 && !(Platform.OS === "ios" && !phone)) ||
               signupPassword.length < 8
             }
           />
@@ -367,6 +391,7 @@ export default function LoginScreen() {
           setMode((current) => (current === "signin" ? "signup" : "signin"));
         }}
       />
+      <AppleSignInButton onPress={() => void onAppleSignIn()} />
       <GoogleSignInButton
         label="Continue with Google"
         disabled={loading || googleBusy}

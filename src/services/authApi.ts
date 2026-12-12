@@ -3,6 +3,7 @@
  * when AUTH_MODE is REAL. DEMO mode uses local accounts and never calls
  * Camartes auth APIs. Tokens are stored on-device and never logged.
  */
+import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { CustomerProfile, EventLocation } from "@/src/types/booking";
 import { isDemoAuthMode } from "@/src/config/authMode";
@@ -224,7 +225,9 @@ export async function signup(input: { name: string; email: string; phone: string
   const name = input.name.trim();
   const email = input.email.trim();
   const phone = input.phone.replace(/\D/g, "").slice(-10);
-  if (!name || !EMAIL_PATTERN.test(email) || phone.length !== 10 || input.password.length < 8) {
+  // Apple does not allow requiring a number at signup; on iOS it is asked when a booking is sent
+  const phoneOk = phone.length === 10 || (Platform.OS === "ios" && phone.length === 0);
+  if (!name || !EMAIL_PATTERN.test(email) || !phoneOk || input.password.length < 8) {
     throw new CamartesApiError("Enter your name, a valid email, a 10-digit mobile number, and a password of at least 8 characters.", 400);
   }
   signupInFlight = (async () => {
@@ -279,6 +282,32 @@ export async function loginWithGoogle(idToken: string, nonce?: string): Promise<
     googleLoginInFlight = null;
   });
   return googleLoginInFlight;
+}
+
+/** Sign in with Apple, verified by the Camartes backend (POST /api/auth/apple). */
+export async function loginWithApple(credential: {
+  identityToken: string;
+  nonce: string;
+  authorizationCode?: string;
+  fullName?: string;
+}): Promise<CustomerProfile> {
+  if (isDemoAuthMode()) {
+    throw new CamartesApiError("Apple sign-in is not available right now.", 503);
+  }
+  const payload = await camartesFetch<unknown>(
+    "/api/auth/apple",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        identity_token: credential.identityToken,
+        nonce: credential.nonce,
+        authorization_code: credential.authorizationCode,
+        full_name: credential.fullName,
+      }),
+    },
+    { auth: false, requireAuth: false },
+  );
+  return profileAfterAuth(payload);
 }
 
 export async function restoreSession(): Promise<CustomerProfile | null> {

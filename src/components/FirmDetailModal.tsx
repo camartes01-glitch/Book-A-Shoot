@@ -60,7 +60,7 @@ function getInitials(name: string): string {
 }
 
 
-function InstagramIcon({ size = 16, color = "#E1306C" }: { size?: number; color?: string }) {
+function InstagramIcon({ size = 16, color = "#EA580C" }: { size?: number; color?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <Rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
@@ -70,7 +70,7 @@ function InstagramIcon({ size = 16, color = "#E1306C" }: { size?: number; color?
   );
 }
 
-function YouTubeIcon({ size = 16, color = "#DC2626" }: { size?: number; color?: string }) {
+function YouTubeIcon({ size = 16, color = "#EA580C" }: { size?: number; color?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19.1c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.43z" />
@@ -79,7 +79,7 @@ function YouTubeIcon({ size = 16, color = "#DC2626" }: { size?: number; color?: 
   );
 }
 
-function FacebookIcon({ size = 16, color = "#1877F2" }: { size?: number; color?: string }) {
+function FacebookIcon({ size = 16, color = "#EA580C" }: { size?: number; color?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
@@ -504,9 +504,9 @@ export function FirmDetailModal({
             {/* Portfolio Showcase Section */}
             <View style={styles.cardSection}>
               <View style={styles.sectionHeaderRow}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <View style={styles.sectionHeaderTitle}>
                   <Images size={16} color="#EA580C" />
-                  <Text style={styles.sectionTitle}>Portfolio Showcase</Text>
+                  <Text style={[styles.sectionTitle, { flexShrink: 1 }]}>Portfolio Showcase</Text>
                 </View>
                 {hasAccepted || isConfirmed ? (
                   <View style={styles.publicBadge}>
@@ -577,9 +577,9 @@ export function FirmDetailModal({
             {/* Social Media & Online Portfolio Section - Unlocks ONLY upon acceptance */}
             <View style={styles.cardSection}>
               <View style={styles.sectionHeaderRow}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <View style={styles.sectionHeaderTitle}>
                   <Globe size={16} color="#EA580C" />
-                  <Text style={styles.sectionTitle}>Social Media & Online Portfolio</Text>
+                  <Text style={[styles.sectionTitle, { flexShrink: 1 }]}>Social Media & Online Portfolio</Text>
                 </View>
                 {isSocialUnlocked ? (
                   <View style={styles.unlockedBadge}>
@@ -608,9 +608,9 @@ export function FirmDetailModal({
                           accessibilityRole="button"
                           accessibilityLabel="Open Instagram Profile"
                         >
-                          <InstagramIcon size={15} color="#E1306C" />
+                          <InstagramIcon size={15} color="#EA580C" />
                           <Text style={styles.instagramBtnText} numberOfLines={1}>Instagram</Text>
-                          <ExternalLink size={12} color="#E1306C" />
+                          <ExternalLink size={12} color="#EA580C" />
                         </Pressable>
                       ) : null}
 
@@ -621,9 +621,9 @@ export function FirmDetailModal({
                           accessibilityRole="button"
                           accessibilityLabel="Open YouTube Channel"
                         >
-                          <YouTubeIcon size={15} color="#DC2626" />
+                          <YouTubeIcon size={15} color="#EA580C" />
                           <Text style={styles.youtubeBtnText} numberOfLines={1}>YouTube</Text>
-                          <ExternalLink size={12} color="#DC2626" />
+                          <ExternalLink size={12} color="#EA580C" />
                         </Pressable>
                       ) : null}
 
@@ -634,9 +634,9 @@ export function FirmDetailModal({
                           accessibilityRole="button"
                           accessibilityLabel="Open Facebook Page"
                         >
-                          <FacebookIcon size={15} color="#1877F2" />
+                          <FacebookIcon size={15} color="#EA580C" />
                           <Text style={styles.facebookBtnText} numberOfLines={1}>Facebook</Text>
-                          <ExternalLink size={12} color="#1877F2" />
+                          <ExternalLink size={12} color="#EA580C" />
                         </Pressable>
                       ) : null}
 
@@ -647,9 +647,9 @@ export function FirmDetailModal({
                           accessibilityRole="button"
                           accessibilityLabel="Open Website or Portfolio"
                         >
-                          <Globe size={15} color="#0284C7" />
+                          <Globe size={15} color="#EA580C" />
                           <Text style={styles.websiteBtnText} numberOfLines={1}>Website</Text>
-                          <ExternalLink size={12} color="#0284C7" />
+                          <ExternalLink size={12} color="#EA580C" />
                         </Pressable>
                       ) : null}
                     </View>
@@ -1146,6 +1146,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
+  },
+  sectionHeaderTitle: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
   },
   publicBadge: {
     backgroundColor: "#EFF6FF",
@@ -1259,39 +1266,39 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   instagramBtn: {
-    backgroundColor: "#FDF2F8",
-    borderColor: "#FBCFE8",
+    backgroundColor: "#FFF7ED",
+    borderColor: "#FED7AA",
   },
   instagramBtnText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#BE185D",
+    color: "#EA580C",
   },
   youtubeBtn: {
-    backgroundColor: "#FEF2F2",
-    borderColor: "#FECACA",
+    backgroundColor: "#FFF7ED",
+    borderColor: "#FED7AA",
   },
   youtubeBtnText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#DC2626",
+    color: "#EA580C",
   },
   facebookBtn: {
-    backgroundColor: "#EFF6FF",
-    borderColor: "#DBEAFE",
+    backgroundColor: "#FFF7ED",
+    borderColor: "#FED7AA",
   },
   facebookBtnText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#1D4ED8",
+    color: "#EA580C",
   },
   websiteBtn: {
-    backgroundColor: "#F0F9FF",
-    borderColor: "#E0F2FE",
+    backgroundColor: "#FFF7ED",
+    borderColor: "#FED7AA",
   },
   websiteBtnText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#0369A1",
+    color: "#EA580C",
   },
 });

@@ -1407,8 +1407,9 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     right: 0,
-    height: "100%",
-    aspectRatio: 2172 / 724,
+    // Explicit size: phones otherwise keep the picture's own 2172px width and zoom into it
+    width: (180 * 2172) / 724,
+    height: 180,
   },
   reelsScrim: { position: "absolute", top: 0, bottom: 0, left: 0, right: 0, zIndex: 1 },
   reelsBtn: { alignSelf: "flex-start", marginTop: 4 },

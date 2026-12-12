@@ -581,7 +581,11 @@ export function parseRemoteBookingRow(payload: unknown): RemoteBookingSnapshot |
     searchWindowClosed: typeof row.search_window_closed === "boolean" ? row.search_window_closed : undefined,
     canSearchAgain: typeof row.can_search_again === "boolean" ? row.can_search_again : undefined,
     lastEditedAt: stringField(row, ["last_edited_at"]),
-    reviewSubmitted: row.review_submitted === true || row.client_review_submitted === true || undefined,
+    // review_submitted alone may also mean the photographer rated the customer, which must not count
+    reviewSubmitted:
+      row.client_review_submitted === true ||
+      (row.review_submitted === true && row.provider_review_submitted !== true) ||
+      undefined,
   };
 }
 
