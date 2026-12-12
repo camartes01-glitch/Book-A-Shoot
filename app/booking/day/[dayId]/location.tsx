@@ -12,6 +12,7 @@ import { Check, ChevronDown, LocateFixed, MapPin } from "lucide-react-native";
 import { WizardScreen } from "@/src/components/WizardScreen";
 import { Button, Card, Field, Muted, SectionTitle } from "@/src/components/ui";
 import { PlaceAutocompleteField } from "@/src/components/PlaceAutocompleteField";
+import { hasPhone, PhoneField } from "@/src/components/PhoneField";
 import { useAppStore } from "@/src/state/AppProvider";
 import { normalizeRouteParam, safeBack } from "@/src/utils/routeParam";
 import { getCurrentLocationDetails } from "@/src/services/placesApi";
@@ -23,7 +24,10 @@ export default function LocationPickerScreen() {
   const params = useLocalSearchParams<{ dayId: string | string[]; mode?: string }>();
   const isEditMode = params.mode === "edit";
   const dayId = normalizeRouteParam(params.dayId);
-  const { activeDraft, updateDay } = useAppStore();
+  const { activeDraft, updateDay, profile, updateProfile } = useAppStore();
+  // Asked only when the account has no number yet
+  const needsPhone = Boolean(profile) && !hasPhone(profile?.mobile);
+  const [phone, setPhone] = useState("");
   const day =
     activeDraft?.days.find((d) => d.dayId === dayId) ??
     (activeDraft?.days.length === 1 ? activeDraft.days[0] : undefined);
@@ -109,9 +113,12 @@ export default function LocationPickerScreen() {
       return;
     }
 
+    if (needsPhone && phone.length !== 10) return;
+
     setLocationError(null);
     setSaving(true);
     try {
+      if (needsPhone) await updateProfile({ mobile: phone });
       // Single atomic, serialized save (see bookingStore). If the stored copy
       // is missing it self-heals from the in-memory draft, so a valid address
       // can no longer be rejected.
@@ -151,7 +158,7 @@ export default function LocationPickerScreen() {
           label="Confirm location"
           onPress={onConfirm}
           loading={saving}
-          disabled={!selected?.formattedAddress?.trim() || saving}
+          disabled={!selected?.formattedAddress?.trim() || saving || (needsPhone && phone.length !== 10)}
           flex={1}
         />
       }
@@ -267,6 +274,12 @@ export default function LocationPickerScreen() {
               onChangeText={(v) => setSelected((prev) => (prev ? { ...prev, state: v } : prev))}
             />
           </View>
+        </Card>
+      ) : null}
+
+      {selected?.formattedAddress && needsPhone ? (
+        <Card>
+          <PhoneField value={phone} onChange={setPhone} onFocus={() => setIsEditingAddress(true)} />
         </Card>
       ) : null}
     </WizardScreen>

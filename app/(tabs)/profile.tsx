@@ -36,6 +36,7 @@ import { useAppStore } from "@/src/state/AppProvider";
 import { colors, spacing } from "@/src/constants/theme";
 import { createSupportTicket } from "@/src/services/supportApi";
 import { SupportBoxes } from "@/src/components/SupportBoxes";
+import { PHONE_REASON } from "@/src/components/PhoneField";
 import { openAppStoreReview } from "@/src/utils/storeReview";
 
 interface FAQItem {
@@ -392,6 +393,7 @@ export default function ProfileScreen() {
                       </Text>
                     </View>
                   ) : null}
+                  {!profile?.mobile ? <Text style={styles.phoneReason}>{PHONE_REASON}</Text> : null}
                 </>
               )}
             </View>
@@ -932,6 +934,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 8,
+  },
+  phoneReason: {
+    width: "100%",
+    fontSize: 11.5,
+    lineHeight: 16,
+    color: colors.muted,
   },
   emailChip: {
     maxWidth: "100%",

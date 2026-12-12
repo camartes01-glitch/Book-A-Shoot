@@ -16,6 +16,7 @@ import { Stepper } from "@/src/components/Stepper";
 import { DateField, TimeField } from "@/src/components/DateField";
 import { PlaceAutocompleteField } from "@/src/components/PlaceAutocompleteField";
 import { useAppStore } from "@/src/state/AppProvider";
+import { hasPhone, PhoneField } from "@/src/components/PhoneField";
 import { needsPhoneForBooking, PhoneNeededModal } from "@/src/components/PhoneNeededModal";
 import { discardReelsDraft, fetchCamReelsPricing } from "@/src/services/reelsBookingApi";
 import { sendReelsRequest } from "@/src/services/reelsBookingApi";
@@ -46,7 +47,7 @@ import { colors, spacing } from "@/src/constants/theme";
 const STEPS = ["Plan", "When & where", "Review"] as const;
 
 export default function CamReelsBookingScreen() {
-  const { profile, refreshBookings } = useAppStore();
+  const { profile, refreshBookings, updateProfile } = useAppStore();
   const [step, setStep] = useState(0);
   const [prices, setPrices] = useState<ReelsPrices>(REELS_PRICES);
   const [monthlyPrice, setMonthlyPrice] = useState<number>(REELS_MONTHLY.price);
@@ -66,6 +67,8 @@ export default function CamReelsBookingScreen() {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
   const [askPhone, setAskPhone] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [phoneError, setPhoneError] = useState("");
   // Failed-attempt draft id: reused on retry with the same details (no duplicate requests).
   const draftRef = useRef<{ id: string; key: string } | null>(null);
   const sentRef = useRef(false);
@@ -106,13 +109,24 @@ export default function CamReelsBookingScreen() {
     [],
   ];
 
-  const goNext = () => {
+  const goNext = async () => {
     const issues = validateReelsInput(input, todayIso()).filter((i) => STEP_FIELDS[step].includes(i.field));
-    if (issues.length) {
+    const needsPhone = step === 1 && Boolean(profile) && !hasPhone(profile?.mobile);
+    const phoneMissing = needsPhone && phone.length !== 10;
+    setPhoneError(phoneMissing ? "Enter your 10-digit mobile number." : "");
+    if (issues.length || phoneMissing) {
       setErrors(Object.fromEntries(issues.map((i) => [i.field, i.message])));
       return;
     }
     setErrors({});
+    if (needsPhone) {
+      try {
+        await updateProfile({ mobile: phone });
+      } catch {
+        setPhoneError("Could not save your number. Please try again.");
+        return;
+      }
+    }
     setStep((s) => Math.min(s + 1, STEPS.length - 1));
   };
 
@@ -294,6 +308,16 @@ export default function CamReelsBookingScreen() {
                   }}
                 />
               )}
+              {location && profile && !hasPhone(profile.mobile) ? (
+                <PhoneField
+                  value={phone}
+                  onChange={(digits) => {
+                    setPhone(digits);
+                    setPhoneError("");
+                  }}
+                  error={phoneError}
+                />
+              ) : null}
             </Section>
 
             <Section title="Notes (optional)">

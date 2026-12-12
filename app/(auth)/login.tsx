@@ -353,7 +353,7 @@ export default function LoginScreen() {
             onChangeText={(text) => setPhone(text.replace(/\D/g, "").slice(0, 10))}
             hint={
               Platform.OS === "ios"
-                ? "You can add it later, when you send a booking request"
+                ? "Optional. Photography professionals use it to coordinate your shoot: timing, venue and arrival."
                 : "Required for your photographer to coordinate on-location arrival and venue access"
             }
           />
