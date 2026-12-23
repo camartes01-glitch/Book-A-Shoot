@@ -692,6 +692,27 @@ You must not use Book A Shoot to:
 21. collect another user's personal information without authorization;
 22. use Book A Shoot for activities unrelated to legitimate services where prohibited by us.
 
+34.1 ZERO TOLERANCE FOR OBJECTIONABLE CONTENT AND ABUSIVE USERS
+
+Book A Shoot has no tolerance for objectionable content or abusive users. This applies to messages, reviews, requests, profile details, images, and any other content shared through Book A Shoot.
+
+Objectionable content and abusive behaviour include:
+
+- threats, harassment, bullying, or hate speech;
+- sexual, obscene, or violent content;
+- discrimination against any person or group;
+- spam, scams, or misleading offers;
+- content that infringes the rights of others.
+
+How we keep Book A Shoot safe:
+
+- Report: every conversation and message has a report option. You can also report a problem from Account, then Customer care, then Report something.
+- Block: you can block any user from a conversation. Their messages disappear for you immediately, and our team is told so we can review the account.
+- Review: our team reviews reports within 24 hours.
+- Action: we remove objectionable content and may warn, suspend, or permanently remove any account that breaks these Terms.
+
+By creating an account or signing in, you agree to these rules.
+
 ---
 
 35. OFF-PLATFORM TRANSACTIONS
@@ -1189,4 +1210,4 @@ If you do not agree to these Terms, you must not use Book A Shoot.
 End of Terms & Conditions
 
 Effective Date: 29 September 2026
-Last Updated: 29 September 2026`;
+Last Updated: 23 December 2026`;

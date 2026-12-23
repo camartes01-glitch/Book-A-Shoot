@@ -15,7 +15,7 @@ import {
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
-import { ArrowLeft, CheckCheck, Lock, Phone, Send, Sparkles } from "lucide-react-native";
+import { ArrowLeft, Ban, CheckCheck, Flag, Lock, Phone, Send, Sparkles } from "lucide-react-native";
 import {
   fetchMessagesWithUser,
   fetchConversations,
@@ -23,9 +23,12 @@ import {
   getLocalThread,
   sendMessage,
   markConversationRead,
+  notifyMessagesChanged,
   subscribeMessages,
   type ChatMessage,
 } from "@/src/services/messagesApi";
+import { isUserBlocked, subscribeBlocked, syncBlocks, unblockUser } from "@/src/services/safetyApi";
+import { SafetySheet } from "@/src/components/SafetySheet";
 import { colors } from "@/src/constants/theme";
 import { normalizeRouteParam } from "@/src/utils/routeParam";
 import { useAppStore } from "@/src/state/AppProvider";
@@ -267,6 +270,39 @@ function ChatScreenInternal() {
 
   const flatListRef = useRef<FlatList<ChatMessage>>(null);
 
+  // Report and block (App Store guideline 1.2)
+  const [safetyOpen, setSafetyOpen] = useState(false);
+  const [safetyMessage, setSafetyMessage] = useState<{ id?: string | number; text: string } | undefined>(undefined);
+  const [blocked, setBlocked] = useState(false);
+
+  useEffect(() => {
+    if (!userId) return;
+    const check = () => {
+      void isUserBlocked(userId).then(setBlocked);
+    };
+    check();
+    void syncBlocks();
+    return subscribeBlocked(check);
+  }, [userId]);
+
+  const openSafety = (reported?: { id?: string | number; text: string }) => {
+    setSafetyMessage(reported);
+    setSafetyOpen(true);
+  };
+
+  const handleBlocked = () => {
+    // The chat disappears from the list and from this screen straight away
+    setMessages([]);
+    notifyMessagesChanged();
+    handleBack();
+  };
+
+  const handleUnblock = async () => {
+    await unblockUser(userId);
+    notifyMessagesChanged();
+    void loadMessages(true);
+  };
+
   const safeScrollToEnd = useCallback((animated = false) => {
     try {
       if (flatListRef.current && messages.length > 0) {
@@ -432,7 +468,10 @@ function ChatScreenInternal() {
             </View>
           ) : null}
 
-          <View
+          <Pressable
+            onLongPress={item.isMine ? undefined : () => openSafety({ id: item.id, text: item.message })}
+            delayLongPress={350}
+            accessibilityHint={item.isMine ? undefined : "Press and hold to report this message or block the sender"}
             style={[
               styles.bubble,
               item.isMine ? styles.bubbleMine : styles.bubbleOther,
@@ -459,7 +498,7 @@ function ChatScreenInternal() {
                 <CheckCheck size={13} color="rgba(255,255,255,0.85)" style={{ marginLeft: 3 }} />
               ) : null}
             </View>
-          </View>
+          </Pressable>
         </View>
       </View>
     );
@@ -500,7 +539,17 @@ function ChatScreenInternal() {
           </View>
         </View>
 
-        {recipientPhone && isAccepted ? (
+        <Pressable
+          style={[styles.callBtn, { marginRight: 8 }]}
+          onPress={() => openSafety()}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={`Report or block ${recipientName}`}
+        >
+          <Flag size={18} color={colors.primaryDark} />
+        </Pressable>
+
+        {recipientPhone && isAccepted && !blocked ? (
           <Pressable
             style={styles.callBtn}
             onPress={handleCall}
@@ -515,6 +564,27 @@ function ChatScreenInternal() {
         )}
       </View>
 
+      {blocked ? (
+        <View style={styles.blockedWrap}>
+          <Ban size={28} color={colors.primaryDark} />
+          <Text style={styles.blockedTitle}>You blocked {recipientName}</Text>
+          <Text style={styles.blockedSub}>
+            Their messages are hidden and you cannot message them. Unblock to chat again.
+          </Text>
+          <Pressable style={styles.errorReloadBtn} onPress={() => void handleUnblock()} accessibilityRole="button">
+            <Text style={styles.errorReloadText}>Unblock</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
+      <SafetySheet
+        visible={safetyOpen}
+        onClose={() => setSafetyOpen(false)}
+        target={{ userId, name: recipientName }}
+        message={safetyMessage}
+        onBlocked={handleBlocked}
+      />
+
       {!isAccepted ? (
         <View style={styles.lockedBanner}>
           <Lock size={14} color={colors.warning} />
@@ -525,7 +595,7 @@ function ChatScreenInternal() {
       ) : null}
 
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={[{ flex: 1 }, blocked && { display: "none" }]}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         keyboardVerticalOffset={Platform.OS === "ios" ? 10 : 0}
       >
@@ -754,6 +824,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  blockedWrap: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 28,
+    gap: 10,
+  },
+  blockedTitle: { fontSize: 17, fontWeight: "800", color: colors.text },
+  blockedSub: { fontSize: 13, color: colors.muted, textAlign: "center", lineHeight: 18, maxWidth: 280, marginBottom: 8 },
   lockedBanner: {
     flexDirection: "row",
     alignItems: "center",

@@ -29,6 +29,7 @@ import {
   subscribeMessages,
   type Conversation,
 } from "@/src/services/messagesApi";
+import { syncBlocks } from "@/src/services/safetyApi";
 import { useAppStore } from "@/src/state/AppProvider";
 import { colors, spacing } from "@/src/constants/theme";
 import {
@@ -113,6 +114,7 @@ export default function MessagesScreen() {
 
     // 2. Fetch fresh background updates from backend API
     try {
+      await syncBlocks();
       const list = await fetchConversations();
       setConversations(list.filter((c) => Boolean(c.lastMessage && c.lastMessage.trim().length > 0)));
     } catch {

@@ -8,6 +8,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { camartesFetch, getAuthToken } from "@/src/services/camartesClient";
 import { isDemoAuthMode } from "@/src/config/authMode";
+import { getBlockedIds } from "@/src/services/safetyApi";
 
 export type Conversation = {
   userId: string;
@@ -79,6 +80,11 @@ export function subscribeMessages(listener: MessageListener): () => void {
   return () => {
     messageListeners.delete(listener);
   };
+}
+
+/** Lets screens refresh their lists, for example right after the customer blocks someone. */
+export function notifyMessagesChanged(): void {
+  notifyMessageListeners();
 }
 
 function notifyMessageListeners(): void {
@@ -294,7 +300,9 @@ export async function fetchConversations(): Promise<Conversation[]> {
     // Non-blocking
   }
 
+  const blocked = await getBlockedIds();
   const merged = Array.from(mergedMap.values())
+    .filter((c) => !blocked.has(String(c.userId).toLowerCase()))
     .filter((c) => Boolean(c.lastMessage && c.lastMessage.trim().length > 0))
     .sort((a, b) => (b.lastMessageAt || "").localeCompare(a.lastMessageAt || ""));
 
@@ -304,6 +312,8 @@ export async function fetchConversations(): Promise<Conversation[]> {
 
 export async function fetchMessagesWithUser(userId: string): Promise<ChatMessage[]> {
   if (!userId || userId === "undefined" || userId === "null") return [];
+  // A blocked user's messages are never shown
+  if ((await getBlockedIds()).has(String(userId).toLowerCase())) return [];
 
   let myUserId = "";
   try {
@@ -477,6 +487,9 @@ export async function sendMessage(
   if (!text) {
     throw new Error("Message cannot be empty.");
   }
+  if ((await getBlockedIds()).has(String(recipientId).toLowerCase())) {
+    throw new Error("You have blocked this user. Unblock them to send a message.");
+  }
 
   let senderUid = "";
   try {
@@ -625,8 +638,14 @@ export async function getLocalConversations(): Promise<Conversation[]> {
     const raw = await AsyncStorage.getItem(STORAGE_CONVERSATIONS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as Conversation[];
+    const blocked = await getBlockedIds();
     return (parsed || []).filter(
-      (c) => c && c.userId && c.userId !== "undefined" && c.userId !== "null"
+      (c) =>
+        c &&
+        c.userId &&
+        c.userId !== "undefined" &&
+        c.userId !== "null" &&
+        !blocked.has(String(c.userId).toLowerCase()),
     );
   } catch {
     return [];
@@ -644,6 +663,7 @@ async function setLocalConversations(convs: Conversation[]): Promise<void> {
 
 export async function getLocalThread(userId: string): Promise<ChatMessage[]> {
   if (!userId || userId === "undefined" || userId === "null") return [];
+  if ((await getBlockedIds()).has(String(userId).toLowerCase())) return [];
   try {
     const raw = await AsyncStorage.getItem(`${STORAGE_THREAD_PREFIX}${userId}`);
     return raw ? (JSON.parse(raw) as ChatMessage[]) : [];

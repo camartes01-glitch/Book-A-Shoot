@@ -12,7 +12,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { ArrowLeft } from "lucide-react-native";
+import { ArrowLeft, Check } from "lucide-react-native";
 import { ScreenContainer } from "@/src/components/ScreenContainer";
 import { BookAShootLogo } from "@/src/components/BookAShootLogo";
 import { Button, Divider, Field, Muted } from "@/src/components/ui";
@@ -139,6 +139,8 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
   const [error, setError] = useState("");
+  // Customers must accept the terms before they sign in or register (App Store guideline 1.2)
+  const [agreed, setAgreed] = useState(false);
   const { width: screenWidth } = useWindowDimensions();
   const isWide = screenWidth >= 720;
   const signInInFlight = useRef(false);
@@ -161,6 +163,7 @@ export default function LoginScreen() {
   }, [ready, profile, returnTarget, isReauth]);
 
   const onGoogleSignIn = async () => {
+    if (!agreed) return;
     if (googleInFlight.current || googleBusy || loading) return;
     googleInFlight.current = true;
     setGoogleBusy(true);
@@ -202,6 +205,7 @@ export default function LoginScreen() {
   };
 
   const onAppleSignIn = async () => {
+    if (!agreed) return;
     if (googleInFlight.current || googleBusy || loading) return;
     googleInFlight.current = true;
     setError("");
@@ -220,6 +224,7 @@ export default function LoginScreen() {
   };
 
   const onSignIn = async () => {
+    if (!agreed) return;
     if (signInInFlight.current || loading) return;
     signInInFlight.current = true;
     setError("");
@@ -236,6 +241,7 @@ export default function LoginScreen() {
   };
 
   const onCreateAccount = async () => {
+    if (!agreed) return;
     if (signupInFlight.current || loading) return;
     signupInFlight.current = true;
     setError("");
@@ -330,7 +336,7 @@ export default function LoginScreen() {
             label="Sign in"
             onPress={onSignIn}
             loading={loading}
-            disabled={loading || !emailOrPhone.trim() || !password}
+            disabled={loading || !agreed || !emailOrPhone.trim() || !password}
           />
         </View>
       ) : (
@@ -371,6 +377,7 @@ export default function LoginScreen() {
             loading={loading}
             disabled={
               loading ||
+              !agreed ||
               !name.trim() ||
               !email.includes("@") ||
               (phone.replace(/\D/g, "").length !== 10 && !(Platform.OS === "ios" && !phone)) ||
@@ -391,17 +398,40 @@ export default function LoginScreen() {
           setMode((current) => (current === "signin" ? "signup" : "signin"));
         }}
       />
-      <AppleSignInButton onPress={() => void onAppleSignIn()} />
+      <View style={!agreed ? styles.agreeLocked : undefined} pointerEvents={agreed ? "auto" : "none"}>
+        <AppleSignInButton onPress={() => void onAppleSignIn()} />
+      </View>
       <GoogleSignInButton
         label="Continue with Google"
-        disabled={loading || googleBusy}
+        disabled={loading || googleBusy || !agreed}
         loading={googleBusy}
         onPress={onGoogleSignIn}
       />
 
-      <Muted style={{ textAlign: "center", marginTop: spacing.md }}>
-        By continuing you agree to the Terms of Service and Privacy Policy.
-      </Muted>
+      <Pressable
+        style={styles.agreeRow}
+        onPress={() => setAgreed((v) => !v)}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: agreed }}
+        accessibilityLabel="I agree to the Terms of Service and Privacy Policy"
+      >
+        <View style={[styles.checkbox, agreed && styles.checkboxOn]}>
+          {agreed ? <Check size={14} color="#FFFFFF" strokeWidth={3} /> : null}
+        </View>
+        <Text style={styles.agreeText}>
+          I agree to the{" "}
+          <Text style={styles.agreeLink} onPress={() => router.push("/terms" as any)}>
+            Terms of Service
+          </Text>{" "}
+          and{" "}
+          <Text style={styles.agreeLink} onPress={() => router.push("/privacy" as any)}>
+            Privacy Policy
+          </Text>
+          . Abusive, threatening or objectionable content and behaviour is not tolerated, and accounts that break
+          these rules are removed.
+        </Text>
+      </Pressable>
+      {!agreed ? <Muted style={styles.agreeHint}>Tick the box above to sign in or create an account.</Muted> : null}
       </View>
 
       {/* Orange loading animation overlay shown ONLY when login or Google sign-in is loading */}
@@ -459,6 +489,23 @@ const styles = StyleSheet.create({
     marginTop: -spacing.sm,
   },
   forgotLinkText: { color: colors.primaryDark, fontSize: 14, fontWeight: "700" },
+  agreeLocked: { opacity: 0.4 },
+  agreeRow: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginTop: spacing.sm },
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: colors.primaryDark,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 1,
+    backgroundColor: "#FFFFFF",
+  },
+  checkboxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  agreeText: { flex: 1, fontSize: 13, lineHeight: 19, color: colors.text },
+  agreeLink: { color: colors.primaryDark, fontWeight: "700", textDecorationLine: "underline" },
+  agreeHint: { textAlign: "center", fontSize: 12 },
 
   // ── Orange Loading Animation Styles ─────────────────────────────────────────
   loadingOverlay: {
