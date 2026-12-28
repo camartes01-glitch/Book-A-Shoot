@@ -1,0 +1,36 @@
+# Book A Shoot
+
+Book A Shoot (bookashoot.online) is a customer platform for booking photographers, videographers and cinematographers across India. It is powered by Camartes (https://camartes.com).
+
+One request can reach up to six relevant professionals. If someone rejects it or does not accept within one hour between 9:00 AM and 9:00 PM IST, another suitable professional receives it. A request sent overnight starts at 9:00 AM. Contact details appear only after acceptance. Customers negotiate and pay the professional directly. Book A Shoot does not charge customers a platform fee, commission, GST or anything extra.
+
+Budgets are Essential, Signature, Elite, or a budget the customer sets. Package prices are not published on the public site. The only published starting price is on the CamReels page: edited reels starting from ₹4,000.
+
+CamReels books a videographer for Instagram Reels, YouTube Shorts and other short videos, including weddings, events, product shoots, advertisements and brand content. Reels are shot on a DSLR with a gimbal, lenses and professional equipment, never only on a phone. The same videographer can shoot every reel. Customers can add photos, edited or unedited reels, or a separate video editor. A 30-day package means the videographer shoots every day, at a large discount. The discount amount is not published.
+
+Custom events are a core option on every public page. Customers can describe any event, including events that are not in the listed categories.
+
+Public pages do not name professionals, publish portfolios, ratings, reviews or contact details.
+
+## Pages
+- https://bookashoot.online/
+- https://bookashoot.online/services
+- https://bookashoot.online/custom-event-photography
+- https://bookashoot.online/camreels
+- https://bookashoot.online/photographers
+- https://bookashoot.online/about
+- https://bookashoot.online/blogs
+- https://bookashoot.online/guides
+- https://bookashoot.online/contact
+
+## Booking steps
+1. Choose the event. It can be a listed category or a custom event, on one or more days, with each day described separately.
+2. Add requirements: crew, drones, an LED wall, albums, edits and teasers; photography and videography as traditional or candid; photo deliverables as raw, edited, a count or albums; video deliverables as raw, edited traditional, cinematic, or a teaser with a length in minutes.
+3. Pick Essential, Signature, Elite, or your own budget. Package amounts appear only inside the booking steps.
+4. Choose the location: the event city or any other area in India, and whether you want a professional from the event city, a preferred area, or another place.
+5. Review and send the request to up to six relevant professionals.
+6. A professional accepts, and only then are contact details shown.
+7. Talk and pay the professional directly. Book A Shoot adds no charge.
+
+## Not on the public site
+Booking, login, chat and API paths are not for indexing. Terms and Privacy are published as written and are not summarised here as a substitute for those pages.

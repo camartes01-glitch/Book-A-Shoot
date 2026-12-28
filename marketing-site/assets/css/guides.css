@@ -1,0 +1,174 @@
+/* /guides card grid — matches the published Storebox hub list on bookashoot.online. */
+.gl {
+  position: relative;
+  isolation: isolate;
+  padding: 0;
+  background-color: #ffffff;
+  color: #040608;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: clamp(0.989rem, 1.17vw, 1.1769rem);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0em;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.gl__inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-height: 100vh;
+  background: #ffffff;
+}
+.gl__container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 48px 16px 64px;
+}
+@media (min-width: 600px) {
+  .gl__container { padding-left: 24px; padding-right: 24px; }
+}
+@media (min-width: 900px) {
+  .gl__container { padding: 64px 32px 96px; }
+}
+@media (min-width: 1200px) {
+  .gl__container { max-width: 1200px; }
+}
+.gl__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+.gl__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.gl__head > * { margin: 0; }
+.gl__head > * ~ * { margin-top: 16px; }
+@media (min-width: 600px) {
+  .gl__head > * ~ * { margin-top: 24px; }
+}
+.gl__fade { animation: gl-fade-up 0.45s ease-out both; }
+@keyframes gl-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl__fade { animation: none; }
+}
+.gl__title {
+  margin: 0;
+  max-width: none;
+  font-family: "Satoshi", "Inter", system-ui, sans-serif;
+  font-size: clamp(1.9013rem, 3.56vw, 3.584rem);
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-transform: none;
+  text-wrap: balance;
+  color: inherit;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.gl__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+}
+@media (min-width: 600px) {
+  .gl__grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 900px) {
+  .gl__grid { gap: 48px; }
+}
+@media (min-width: 1200px) {
+  .gl__grid { grid-template-columns: repeat(3, 1fr); }
+}
+.gl-card {
+  display: block;
+  margin: 0;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  color: #2563eb;
+  text-decoration: none;
+}
+.gl-card__box {
+  overflow: hidden;
+  background-color: #ffffff;
+  transition: box-shadow 0.2s ease;
+}
+.gl-card__media {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  object-fit: contain;
+  background-color: transparent;
+}
+.gl-card__media img { max-width: none; }
+.gl-card__body { padding: 24px; }
+.gl-card__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin: 0 0 12px;
+  font-family: "Satoshi", "Inter", system-ui, sans-serif;
+  font-size: clamp(1.125rem, 1.39vw, 1.4rem);
+  font-weight: 600;
+  font-style: normal;
+  line-height: 1.3;
+  letter-spacing: 0em;
+  text-transform: none;
+  color: rgba(0, 0, 0, 0.9);
+  transition: color 0.2s ease;
+}
+.gl-card:hover .gl-card__title { color: rgba(0, 0, 0, 0.85); }
+.gl-card__excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin: 0 0 16px;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0em;
+  color: rgba(0, 0, 0, 0.6);
+}
+.gl-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.875rem;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+/* On the published /guides page the closing CTA and footer render inside the
+   builder's article wrapper, whose typography leaks into them. */
+.gl-tail .cta__bg { margin-top: 12px; margin-bottom: 12px; }
+.gl-tail .cta p,
+.gl-tail .ftr p {
+  font-family: "Inter", system-ui, sans-serif;
+  letter-spacing: normal;
+}
+.gl-tail .ftr .logo__img { margin-top: 12px; margin-bottom: 12px; }
+.gl-tail .ftr .logo__img--on-dark { margin-left: auto; margin-right: auto; }
+.gl-tail .ftr h3 {
+  margin-top: 20px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.gl-tail .ftr__bottom p {
+  font-size: clamp(0.989rem, 1.17vw, 1.1769rem);
+  line-height: 1.6;
+}

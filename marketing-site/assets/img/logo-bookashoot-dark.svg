@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 128" fill="none" role="img" aria-label="Book A Shoot by Camartes">
+  <defs>
+    <linearGradient id="aGradDark" x1="42" y1="8" x2="98" y2="118" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FBBF24"/>
+      <stop offset="0.45" stop-color="#FB923C"/>
+      <stop offset="1" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+
+  <!-- BOOK -->
+  <text x="8" y="72" fill="#111111" font-family="Geist, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="56" font-weight="650" letter-spacing="0.02em">B</text>
+  <g stroke="#111111" stroke-width="6" fill="none">
+    <circle cx="86" cy="54" r="17"/>
+    <circle cx="112" cy="54" r="17"/>
+  </g>
+  <text x="136" y="72" fill="#111111" font-family="Geist, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="56" font-weight="650" letter-spacing="0.02em">K</text>
+
+  <!-- Camera / tripod A -->
+  <g transform="translate(198 6)">
+    <path d="M52 118L36 42H68L52 118Z" fill="url(#aGradDark)"/>
+    <path d="M18 118L40 42H50L34 118H18Z" fill="url(#aGradDark)"/>
+    <path d="M86 118L54 42H64L92 118H86Z" fill="url(#aGradDark)"/>
+    <rect x="34" y="72" width="36" height="7" rx="2" fill="url(#aGradDark)"/>
+    <rect x="28" y="18" width="48" height="28" rx="5" fill="url(#aGradDark)"/>
+    <rect x="34" y="12" width="14" height="8" rx="2" fill="url(#aGradDark)"/>
+    <circle cx="58" cy="32" r="9" fill="#111111"/>
+    <circle cx="58" cy="32" r="5" fill="url(#aGradDark)"/>
+    <rect x="34" y="24" width="8" height="4" rx="1" fill="#111111" opacity="0.35"/>
+  </g>
+
+  <!-- SHOOT -->
+  <text x="318" y="72" fill="#111111" font-family="Geist, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="56" font-weight="650" letter-spacing="0.02em">SH</text>
+  <g stroke="#111111" stroke-width="6" fill="none">
+    <circle cx="438" cy="54" r="17"/>
+    <circle cx="464" cy="54" r="17"/>
+  </g>
+  <text x="488" y="72" fill="#111111" font-family="Geist, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="56" font-weight="650" letter-spacing="0.02em">T</text>
+
+  <text x="404" y="108" fill="#111111" font-family="Geist, ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="15" font-weight="500" letter-spacing="0.12em" opacity="0.72">By Camartes</text>
+</svg>

@@ -1,0 +1,4 @@
+Contact: mailto:info@bookashoot.online
+Expires: 2027-12-31T23:59:59Z
+Preferred-Languages: en
+Canonical: https://bookashoot.online/.well-known/security.txt

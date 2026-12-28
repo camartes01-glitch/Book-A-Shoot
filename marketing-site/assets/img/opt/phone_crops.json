@@ -1,0 +1,632 @@
+{
+"opt/camreels/creator.webp": [
+[
+480,
+"opt/camreels/creator-phone-480w.webp"
+],
+[
+760,
+"opt/camreels/creator-phone-760w.webp"
+]
+],
+"opt/camreels/hero-frame.webp": [
+[
+480,
+"opt/camreels/hero-frame-phone-480w.webp"
+],
+[
+760,
+"opt/camreels/hero-frame-phone-760w.webp"
+]
+],
+"opt/camreels/strip-2.webp": [
+[
+480,
+"opt/camreels/strip-2-phone-480w.webp"
+],
+[
+760,
+"opt/camreels/strip-2-phone-760w.webp"
+]
+],
+"opt/cities/bengaluru-1.webp": [
+[
+480,
+"opt/cities/bengaluru-1-phone-480w.webp"
+],
+[
+760,
+"opt/cities/bengaluru-1-phone-760w.webp"
+]
+],
+"opt/cities/bengaluru-2.webp": [
+[
+480,
+"opt/cities/bengaluru-2-phone-480w.webp"
+],
+[
+760,
+"opt/cities/bengaluru-2-phone-760w.webp"
+]
+],
+"opt/cities/chennai-1.webp": [
+[
+480,
+"opt/cities/chennai-1-phone-480w.webp"
+],
+[
+760,
+"opt/cities/chennai-1-phone-760w.webp"
+]
+],
+"opt/cities/chennai-2.webp": [
+[
+480,
+"opt/cities/chennai-2-phone-480w.webp"
+],
+[
+760,
+"opt/cities/chennai-2-phone-760w.webp"
+]
+],
+"opt/cities/delhi-1.webp": [
+[
+480,
+"opt/cities/delhi-1-phone-480w.webp"
+],
+[
+760,
+"opt/cities/delhi-1-phone-760w.webp"
+]
+],
+"opt/cities/delhi-2.webp": [
+[
+480,
+"opt/cities/delhi-2-phone-480w.webp"
+],
+[
+760,
+"opt/cities/delhi-2-phone-760w.webp"
+]
+],
+"opt/cities/goa-1.webp": [
+[
+480,
+"opt/cities/goa-1-phone-480w.webp"
+],
+[
+760,
+"opt/cities/goa-1-phone-760w.webp"
+]
+],
+"opt/cities/goa-2.webp": [
+[
+480,
+"opt/cities/goa-2-phone-480w.webp"
+],
+[
+760,
+"opt/cities/goa-2-phone-760w.webp"
+]
+],
+"opt/cities/hyderabad-1.webp": [
+[
+480,
+"opt/cities/hyderabad-1-phone-480w.webp"
+],
+[
+760,
+"opt/cities/hyderabad-1-phone-760w.webp"
+]
+],
+"opt/cities/hyderabad-2.webp": [
+[
+480,
+"opt/cities/hyderabad-2-phone-480w.webp"
+],
+[
+760,
+"opt/cities/hyderabad-2-phone-760w.webp"
+]
+],
+"opt/cities/kerala-1.webp": [
+[
+480,
+"opt/cities/kerala-1-phone-480w.webp"
+],
+[
+760,
+"opt/cities/kerala-1-phone-760w.webp"
+]
+],
+"opt/cities/mumbai-2.webp": [
+[
+480,
+"opt/cities/mumbai-2-phone-480w.webp"
+],
+[
+760,
+"opt/cities/mumbai-2-phone-760w.webp"
+]
+],
+"opt/cities/pune-1.webp": [
+[
+480,
+"opt/cities/pune-1-phone-480w.webp"
+],
+[
+760,
+"opt/cities/pune-1-phone-760w.webp"
+]
+],
+"opt/cities/pune-2.webp": [
+[
+480,
+"opt/cities/pune-2-phone-480w.webp"
+],
+[
+760,
+"opt/cities/pune-2-phone-760w.webp"
+]
+],
+"opt/cities/tirupati-1.webp": [
+[
+480,
+"opt/cities/tirupati-1-phone-480w.webp"
+],
+[
+760,
+"opt/cities/tirupati-1-phone-760w.webp"
+]
+],
+"opt/cities/udaipur-1.webp": [
+[
+480,
+"opt/cities/udaipur-1-phone-480w.webp"
+],
+[
+760,
+"opt/cities/udaipur-1-phone-760w.webp"
+]
+],
+"opt/cities/vijayawada-1.webp": [
+[
+480,
+"opt/cities/vijayawada-1-phone-480w.webp"
+],
+[
+760,
+"opt/cities/vijayawada-1-phone-760w.webp"
+]
+],
+"opt/cities/vijayawada-2.webp": [
+[
+480,
+"opt/cities/vijayawada-2-phone-480w.webp"
+],
+[
+760,
+"opt/cities/vijayawada-2-phone-760w.webp"
+]
+],
+"opt/cities/visakhapatnam-1.webp": [
+[
+480,
+"opt/cities/visakhapatnam-1-phone-480w.webp"
+],
+[
+760,
+"opt/cities/visakhapatnam-1-phone-760w.webp"
+]
+],
+"opt/heroes/about.webp": [
+[
+480,
+"opt/heroes/about-phone-480w.webp"
+],
+[
+760,
+"opt/heroes/about-phone-760w.webp"
+]
+],
+"opt/heroes/blogs.webp": [
+[
+480,
+"opt/heroes/blogs-phone-480w.webp"
+],
+[
+760,
+"opt/heroes/blogs-phone-760w.webp"
+]
+],
+"opt/heroes/camreels.webp": [
+[
+480,
+"opt/heroes/camreels-phone-480w.webp"
+],
+[
+760,
+"opt/heroes/camreels-phone-760w.webp"
+]
+],
+"opt/heroes/careers.webp": [
+[
+480,
+"opt/heroes/careers-phone-480w.webp"
+],
+[
+760,
+"opt/heroes/careers-phone-760w.webp"
+]
+],
+"opt/heroes/contact.webp": [
+[
+480,
+"opt/heroes/contact-phone-480w.webp"
+],
+[
+760,
+"opt/heroes/contact-phone-760w.webp"
+]
+],
+"opt/heroes/custom-event.webp": [
+[
+480,
+"opt/heroes/custom-event-phone-480w.webp"
+],
+[
+760,
+"opt/heroes/custom-event-phone-760w.webp"
+]
+],
+"opt/heroes/photographers.webp": [
+[
+480,
+"opt/heroes/photographers-phone-480w.webp"
+],
+[
+760,
+"opt/heroes/photographers-phone-760w.webp"
+]
+],
+"opt/heroes/services.webp": [
+[
+480,
+"opt/heroes/services-phone-480w.webp"
+],
+[
+760,
+"opt/heroes/services-phone-760w.webp"
+]
+],
+"opt/services/birthday.webp": [
+[
+480,
+"opt/services/birthday-phone-480w.webp"
+],
+[
+760,
+"opt/services/birthday-phone-760w.webp"
+]
+],
+"opt/services/brand.webp": [
+[
+480,
+"opt/services/brand-phone-480w.webp"
+],
+[
+760,
+"opt/services/brand-phone-760w.webp"
+]
+],
+"opt/services/corporate.webp": [
+[
+480,
+"opt/services/corporate-phone-480w.webp"
+],
+[
+760,
+"opt/services/corporate-phone-760w.webp"
+]
+],
+"opt/services/engagement.webp": [
+[
+480,
+"opt/services/engagement-phone-480w.webp"
+],
+[
+760,
+"opt/services/engagement-phone-760w.webp"
+]
+],
+"opt/services/gettogether.webp": [
+[
+480,
+"opt/services/gettogether-phone-480w.webp"
+],
+[
+760,
+"opt/services/gettogether-phone-760w.webp"
+]
+],
+"opt/services/haldi.webp": [
+[
+480,
+"opt/services/haldi-phone-480w.webp"
+],
+[
+760,
+"opt/services/haldi-phone-760w.webp"
+]
+],
+"opt/services/housewarming.webp": [
+[
+480,
+"opt/services/housewarming-phone-480w.webp"
+],
+[
+760,
+"opt/services/housewarming-phone-760w.webp"
+]
+],
+"opt/services/mehendi.webp": [
+[
+480,
+"opt/services/mehendi-phone-480w.webp"
+],
+[
+760,
+"opt/services/mehendi-phone-760w.webp"
+]
+],
+"opt/services/naming.webp": [
+[
+480,
+"opt/services/naming-phone-480w.webp"
+],
+[
+760,
+"opt/services/naming-phone-760w.webp"
+]
+],
+"opt/services/newborn.webp": [
+[
+480,
+"opt/services/newborn-phone-480w.webp"
+],
+[
+760,
+"opt/services/newborn-phone-760w.webp"
+]
+],
+"opt/services/pooja.webp": [
+[
+480,
+"opt/services/pooja-phone-480w.webp"
+],
+[
+760,
+"opt/services/pooja-phone-760w.webp"
+]
+],
+"opt/services/postwedding.webp": [
+[
+480,
+"opt/services/postwedding-phone-480w.webp"
+],
+[
+760,
+"opt/services/postwedding-phone-760w.webp"
+]
+],
+"opt/services/prewedding.webp": [
+[
+480,
+"opt/services/prewedding-phone-480w.webp"
+],
+[
+760,
+"opt/services/prewedding-phone-760w.webp"
+]
+],
+"opt/services/realestate.webp": [
+[
+480,
+"opt/services/realestate-phone-480w.webp"
+],
+[
+760,
+"opt/services/realestate-phone-760w.webp"
+]
+],
+"opt/services/sangeet.webp": [
+[
+480,
+"opt/services/sangeet-phone-480w.webp"
+],
+[
+760,
+"opt/services/sangeet-phone-760w.webp"
+]
+],
+"opt/services/side/baby-shoot.webp": [
+[
+480,
+"opt/services/side/baby-shoot-phone-480w.webp"
+],
+[
+760,
+"opt/services/side/baby-shoot-phone-760w.webp"
+]
+],
+"opt/services/side/candid-photography.webp": [
+[
+480,
+"opt/services/side/candid-photography-phone-480w.webp"
+],
+[
+760,
+"opt/services/side/candid-photography-phone-760w.webp"
+]
+],
+"opt/services/side/corporate.webp": [
+[
+480,
+"opt/services/side/corporate-phone-480w.webp"
+],
+[
+760,
+"opt/services/side/corporate-phone-760w.webp"
+]
+],
+"opt/services/side/engagement.webp": [
+[
+480,
+"opt/services/side/engagement-phone-480w.webp"
+],
+[
+760,
+"opt/services/side/engagement-phone-760w.webp"
+]
+],
+"opt/services/side/fashion.webp": [
+[
+480,
+"opt/services/side/fashion-phone-480w.webp"
+],
+[
+760,
+"opt/services/side/fashion-phone-760w.webp"
+]
+],
+"opt/services/side/get-together.webp": [
+[
+480,
+"opt/services/side/get-together-phone-480w.webp"
+],
+[
+760,
+"opt/services/side/get-together-phone-760w.webp"
+]
+],
+"opt/services/side/haldi.webp": [
+[
+480,
+"opt/services/side/haldi-phone-480w.webp"
+],
+[
+760,
+"opt/services/side/haldi-phone-760w.webp"
+]
+],
+"opt/services/side/maternity-photography.webp": [
+[
+480,
+"opt/services/side/maternity-photography-phone-480w.webp"
+],
+[
+760,
+"opt/services/side/maternity-photography-phone-760w.webp"
+]
+],
+"opt/services/side/maternity-shoot.webp": [
+[
+480,
+"opt/services/side/maternity-shoot-phone-480w.webp"
+],
+[
+760,
+"opt/services/side/maternity-shoot-phone-760w.webp"
+]
+],
+"opt/services/side/mehendi.webp": [
+[
+480,
+"opt/services/side/mehendi-phone-480w.webp"
+],
+[
+760,
+"opt/services/side/mehendi-phone-760w.webp"
+]
+],
+"opt/services/side/naming-ceremony.webp": [
+[
+480,
+"opt/services/side/naming-ceremony-phone-480w.webp"
+],
+[
+760,
+"opt/services/side/naming-ceremony-phone-760w.webp"
+]
+],
+"opt/services/side/post-wedding.webp": [
+[
+480,
+"opt/services/side/post-wedding-phone-480w.webp"
+],
+[
+760,
+"opt/services/side/post-wedding-phone-760w.webp"
+]
+],
+"opt/services/side/pre-wedding-shoot.webp": [
+[
+480,
+"opt/services/side/pre-wedding-shoot-phone-480w.webp"
+],
+[
+760,
+"opt/services/side/pre-wedding-shoot-phone-760w.webp"
+]
+],
+"opt/services/side/product-photography.webp": [
+[
+480,
+"opt/services/side/product-photography-phone-480w.webp"
+],
+[
+760,
+"opt/services/side/product-photography-phone-760w.webp"
+]
+],
+"opt/services/side/reception.webp": [
+[
+480,
+"opt/services/side/reception-phone-480w.webp"
+],
+[
+760,
+"opt/services/side/reception-phone-760w.webp"
+]
+],
+"opt/services/side/wedding-ceremony.webp": [
+[
+480,
+"opt/services/side/wedding-ceremony-phone-480w.webp"
+],
+[
+760,
+"opt/services/side/wedding-ceremony-phone-760w.webp"
+]
+],
+"opt/services/side/wedding-photography.webp": [
+[
+480,
+"opt/services/side/wedding-photography-phone-480w.webp"
+],
+[
+760,
+"opt/services/side/wedding-photography-phone-760w.webp"
+]
+],
+"opt/services/wedding.webp": [
+[
+480,
+"opt/services/wedding-phone-480w.webp"
+],
+[
+760,
+"opt/services/wedding-phone-760w.webp"
+]
+]
+}
