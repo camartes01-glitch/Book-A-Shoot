@@ -431,41 +431,6 @@
       "permanent": true
     },
     {
-      "source": "/areas/marketing-site/omr",
-      "destination": "/photographers/wedding/marketing-site/omr",
-      "permanent": true
-    },
-    {
-      "source": "/areas/marketing-site/aerocity",
-      "destination": "/photographers/wedding/marketing-site/aerocity",
-      "permanent": true
-    },
-    {
-      "source": "/areas/marketing-site/gachibowli",
-      "destination": "/photographers/wedding/marketing-site/gachibowli",
-      "permanent": true
-    },
-    {
-      "source": "/areas/marketing-site/andheri",
-      "destination": "/photographers/wedding/marketing-site/andheri",
-      "permanent": true
-    },
-    {
-      "source": "/areas/marketing-site/bandra",
-      "destination": "/photographers/wedding/marketing-site/bandra",
-      "permanent": true
-    },
-    {
-      "source": "/areas/marketing-site/baner",
-      "destination": "/photographers/wedding/marketing-site/baner",
-      "permanent": true
-    },
-    {
-      "source": "/areas/marketing-site/hinjewadi",
-      "destination": "/photographers/wedding/marketing-site/hinjewadi",
-      "permanent": true
-    },
-    {
       "source": "/blogs",
       "destination": "/guides",
       "permanent": true
@@ -473,6 +438,41 @@
     {
       "source": "/blog/:slug",
       "destination": "/guides/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/areas/chennai/omr",
+      "destination": "/photographers/wedding/chennai/omr",
+      "permanent": true
+    },
+    {
+      "source": "/areas/delhi/aerocity",
+      "destination": "/photographers/wedding/delhi/aerocity",
+      "permanent": true
+    },
+    {
+      "source": "/areas/hyderabad/gachibowli",
+      "destination": "/photographers/wedding/hyderabad/gachibowli",
+      "permanent": true
+    },
+    {
+      "source": "/areas/mumbai/andheri",
+      "destination": "/photographers/wedding/mumbai/andheri",
+      "permanent": true
+    },
+    {
+      "source": "/areas/mumbai/bandra",
+      "destination": "/photographers/wedding/mumbai/bandra",
+      "permanent": true
+    },
+    {
+      "source": "/areas/pune/baner",
+      "destination": "/photographers/wedding/pune/baner",
+      "permanent": true
+    },
+    {
+      "source": "/areas/pune/hinjewadi",
+      "destination": "/photographers/wedding/pune/hinjewadi",
       "permanent": true
     }
   ],
