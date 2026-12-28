@@ -348,7 +348,6 @@ export default function MessagesScreen() {
               <Text style={styles.avatarText}>{getInitials(item.name)}</Text>
             </View>
           )}
-          <View style={styles.onlineBadge} />
         </View>
 
         <View style={styles.convCenter}>

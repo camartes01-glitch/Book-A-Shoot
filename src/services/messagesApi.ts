@@ -182,14 +182,19 @@ export async function fetchConversations(): Promise<Conversation[]> {
             c.text ||
             "";
 
-          const lastTime =
+          // The server's time for the last message. Never invent "now": that made every chat look new, and
+          // the invented time was saved and then beat the real one on every later refresh.
+          const serverTime =
             c.last_message_at ||
             c.lastMessageAt ||
+            c.last_message_time ||
             c.updated_at ||
             c.updatedAt ||
             c.created_at ||
             c.createdAt ||
-            new Date().toISOString();
+            "";
+          const hasServerTime = Number.isFinite(new Date(serverTime).getTime());
+          const lastTime = hasServerTime ? String(serverTime) : "";
 
           const name =
             c.name ||
@@ -215,7 +220,7 @@ export async function fetchConversations(): Promise<Conversation[]> {
 
           const lastReadAt = await getLastReadAt(peerId);
           const lastReadTime = lastReadAt ? new Date(lastReadAt).getTime() : 0;
-          const remoteTime = new Date(lastTime).getTime();
+          const remoteTime = hasServerTime ? new Date(lastTime).getTime() : 0;
           const isRemoteAfterRead = !lastReadTime || remoteTime > lastReadTime;
 
           if (existing) {
@@ -225,8 +230,10 @@ export async function fetchConversations(): Promise<Conversation[]> {
               userId: peerId,
               name: name !== "Photographer" ? name : existing.name,
               picture: picture || existing.picture,
-              lastMessage: remoteTime >= localTime ? lastMsg : existing.lastMessage,
-              lastMessageAt: remoteTime >= localTime ? lastTime : existing.lastMessageAt,
+              // The server's time is the truth. (A message sent on this phone and not yet on the server is put
+              // back by the local thread step below.)
+              lastMessage: hasServerTime || remoteTime >= localTime ? lastMsg : existing.lastMessage,
+              lastMessageAt: hasServerTime ? lastTime : existing.lastMessageAt,
               unread: finalUnread,
               lastReadAt: lastReadAt || existing.lastReadAt,
             });

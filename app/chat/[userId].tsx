@@ -527,14 +527,13 @@ function ChatScreenInternal() {
                 <Text style={styles.headerAvatarText}>{getInitials(recipientName)}</Text>
               </View>
             )}
-            <View style={styles.onlineDot} />
           </View>
           <View style={styles.headerInfo}>
             <Text style={styles.headerName} numberOfLines={1}>
               {recipientName}
             </Text>
             <Text style={styles.headerStatus}>
-              {isAccepted ? "Verified Provider · Active now" : "Request Pending · Awaiting acceptance"}
+              {isAccepted ? "Verified Provider" : "Request Pending · Awaiting acceptance"}
             </Text>
           </View>
         </View>
