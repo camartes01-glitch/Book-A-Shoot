@@ -54,22 +54,49 @@ function priorityFor(route) {
   if (route === "/") return "1.0";
   if (route === "/photographers" || /^\/photographers\/[^/]+$/.test(route)) return "0.9";
   if (/^\/(photographers|cinematography)\/[^/]+\/[^/]+$/.test(route)) return "0.8";
-  if (route.startsWith("/blog/")) return "0.7";
+  if (route.startsWith("/guides/")) return "0.7";
   if (route === "/terms" || route === "/privacy") return "0.3";
   return "0.6";
 }
 
+// Only a date the page itself declares (JSON-LD dateModified, else datePublished) is used.
+// A build date on every page would not be a real modification date.
+function lastmodOf(html) {
+  const pick = (key) => {
+    const m = html.match(new RegExp('"' + key + '"\\s*:\\s*"(\\d{4}-\\d{2}-\\d{2})'));
+    return m ? m[1] : null;
+  };
+  return pick("dateModified") || pick("datePublished");
+}
+
+// Pages Vercel redirects away (for example old /blog/* URLs) must not be listed as canonical pages.
+function redirectMatchers() {
+  try {
+    const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "vercel.json"), "utf8"));
+    return (cfg.redirects || [])
+      .filter((r) => !r.has && typeof r.source === "string")
+      .map((r) => new RegExp("^" + r.source.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/:[A-Za-z]+\*/g, ".*").replace(/:[A-Za-z]+/g, "[^/]+") + "$"));
+  } catch {
+    return [];
+  }
+}
+
 function main() {
+  const redirected = redirectMatchers();
   if (!fs.existsSync(DIST)) throw new Error("dist/ not found: run expo export first.");
 
   const routes = new Set();
+  const lastmods = new Map();
   for (const file of walk(DIST)) {
     const route = routeOf(file);
     if (route.includes("[") || route.includes("(") || route.startsWith("/+") || route.startsWith("/_")) continue;
     const html = fs.readFileSync(file, "utf8");
+    if (redirected.some((re) => re.test(route))) continue;
     if (isNoindex(html)) continue;
     if (canonicalPath(html) !== route) continue;
     routes.add(route);
+    const lm = lastmodOf(html);
+    if (lm) lastmods.set(route, lm);
   }
 
   const missing = MUST_INCLUDE.filter((r) => !routes.has(r));
@@ -81,9 +108,7 @@ function main() {
   const body = sorted
     .map(
       (route) =>
-        // No <lastmod>: a build date on every page is not a real modification
-        // date, and Google ignores lastmod values that aren't accurate.
-        `  <url>\n    <loc>${escapeXml(SITE + (route === "/" ? "/" : route))}</loc>\n    <priority>${priorityFor(route)}</priority>\n  </url>`,
+        `  <url>\n    <loc>${escapeXml(SITE + (route === "/" ? "/" : route))}</loc>\n${lastmods.has(route) ? `    <lastmod>${lastmods.get(route)}</lastmod>\n` : ""}    <priority>${priorityFor(route)}</priority>\n  </url>`,
     )
     .join("\n");
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;

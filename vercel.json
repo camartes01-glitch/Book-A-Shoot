@@ -354,6 +354,126 @@
       "source": "/camreels/chennai/omr",
       "destination": "/camreels",
       "permanent": true
+    },
+    {
+      "source": "/photographers-in-bengaluru",
+      "destination": "/photographers/bengaluru",
+      "permanent": true
+    },
+    {
+      "source": "/photographers-in-chennai",
+      "destination": "/photographers/chennai",
+      "permanent": true
+    },
+    {
+      "source": "/photographers-in-delhi",
+      "destination": "/photographers/delhi",
+      "permanent": true
+    },
+    {
+      "source": "/photographers-in-goa",
+      "destination": "/photographers/goa",
+      "permanent": true
+    },
+    {
+      "source": "/photographers-in-guntur",
+      "destination": "/photographers/guntur",
+      "permanent": true
+    },
+    {
+      "source": "/photographers-in-hyderabad",
+      "destination": "/photographers/hyderabad",
+      "permanent": true
+    },
+    {
+      "source": "/photographers-in-kerala",
+      "destination": "/photographers/kerala",
+      "permanent": true
+    },
+    {
+      "source": "/photographers-in-kurnool",
+      "destination": "/photographers/kurnool",
+      "permanent": true
+    },
+    {
+      "source": "/photographers-in-mumbai",
+      "destination": "/photographers/mumbai",
+      "permanent": true
+    },
+    {
+      "source": "/photographers-in-pune",
+      "destination": "/photographers/pune",
+      "permanent": true
+    },
+    {
+      "source": "/photographers-in-tirupati",
+      "destination": "/photographers/tirupati",
+      "permanent": true
+    },
+    {
+      "source": "/photographers-in-udaipur",
+      "destination": "/photographers/udaipur",
+      "permanent": true
+    },
+    {
+      "source": "/photographers-in-vijayawada",
+      "destination": "/photographers/vijayawada",
+      "permanent": true
+    },
+    {
+      "source": "/photographers-in-visakhapatnam",
+      "destination": "/photographers/visakhapatnam",
+      "permanent": true
+    },
+    {
+      "source": "/photographers-in-warangal",
+      "destination": "/photographers/warangal",
+      "permanent": true
+    },
+    {
+      "source": "/areas/marketing-site/omr",
+      "destination": "/photographers/wedding/marketing-site/omr",
+      "permanent": true
+    },
+    {
+      "source": "/areas/marketing-site/aerocity",
+      "destination": "/photographers/wedding/marketing-site/aerocity",
+      "permanent": true
+    },
+    {
+      "source": "/areas/marketing-site/gachibowli",
+      "destination": "/photographers/wedding/marketing-site/gachibowli",
+      "permanent": true
+    },
+    {
+      "source": "/areas/marketing-site/andheri",
+      "destination": "/photographers/wedding/marketing-site/andheri",
+      "permanent": true
+    },
+    {
+      "source": "/areas/marketing-site/bandra",
+      "destination": "/photographers/wedding/marketing-site/bandra",
+      "permanent": true
+    },
+    {
+      "source": "/areas/marketing-site/baner",
+      "destination": "/photographers/wedding/marketing-site/baner",
+      "permanent": true
+    },
+    {
+      "source": "/areas/marketing-site/hinjewadi",
+      "destination": "/photographers/wedding/marketing-site/hinjewadi",
+      "permanent": true
+    },
+    {
+      "source": "/blogs",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/guides/:slug",
+      "permanent": true
     }
   ],
   "rewrites": [

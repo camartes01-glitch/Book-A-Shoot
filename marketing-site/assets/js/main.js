@@ -85,7 +85,7 @@
     var next = $("[data-hero-next]", hero);
     var index = 0;
     var timer = null;
-    var DELAY = 6000;
+    var DELAY = 3500;
     var hovering = false;
     var visible = true;
 
