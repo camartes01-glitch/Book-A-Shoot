@@ -82,6 +82,15 @@
           "value": "public, max-age=86400"
         }
       ]
+    },
+    {
+      "source": "/assets/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -100,13 +109,273 @@
       "source": "/landing",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/services/birthday",
+      "destination": "/birthday-photography",
+      "permanent": true
+    },
+    {
+      "source": "/services/corporate",
+      "destination": "/corporate-event-photography",
+      "permanent": true
+    },
+    {
+      "source": "/services/product",
+      "destination": "/product-photography",
+      "permanent": true
+    },
+    {
+      "source": "/services/fashion",
+      "destination": "/fashion-photography",
+      "permanent": true
+    },
+    {
+      "source": "/services/baby-shoot",
+      "destination": "/newborn-photography",
+      "permanent": true
+    },
+    {
+      "source": "/services/pre-wedding-shoot",
+      "destination": "/pre-wedding-photography",
+      "permanent": true
+    },
+    {
+      "source": "/services/maternity-shoot",
+      "destination": "/maternity-photography",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/mumbai/andheri",
+      "destination": "/camreels",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/mumbai/bandra",
+      "destination": "/camreels",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/pune/hinjewadi",
+      "destination": "/camreels",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/pune/baner",
+      "destination": "/camreels",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/hyderabad/gachibowli",
+      "destination": "/camreels/hyderabad",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/hyderabad/jubilee-hills",
+      "destination": "/camreels/hyderabad",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/hyderabad/banjara-hills",
+      "destination": "/camreels/hyderabad",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/hyderabad/madhapur",
+      "destination": "/camreels/hyderabad",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/hyderabad/kondapur",
+      "destination": "/camreels/hyderabad",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/hyderabad/hitec-city",
+      "destination": "/camreels/hyderabad",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/hyderabad/kukatpally",
+      "destination": "/camreels/hyderabad",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/hyderabad/miyapur",
+      "destination": "/camreels/hyderabad",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/hyderabad/begumpet",
+      "destination": "/camreels/hyderabad",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/hyderabad/ameerpet",
+      "destination": "/camreels/hyderabad",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/hyderabad/dilsukhnagar",
+      "destination": "/camreels/hyderabad",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/hyderabad/lb-nagar",
+      "destination": "/camreels/hyderabad",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/hyderabad/uppal",
+      "destination": "/camreels/hyderabad",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/hyderabad/shamshabad",
+      "destination": "/camreels/hyderabad",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/hyderabad/gandipet",
+      "destination": "/camreels/hyderabad",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/hyderabad/moinabad",
+      "destination": "/camreels/hyderabad",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/bengaluru/indiranagar",
+      "destination": "/camreels/bengaluru",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/bengaluru/koramangala",
+      "destination": "/camreels/bengaluru",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/bengaluru/whitefield",
+      "destination": "/camreels/bengaluru",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/bengaluru/hsr-layout",
+      "destination": "/camreels/bengaluru",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/bengaluru/jp-nagar",
+      "destination": "/camreels/bengaluru",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/bengaluru/jayanagar",
+      "destination": "/camreels/bengaluru",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/bengaluru/marathahalli",
+      "destination": "/camreels/bengaluru",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/bengaluru/electronic-city",
+      "destination": "/camreels/bengaluru",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/bengaluru/hebbal",
+      "destination": "/camreels/bengaluru",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/bengaluru/yelahanka",
+      "destination": "/camreels/bengaluru",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/vijayawada/benz-circle",
+      "destination": "/camreels/vijayawada",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/vijayawada/governorpet",
+      "destination": "/camreels/vijayawada",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/vijayawada/patamata",
+      "destination": "/camreels/vijayawada",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/vijayawada/gunadala",
+      "destination": "/camreels/vijayawada",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/vijayawada/bhavanipuram",
+      "destination": "/camreels/vijayawada",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/visakhapatnam/mvp-colony",
+      "destination": "/camreels/visakhapatnam",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/visakhapatnam/gajuwaka",
+      "destination": "/camreels/visakhapatnam",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/visakhapatnam/madhurawada",
+      "destination": "/camreels/visakhapatnam",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/visakhapatnam/dwaraka-nagar",
+      "destination": "/camreels/visakhapatnam",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/visakhapatnam/rushikonda",
+      "destination": "/camreels/visakhapatnam",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/delhi/aerocity",
+      "destination": "/camreels",
+      "permanent": true
+    },
+    {
+      "source": "/camreels/chennai/omr",
+      "destination": "/camreels",
+      "permanent": true
     }
   ],
   "rewrites": [
-    { "source": "/booking/day/:dayId/location", "destination": "/booking/day/[dayId]/location" },
-    { "source": "/booking/day/:dayId", "destination": "/booking/day/[dayId]" },
-    { "source": "/booking/vendor/:vendorId", "destination": "/booking/vendor/[vendorId]" },
-    { "source": "/bookings/:bookingId", "destination": "/bookings/[bookingId]" },
-    { "source": "/chat/:userId", "destination": "/chat/[userId]" }
+    {
+      "source": "/booking/day/:dayId/location",
+      "destination": "/booking/day/[dayId]/location"
+    },
+    {
+      "source": "/booking/day/:dayId",
+      "destination": "/booking/day/[dayId]"
+    },
+    {
+      "source": "/booking/vendor/:vendorId",
+      "destination": "/booking/vendor/[vendorId]"
+    },
+    {
+      "source": "/bookings/:bookingId",
+      "destination": "/bookings/[bookingId]"
+    },
+    {
+      "source": "/chat/:userId",
+      "destination": "/chat/[userId]"
+    }
   ]
 }
