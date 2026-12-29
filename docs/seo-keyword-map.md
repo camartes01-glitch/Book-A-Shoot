@@ -31,3 +31,37 @@ One main keyword per page. Spellings used as natural variants only: Bangalore/Be
 - "reel maker": now in the CamReels city descriptions (was 0 pages).
 - "cameraman" and Telugu terms (pelli photographer, seemantham, annaprasana, upanayanam): still thin. Add them only where a page has real content for them.
 - Not yet built (needs real local content): engagement/haldi/sangeet/reception per focus city, brand-event/advertising/fashion/food/real-estate per focus city, `/for/{audience}` pages, `/how-it-works`, `/drone`, `/live-streaming`, `/led-wall`, `/albums`, cost-factor guides.
+
+## Pan-India location framework (two keyword PDFs, 29 Dec 2026)
+
+Source data lives in `scripts/data/locations.json` (parsed from the PDFs and checked phrase by phrase against their text):
+36 states and union territories, 18 priority cities, 500 cities and towns, and the 20 phrases below, applied to every one of them.
+
+1. Best photographer near me
+2. Photographer near me
+3. Affordable photographer near me
+4. Photographer under budget
+5. Best photographer in {place}
+6. Top 10 photographers in {place}
+7. Wedding photographer near me
+8. Best wedding photographer in {place}
+9. Affordable wedding photographer in {place}
+10. Candid wedding photographer in {place}
+11. Pre-wedding shoot photographer in {place}
+12. Engagement photographer in {place}
+13. Birthday party photographer in {place}
+14. Maternity photographer in {place}
+15. Baby and newborn photographer in {place}
+16. Traditional photographer in {place}
+17. Videographer near me
+18. Wedding videographer in {place}
+19. Photography and videography packages in {place}
+20. Book a photographer online in {place}
+
+Where they live (built by `scripts/generate-city-pages.js`):
+- `/photographers/state/{state}`: one page per state and union territory
+- `/photographers/{place}`: one page per city and town (existing city pages get the same block)
+- `/photographers/locations`: index of everything, linked from the map section
+Every page shows all 20 phrases as headings with an answer under each ("Find the best photographer in {place}: every way to book").
+Places with no verified photographers yet are labelled honestly and offer the "another city" option instead of fake cards.
+The PDF itself recommends validating demand and supply before publishing village or panchayat pages; none were created.

@@ -22,7 +22,7 @@ export const ORGANIZATION_SCHEMA = {
   contactPoint: [
     {
       "@type": "ContactPoint",
-      telephone: "+91-9494747732",
+      telephone: "+91-9603215551",
       contactType: "customer service",
       areaServed: "IN",
       availableLanguage: ["English", "Telugu", "Hindi"],

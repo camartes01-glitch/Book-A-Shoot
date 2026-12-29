@@ -204,3 +204,15 @@ section.ct-sec{padding:clamp(52px,8vw,92px) 0}
 .ct-nofee .ct-btn{background:#fff;color:var(--ct-ink)!important;grid-column:1/-1;justify-self:start;box-shadow:4px 4px 0 var(--ct-ink)}
 .ct-areas{background:var(--ct-cream)}
 @media(max-width:860px){.ct-nofee__box{grid-template-columns:1fr}}
+
+/* pan-India keyword guide + locations index */
+.ct-kw{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.ct-kw__i{background:#fff;border:2px solid var(--ct-ink);border-radius:16px;padding:16px 18px;box-shadow:4px 4px 0 var(--ct-sand)}
+.ct-kw__i h3{font-size:clamp(17px,1.9vw,20px);line-height:1.25;margin:0 0 6px;color:var(--ct-orange-d)}
+.ct .ct-kw__i p{font-size:15px;line-height:1.55;color:#374151}
+.ct-kw__i a,.ct-loc h3 a{color:var(--ct-orange-d);font-weight:700}
+.ct-locs{display:grid;gap:26px}
+.ct-loc h3{font-size:clamp(20px,2.4vw,26px);margin:0 0 10px}
+@media(max-width:760px){.ct-kw{grid-template-columns:1fr}}
+.ct a.ct-sticker{color:var(--ct-ink);text-decoration:none}
+.ct a.ct-sticker:hover{background:var(--ct-peach)}
