@@ -473,7 +473,7 @@ function setMeta(top, m) {
   rep(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${HOST}/assets/img/${m.og}">`);
   t = t.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
   t = t.replace(/<script type="application\/ld\+json">.*?<\/script>\n?/gs, "");
-  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=10">`);
+  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=11">`);
   t = t.replace("</head>", `<script type="application/ld+json">${JSON.stringify(m.schema).replace(/</g, "\\u003c")}</script>\n</head>`);
   t = t.replace(/<body class="[^"]*">/, '<body class="is-inner">');
   return t;
@@ -636,7 +636,7 @@ function injectAfterHero(html, block) {
   const h = html.indexOf('<section class="phero');
   const e = h > 0 ? html.indexOf("</section>", h) : -1;
   if (e < 0) return injectInto(html, block);
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=10">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=11">';
   let out = html.slice(0, e + 10) + `<div class="ct">${block}</div>` + html.slice(e + 10);
   return css ? out.replace("</head>", `${css}\n</head>`) : out;
 }
@@ -647,7 +647,7 @@ function injectInto(html, block, marker = "handpicked") {
   const end = html.lastIndexOf("</main>");
   const at = cta > 0 ? cta : end;
   if (at < 0) return html;
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=10">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=11">';
   const withCss = css ? html.replace("</head>", `${css}\n</head>`) : html;
   const shift = withCss.length - html.length;
   return withCss.slice(0, at + shift) + `<div class="ct">${block}</div>` + withCss.slice(at + shift);
@@ -819,6 +819,58 @@ function writeFounderPages(shell, list) {
   return n;
 }
 
+/* ---------- CamReels audience pages ---------- */
+const AUD = require("./data/reel-audiences.js");
+const STATIC_AUD = [["influencers", "Influencers"], ["content-creators", "Content creators"], ["vloggers", "Vloggers"], ["brand", "Brands"], ["advertisements", "Advertisements"], ["product", "Product shoots"], ["events", "Events"], ["weddings", "Weddings"]];
+const STATIC_TITLES = { influencers: "Reels for Influencers | DSLR Reel Videographer", "content-creators": "Reels for Content Creators | Reel Videographer", vloggers: "Reels for Vloggers | DSLR Reel Videographer", brand: "Reels for Brands | Brand Reel Videographer", advertisements: "Reels for Advertisements | Ad Reel Videographer", product: "Reels for Product Shoots | Product Reel Videographer", events: "Reels for Events | Event Reel Videographer", weddings: "Reels for Weddings | Wedding Reel Videographer" };
+const audienceLinks = (cur) => `<div class="ct"><section class="ct-sec ct-sec--white" id="reel-audiences" aria-labelledby="ra-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">CamReels for everyone</span><h2 id="ra-h">Reels for every kind of creator and business</h2><p>Pick your audience to see how CamReels works for you. Every reel is shot on a DSLR with a gimbal and edited, never only on a phone.</p></div><div class="ct-chips">${[...STATIC_AUD.map(([s, t]) => [s, t]), ...AUD.map((a) => [a.slug, a.label])].filter(([s]) => s !== cur).map(([s, t]) => `<a class="ct-chip" href="/camreels/${s}">Reels for ${esc(t)}</a>`).join("")}</div></div></section></div>`;
+
+function reelCards(list, who) {
+  const cities = list.filter((c) => c.video && c.video.count > 0).sort((a, b) => b.video.count - a.video.count).slice(0, 5);
+  if (!cities.length) return "";
+  const cards = cities.map((c) => card("video", c.name, (c.video.taglines || [])[0])).join("") + `<div class="ct-card ct-card--more"><strong>and many more</strong><span>verified reel videographers across India</span></div>`;
+  return `<section class="ct-sec ct-sec--white ct-sec--tight" id="handpicked" aria-labelledby="hp-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">A few of the videographers on CamReels</span><h2 id="hp-h">Meet the crew behind your ${esc(who)} reels</h2><p>Verified videographers from cities across India are on ${camartesLink}. Their names, faces and work stay private until one of them accepts <em>your</em> request, so your phone never rings with strangers.</p></div><div class="ct-cards">${cards}</div><div class="ct-reassure"><p><strong>You don&rsquo;t have to worry.</strong> Share your reel idea and budget only once, and we give you the best handpicked reel videographers for it. No searching, no bargaining, no spam calls.</p><a class="ct-btn ct-btn--big" href="${LOGIN}">Get my handpicked videographers ${arrow}</a></div></div></section>`;
+}
+
+function writeAudiencePages(shell, list) {
+  let n = 0;
+  AUD.forEach((a, i) => {
+    const path_ = `/camreels/${a.slug}`;
+    const faq = [...a.faq, ["Does Book A Shoot charge a commission?", "No. Zero commission, no platform fee and no GST from Book A Shoot. You pay your videographer directly."]];
+    const meta = { title: a.title, desc: fitDesc(a.desc), path: path_, og: "heroes/camreels.jpg", schema: { "@context": "https://schema.org", "@graph": [
+      { "@type": "WebPage", "@id": `${HOST}${path_}#webpage`, url: `${HOST}${path_}`, name: a.title, description: a.desc, inLanguage: "en-IN", isPartOf: { "@id": "https://bookashoot.online/#website" }, publisher: { "@id": "https://bookashoot.online/#organization" } },
+      { "@type": "BreadcrumbList", itemListElement: [["Home", "/"], ["CamReels", "/camreels"], [a.label, path_]].map((b, k) => ({ "@type": "ListItem", position: k + 1, name: b[0], item: `${HOST}${b[1]}` })) },
+      { "@type": "FAQPage", mainEntity: faq.map(([q, an]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: an } })) } ] } };
+    const hero = `<section class="ct-hero">${picture(`camreels/${a.img}`, `Reel videographer shooting for ${a.label.toLowerCase()}`, true)}<div class="ct-wrap"><span class="ct-live"><i></i>CamReels</span><br><span class="ct-hand">${esc(a.hand)}</span>
+<h1>${a.h1}</h1><p class="ct-hero__lede">${esc(a.lede)}</p><div class="ct-hero__row"><a class="ct-btn ct-btn--big" href="${LOGIN}">Start my reel request ${arrow}</a><a class="ct-btn ct-btn--ghost" href="#why">See what you get</a></div>
+<div class="ct-stickers"><span class="ct-sticker">DSLR + gimbal</span><span class="ct-sticker">Never only a phone</span><span class="ct-sticker">0% commission</span><span class="ct-sticker">Verified videographers</span></div></div></section>`;
+    const body = `<section class="ct-sec" id="why"><div class="ct-wrap ct-guide"><div class="ct-answer"><span class="ct-hand">The quick answer</span><p>${esc(`To book a reel videographer for ${a.label.toLowerCase()}, share your idea, number of reels and budget on Book A Shoot. Verified CamReels videographers matched to your budget and location accept, up to six can reply, and you confirm one. Every reel is shot on a DSLR with a gimbal and edited.`)}</p></div>
+<h2>Reels for ${esc(a.label.toLowerCase())}, done properly</h2><p>${esc(a.p1)}</p><p>${esc(a.p2)}</p>
+<h2>What your reel crew can shoot</h2><ul class="ct-list">${a.gets.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>
+<p class="ct-searches"><strong>Also see:</strong> <a href="/camreels">CamReels</a> &middot; <a href="/how-it-works">How it works</a> &middot; <a href="/why-choose-us">Why choose Book A Shoot</a> &middot; <a href="/videographers-near-me">Videographers near me</a></p></div></section>`;
+    const main = `<main id="main" class="ct">${hero}${reelCards(list, a.label.toLowerCase())}${crumbs([["Home", "/"], ["CamReels", "/camreels"], [`Reels for ${a.label}`]])}${body}${noFeeBlock()}${audienceLinks(a.slug).replace(/^<div class="ct">|<\/div>$/g, "")}${faqBlock(faq)}${finalBlock("reels", { name: "your brand" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
+    write(`camreels/${a.slug}.html`, setMeta(shell.top, meta) + main + shell.bottom);
+    n += 1;
+  });
+  // existing static audience pages and the CamReels hub: sharper titles, videographer profiles after the hero, links to every audience
+  for (const [slug, label] of STATIC_AUD) {
+    const rel = `camreels/${slug}.html`;
+    if (!exists(rel)) continue;
+    let html = read(path.join(SRC, rel));
+    html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(STATIC_TITLES[slug])}</title>`).replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*(")/g, `$1${esc(STATIC_TITLES[slug])}$2`);
+    html = injectAfterHero(html, reelCards(list, label.toLowerCase()));
+    html = injectInto(html, audienceLinks(slug).replace(/^<div class="ct">|<\/div>$/g, ""), "reel-audiences");
+    write(rel, html);
+    n += 1;
+  }
+  if (exists("camreels.html")) {
+    let html = read(path.join(SRC, "camreels.html"));
+    html = injectInto(html, audienceLinks("").replace(/^<div class="ct">|<\/div>$/g, ""), "reel-audiences");
+    write("camreels.html", html);
+  }
+  return n;
+}
+
 async function main() {
   const { list, haveCounts } = await loadData();
   if (!list.length) {
@@ -931,12 +983,17 @@ async function main() {
   const mapHtml = mapBlock(list);
   for (const rel of ["index.html", "photographers.html"]) {
     const html = read(path.join(SRC, rel));
-    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=10">';
+    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=11">';
     let out = css ? html.replace("</head>", `${css}\n</head>`) : html;
     if (rel === "index.html") {
       const intro = out.indexOf('id="introduction"');
       const endIntro = intro > 0 ? out.indexOf("</section>", intro) : -1;
-      if (endIntro > 0) out = out.slice(0, endIntro + 10) + citiesSection(list) + out.slice(endIntro + 10);
+      if (endIntro > 0) {
+        out = out.slice(0, endIntro + 10) + mapBlock(list, { h2: "All the cities our photographers are from" }) + out.slice(endIntro + 10);
+        out = out.replace("</body>", '<script src="/assets/js/cities-map.js?v=1" defer></script></body>');
+        write(rel, out);
+        continue;
+      }
     }
     const marker = '<section class="popular-searches"';
     const at = out.indexOf(marker);
@@ -972,6 +1029,7 @@ async function main() {
 
   made += writeIntentPages(shell, list);
   made += writeFounderPages(shell, list);
+  made += writeAudiencePages(shell, list);
   console.log(`generate-city-pages: ${list.length} towns, ${made} pages written, ${injected} existing pages given the handpicked block${haveCounts ? "" : " (professional counts not live yet)"}.`);
 }
 
