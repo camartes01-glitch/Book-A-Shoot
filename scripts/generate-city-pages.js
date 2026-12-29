@@ -214,20 +214,14 @@ function cardsBlock(type, c, data) {
   const count = data ? data.count : 0;
   const lines = data ? data.taglines || [] : [];
   let cards = "";
-  if (count > 0) {
-    const shown = Math.min(count, 5);
-    for (let i = 0; i < shown; i += 1) cards += card(T.craft, c.name, lines[i]);
-    const rest = count - shown;
-    cards += `<div class="ct-more"><strong>${rest > 0 ? `+${rest} more` : "Your match"}</strong><span>${rest > 0 ? `verified ${esc(T.label)} in ${esc(c.name)}, and counting.` : `is waiting in ${esc(c.name)}.`} Tell us your budget and we pick the best fit.</span><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div>`;
-  } else {
-    for (let i = 0; i < 3; i += 1) cards += card(T.craft, c.name, null);
-    cards += `<div class="ct-more"><strong>Your match</strong><span>appears here once you share your shoot and budget.</span><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div>`;
-  }
-  return `<section class="ct-sec ct-sec--white" id="handpicked" aria-labelledby="hp-h"><div class="ct-wrap">
-<div class="ct-head"><span class="ct-hand">A few of the pros in ${esc(c.name)}</span><h2 id="hp-h">Meet your <span class="ct-squiggle">${esc(c.name)} crew</span>, sort of</h2>
-<p>${count > 0 ? `${count} verified ${esc(T.label)} from ${esc(c.name)} are on ${camartesLink}.` : `Verified ${esc(T.label)} from ${esc(c.name)} are on ${camartesLink}.`} Here is a peek. Their names, faces and work stay private until one of them accepts <em>your</em> request, so your phone never rings with strangers.</p></div>
+  const shown = count > 0 ? Math.min(count, 5) : 3;
+  for (let i = 0; i < shown; i += 1) cards += card(T.craft, c.name, lines[i]);
+  if (count > shown || count === 0) cards += `<div class="ct-card ct-card--more" aria-hidden="false"><strong>and many more</strong><span>verified ${esc(T.label)} in and around ${esc(c.name)}</span></div>`;
+  return `<section class="ct-sec ct-sec--white ct-sec--tight" id="handpicked" aria-labelledby="hp-h"><div class="ct-wrap">
+<div class="ct-head"><span class="ct-hand">A few of the pros in ${esc(c.name)}</span><h2 id="hp-h">Meet your <span class="ct-squiggle">${esc(c.name)} crew</span></h2>
+<p>Verified ${esc(T.label)} from ${esc(c.name)} are on ${camartesLink}. Their names, faces and work stay private until one of them accepts <em>your</em> request, so your phone never rings with strangers.</p></div>
 <div class="ct-cards">${cards}</div>
-<p class="ct-note">${lockSvg}<span>Blurred on purpose. Directories sell your number to everyone. We don&rsquo;t. Share your shoot, and only the pros who say yes get to say hello.</span></p>
+<div class="ct-reassure"><p><strong>You don&rsquo;t have to worry.</strong> Enter your budget and requirements only once, and we give you the best handpicked photographers in ${esc(c.name)} for them. No searching, no bargaining, no spam calls.</p><a class="ct-btn ct-btn--big" href="${LOGIN}">Get my handpicked photographers ${arrow}</a></div>
 </div></section>`;
 }
 
@@ -241,7 +235,7 @@ function faqItems(type, c, data, near) {
     [`How do I find the best ${T.one} in ${c.name}?`,
       `Skip the endless scrolling. Tell us the shoot, the date, the area and your budget once. We send it to verified ${c.name} ${T.label} who match, and up to six can accept. You compare and confirm the one you like.`],
     [`How many verified ${T.label} work in ${c.name}?`,
-      unlisted ? `We are growing across ${c.state || "India"}. Right now your request can go to verified ${T.label} for your event city, a specific area, or a team that travels from a nearby city. Share your shoot and we check who is available for your date.` : count > 0 ? `${count} verified ${T.label} from ${c.name} are registered on Camartes right now, and new ones join regularly. The count above comes live from Camartes.` : `Verified ${T.label} from ${c.name} are registered on Camartes and new ones join regularly. Share your requirement and we check who is free for your date.`],
+      unlisted ? `We are growing across ${c.state || "India"}. Right now your request can go to verified ${T.label} for your event city, a specific area, or a team that travels from a nearby city. Share your shoot and we check who is available for your date.` : count > 0 ? `Many verified ${T.label} from ${c.name} are registered on Camartes right now, and new ones join regularly.` : `Verified ${T.label} from ${c.name} are registered on Camartes and new ones join regularly. Share your requirement and we check who is free for your date.`],
     [`Why can't I see names and photos?`,
       `Every professional is KYC-verified on Camartes and their details stay private until they accept your request. It keeps your phone free of spam calls and keeps the focus on your shoot, not on price shopping.`],
     [`Does Book A Shoot charge a fee or commission?`,
@@ -479,7 +473,7 @@ function setMeta(top, m) {
   rep(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${HOST}/assets/img/${m.og}">`);
   t = t.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
   t = t.replace(/<script type="application\/ld\+json">.*?<\/script>\n?/gs, "");
-  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=8">`);
+  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=9">`);
   t = t.replace("</head>", `<script type="application/ld+json">${JSON.stringify(m.schema).replace(/</g, "\\u003c")}</script>\n</head>`);
   t = t.replace(/<body class="[^"]*">/, '<body class="is-inner">');
   return t;
@@ -514,7 +508,7 @@ function heroBlock(type, c, data, near) {
   const cityImg = shoot ? shoot.img : spare || exists(`assets/img/opt/cities/${c.slug}-1.webp`) && (type === "hub" || type === "wedding") ? `cities/${c.slug}-1` : T.img;
   const count = data ? data.count : 0;
   const stickers = [
-    count > 0 ? `${count} verified in ${c.name}` : (c.extra || c.stateLevel) ? "Matched to your budget" : `Verified in ${c.name}`,
+    count > 0 ? `Verified in ${c.name}` : (c.extra || c.stateLevel) ? "Matched to your budget" : `Verified in ${c.name}`,
     "KYC-verified pros",
     "0% commission",
   ].map((s) => `<span class="ct-sticker">${esc(s)}</span>`).join("") + `<a class="ct-sticker" href="https://camartes.com/" rel="noopener">Powered by Camartes</a>`;
@@ -559,7 +553,7 @@ function pageSchema(type, c, path_, title, desc, faq, count) {
       {
         "@type": "Service", "@id": `${HOST}${path_}#service`, name: `${T.label[0].toUpperCase()}${T.label.slice(1)} in ${c.name}`, serviceType: `${T.one[0].toUpperCase()}${T.one.slice(1)} booking`,
         provider: { "@id": "https://bookashoot.online/#organization" }, areaServed: c.stateLevel ? { "@type": "State", name: c.name } : c.state ? { "@type": "City", name: c.name, containedInPlace: { "@type": "State", name: c.state } } : { "@type": "City", name: c.name },
-        description: `Book a verified ${T.one} in ${c.name} through one request. ${count > 0 ? `${count} verified ${T.label} from ${c.name} are registered on Camartes.` : ""}`.trim(),
+        description: `Book a verified ${T.one} in ${c.name} through one request. ${count > 0 ? `Many verified ${T.label} from ${c.name} are registered on Camartes.` : ""}`.trim(),
       },
       { "@type": "BreadcrumbList", itemListElement: (type === "state" ? [["Home", "/"], ["Photographers", "/photographers"], ["All locations", "/photographers/locations"], [c.name, path_]] : type === "hub" && c.state ? [["Home", "/"], ["Photographers", "/photographers"], [c.state, `/photographers/state/${stateSlugOf(c.state)}`], [c.name, path_]] : type === "hub" ? [["Home", "/"], ["Photographers", "/photographers"], [c.name, path_]] : [["Home", "/"], ["Photographers", "/photographers"], [c.name, `/photographers/${c.slug}`], [T.label[0].toUpperCase() + T.label.slice(1), path_]]).map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b[0], item: `${HOST}${b[1]}` })) },
       { "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
@@ -633,8 +627,18 @@ function renderPage(shell, type, c, data, near, has) {
   const meta = { noindex: Boolean(c.extra) && !ed && !process.env.INDEX_ALL_LOCATIONS, title, desc, path: p, og: type === "reels" ? `${spareFor(c.slug)}.jpg` : shootHero(type, c.slug) ? shootHero(type, c.slug).og : T.og, schema: pageSchema(type, c, p, title, desc, faq, data ? data.count : 0) };
   const links = relatedLinks(c, has);
   const parents = type === "state" ? [["Home", "/"], ["Photographers", "/photographers"], ["All locations", "/photographers/locations"], [c.name]] : type === "hub" && c.state ? [["Home", "/"], ["Photographers", "/photographers"], [c.state, `/photographers/state/${stateSlugOf(c.state)}`], [c.name]] : type === "hub" ? [["Home", "/"], ["Photographers", "/photographers"], [c.name]] : [["Home", "/"], ["Photographers", "/photographers"], [c.name, `/photographers/${c.slug}`], [T.label[0].toUpperCase() + T.label.slice(1)]];
-  const main = `<main id="main" class="ct">${heroBlock(type, c, data, near)}${crumbs(parents)}${promise(c)}${type === "hub" ? editorialBlock(c) : ""}${c.extra || c.stateLevel ? "" : cardsBlock(type, c, data)}${guideBlock(type, c)}${type === "state" ? placesBlock(type, c) : ""}${type === "state" || (type === "hub" && c.state) ? kwBlock(c, has, c.stateInfo) : ""}${c.extra || c.stateLevel ? "" : stepsBlock(c)}${type === "hub" || type === "state" ? "" : versusBlock(c)}${noFeeBlock()}${linksBlock(c, links, near)}${faqBlock(faq)}${finalBlock(type, c)}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">${esc(T.cta)} ${arrow}</a></div></main>`;
+  const main = `<main id="main" class="ct">${heroBlock(type, c, data, near)}${c.extra || c.stateLevel ? "" : cardsBlock(type, c, data)}${crumbs(parents)}${promise(c)}${type === "hub" ? editorialBlock(c) : ""}${guideBlock(type, c)}${type === "state" ? placesBlock(type, c) : ""}${type === "state" || (type === "hub" && c.state) ? kwBlock(c, has, c.stateInfo) : ""}${c.extra || c.stateLevel ? "" : stepsBlock(c)}${type === "hub" || type === "state" ? "" : versusBlock(c)}${noFeeBlock()}${linksBlock(c, links, near)}${faqBlock(faq)}${finalBlock(type, c)}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">${esc(T.cta)} ${arrow}</a></div></main>`;
   return setMeta(shell.top, meta) + main + shell.bottom;
+}
+
+function injectAfterHero(html, block) {
+  if (html.includes('id="handpicked"')) return html;
+  const h = html.indexOf('<section class="phero');
+  const e = h > 0 ? html.indexOf("</section>", h) : -1;
+  if (e < 0) return injectInto(html, block);
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=9">';
+  let out = html.slice(0, e + 10) + `<div class="ct">${block}</div>` + html.slice(e + 10);
+  return css ? out.replace("</head>", `${css}\n</head>`) : out;
 }
 
 function injectInto(html, block, marker = "handpicked") {
@@ -643,7 +647,7 @@ function injectInto(html, block, marker = "handpicked") {
   const end = html.lastIndexOf("</main>");
   const at = cta > 0 ? cta : end;
   if (at < 0) return html;
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=8">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=9">';
   const withCss = css ? html.replace("</head>", `${css}\n</head>`) : html;
   const shift = withCss.length - html.length;
   return withCss.slice(0, at + shift) + `<div class="ct">${block}</div>` + withCss.slice(at + shift);
@@ -835,7 +839,7 @@ async function main() {
         const before = read(path.join(SRC, rel));
         let html = before;
         if (type === "hub" && ED[c.slug]) { html = swapMeta(html, ED[c.slug]); html = injectInto(html, editorialBlock(c), "local-guide"); }
-        if (data && data.count > 0) html = injectInto(html, cardsBlock(type, c, data));
+        if (data && data.count > 0) html = injectAfterHero(html, cardsBlock(type, c, data));
         if (type === "hub" && c.state) html = injectInto(html, kwBlock(c, hasPage[c.slug], c.stateInfo), "kw-guide");
         if (html !== before) {
           write(rel, html);
@@ -862,7 +866,7 @@ async function main() {
   const mapHtml = mapBlock(list);
   for (const rel of ["index.html", "photographers.html"]) {
     const html = read(path.join(SRC, rel));
-    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=8">';
+    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=9">';
     let out = css ? html.replace("</head>", `${css}\n</head>`) : html;
     if (rel === "index.html") {
       const intro = out.indexOf('id="introduction"');
