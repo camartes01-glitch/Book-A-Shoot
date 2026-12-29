@@ -216,3 +216,22 @@ section.ct-sec{padding:clamp(52px,8vw,92px) 0}
 @media(max-width:760px){.ct-kw{grid-template-columns:1fr}}
 .ct a.ct-sticker{color:var(--ct-ink);text-decoration:none}
 .ct a.ct-sticker:hover{background:var(--ct-peach)}
+
+/* compact grouped keyword sections */
+.ct-kwg{max-width:960px}
+.ct-chips--tight{gap:8px;margin-bottom:22px}
+.ct-chips--tight .ct-chip{padding:8px 14px;font-size:14px}
+.ct-accs{display:grid;gap:12px}
+.ct-acc{background:#fff;border:2px solid var(--ct-ink);border-radius:16px;box-shadow:4px 4px 0 var(--ct-sand);overflow:hidden}
+.ct-acc summary{list-style:none;cursor:pointer;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ct-acc summary::-webkit-details-marker{display:none}
+.ct-acc summary:after{content:"+";font:700 24px/1 "DM Sans",sans-serif;color:var(--ct-orange-d);flex:none}
+.ct-acc[open] summary:after{content:"\2212"}
+.ct-acc summary h3{font-size:clamp(18px,2.2vw,22px);margin:0}
+.ct-acc__body{padding:0 20px 8px;border-top:1px solid var(--ct-line)}
+.ct-acc__q{padding:14px 0;border-bottom:1px solid var(--ct-line)}
+.ct-acc__q:last-child{border-bottom:0}
+.ct-acc__q h4{font:700 16px/1.3 "DM Sans",sans-serif;color:var(--ct-orange-d);margin:0 0 4px}
+.ct .ct-acc__q p{font-size:15px;line-height:1.55;color:#374151}
+.ct-acc__q a,.ct-acc__link a{color:var(--ct-orange-d);font-weight:700}
+.ct .ct-acc__link{margin:14px 0 12px;font-size:15px}
