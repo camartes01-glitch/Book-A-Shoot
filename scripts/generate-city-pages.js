@@ -302,18 +302,17 @@ const SPARE_HEROES = ["camreels/h-spare-1", "camreels/h-spare-2", "camreels/h-sp
 const spareFor = (slug) => SPARE_HEROES[[...slug].reduce((n, ch) => n + ch.charCodeAt(0), 0) % SPARE_HEROES.length];
 const SPARE_ALT = { "camreels/h-spare-1": "A content creator at a bright workspace with a camera and laptop", "camreels/h-spare-2": "A smiling woman in a bright studio with a camera behind her", "camreels/h-spare-3": "A happy family of four posing together at home" };
 
-// Wedding and pre-wedding city pages use the matching shoot photos only (scripts/data/hero-images.json).
-// Pre-wedding pages the static site already owns use p01-p17 minus the spares; generated ones rotate the spares.
+// Wedding and pre-wedding pages generated here use the matching shoot photos only (scripts/data/hero-images.json).
+// Each generated page takes the next unused photo; a photo repeats only after every one has been used.
 const HERO_SETS = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "hero-images.json"), "utf8"));
-const PRE_SPARE = ["p03", "p06", "p08", "p09", "p12", "p13", "p14", "p17"];
-const heroPool = (type) => type === "wedding" ? HERO_SETS.wedding.map((i) => i.k) : type === "prewedding" ? PRE_SPARE : null;
-const hashSlug = (slug) => [...slug].reduce((n, ch) => n + ch.charCodeAt(0), 0);
+const heroTaken = { wedding: new Map(), prewedding: new Map() };
 function shootHero(type, slug) {
-  const pool = heroPool(type);
-  if (!pool) return null;
-  const k = pool[hashSlug(slug) % pool.length];
-  const all = type === "wedding" ? HERO_SETS.wedding : HERO_SETS.prewedding;
-  return { img: `weddings/${k}`, og: `weddings/${k}.jpg`, alt: all.find((i) => i.k === k).alt };
+  const set = type === "wedding" ? HERO_SETS.wedding : type === "prewedding" ? HERO_SETS.prewedding : null;
+  if (!set) return null;
+  const taken = heroTaken[type];
+  if (!taken.has(slug)) taken.set(slug, taken.size);
+  const it = set[taken.get(slug) % set.length];
+  return { img: `weddings/${it.k}`, og: `weddings/${it.k}.jpg`, alt: it.alt };
 }
 
 function heroBlock(type, c, data, near) {
