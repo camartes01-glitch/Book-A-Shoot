@@ -299,3 +299,7 @@ body.is-inner .phero__meta li{white-space:normal!important}
 .ct-card .ct-badge{white-space:normal;line-height:1.2}
 .ct-byline{margin:0;padding:20px 0 16px}
 .ct-guide p{margin:16px 0}.ct-guide ol.ct-list{margin:12px 0 8px}
+.ct-region{margin:0 0 28px}.ct-region h3{margin:0 0 8px}.ct-region p{margin:0 0 12px}
+.ct-cta-row{margin:20px 0}
+.ct-cardlink{display:block;text-decoration:none;color:inherit}
+.ct-cardlink .ct-card{height:100%;box-sizing:border-box}

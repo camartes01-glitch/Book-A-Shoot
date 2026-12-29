@@ -473,7 +473,7 @@ function setMeta(top, m) {
   rep(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${HOST}/assets/img/${m.og}">`);
   t = t.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
   t = t.replace(/<script type="application\/ld\+json">.*?<\/script>\n?/gs, "");
-  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=15">`);
+  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=17">`);
   t = t.replace("</head>", `<script type="application/ld+json">${JSON.stringify(m.schema).replace(/</g, "\\u003c")}</script>\n</head>`);
   t = t.replace(/<body class="[^"]*">/, '<body class="is-inner">');
   return t;
@@ -639,7 +639,7 @@ function injectAfterHero(html, block) {
   const h = html.indexOf('<section class="phero');
   const e = h > 0 ? html.indexOf("</section>", h) : -1;
   if (e < 0) return injectInto(html, block);
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=15">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=17">';
   let out = html.slice(0, e + 10) + `<div class="ct">${block}</div>` + html.slice(e + 10);
   return css ? out.replace("</head>", `${css}\n</head>`) : out;
 }
@@ -650,7 +650,7 @@ function injectInto(html, block, marker = "handpicked") {
   const end = html.lastIndexOf("</main>");
   const at = cta > 0 ? cta : end;
   if (at < 0) return html;
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=15">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=17">';
   const withCss = css ? html.replace("</head>", `${css}\n</head>`) : html;
   const shift = withCss.length - html.length;
   return withCss.slice(0, at + shift) + `<div class="ct">${block}</div>` + withCss.slice(at + shift);
@@ -993,6 +993,56 @@ function writeMapPage(shell, list) {
   return 1;
 }
 
+/* ---------- best photographers online: the pan-India page ---------- */
+function writeBestOnlinePage(shell, list) {
+  const live = list.filter((c) => c.photo && c.photo.count > 0);
+  const bySlug = new Map(live.map((c) => [c.slug, c]));
+  const path_ = "/best-photographers-online";
+  const title = "Best Photographers Online in India | Book A Shoot";
+  const desc = "Book the best photographers online anywhere in India. Verified, admin-approved pros, your best six matched to your budget. Zero commission, private number.";
+  const REGIONS = [
+    ["South India", ["hyderabad", "bengaluru", "chennai", "kochi", "coimbatore", "vijayawada", "visakhapatnam", "mysuru", "tirupati", "thiruvananthapuram", "kozhikode", "madurai", "guntur", "rajahmundry", "warangal"]],
+    ["West India", ["mumbai", "pune", "ahmedabad", "surat", "nagpur", "nashik", "goa", "vadodara", "kolhapur", "rajkot"]],
+    ["North India", ["delhi", "jaipur", "lucknow", "chandigarh", "gurugram", "noida", "dehradun", "amritsar", "agra", "kanpur", "varanasi", "ludhiana"]],
+    ["East and Central India", ["kolkata", "bhubaneswar", "patna", "ranchi", "guwahati", "bhopal", "indore", "raipur", "jamshedpur", "siliguri", "cuttack"]],
+  ];
+  const regionBlocks = REGIONS.map(([name, slugs]) => {
+    const cs = slugs.map((x) => bySlug.get(x)).filter(Boolean);
+    if (!cs.length) return "";
+    return `<div class="ct-region"><h3>Best photographers in ${esc(name)}</h3><p>Verified photographers are on Camartes in ${cs.slice(0, 4).map((c) => esc(c.name)).join(", ")} and more. Pick your city to see who is there.</p><div class="ct-chips">${cs.map((c) => `<a class="ct-chip" href="/photographers/${c.slug}">Photographers in ${esc(c.name)}</a>`).join("")}</div></div>`;
+  }).join("");
+  const pick = ["hyderabad", "mumbai", "delhi", "bengaluru", "chennai", "kolkata", "pune", "kochi", "jaipur", "lucknow"].map((x) => bySlug.get(x)).filter(Boolean).slice(0, 5);
+  const cards = pick.map((c) => `<a class="ct-cardlink" href="/photographers/${c.slug}" aria-label="Photographers in ${esc(c.name)}">${card("photo", c.name, (c.photo.taglines || [])[0])}</a>`).join("") + `<div class="ct-card ct-card--more"><strong>and many more</strong><span>in cities across India</span></div>`;
+  const TYPES_LIST = [
+    ["Wedding photography", "/wedding-photography"], ["Pre-wedding shoots", "/pre-wedding-photography"], ["Candid photography", "/candid-photography"],
+    ["Wedding cinematography", "/wedding-cinematography"], ["Birthday photography", "/birthday-photography"], ["Maternity shoots", "/maternity-photography"],
+    ["Newborn and baby shoots", "/newborn-photography"], ["Corporate events", "/corporate-event-photography"], ["Event videography", "/event-videography"],
+    ["Fashion and portfolio", "/fashion-photography"], ["Product photography", "/product-photography"], ["Custom events", "/custom-event-photography"],
+    ["CamReels for creators", "/camreels"], ["All wedding events in one request", "/book-all-wedding-events"],
+  ];
+  const faq = [
+    ["Where can I find the best photographers online in India?", "On Book A Shoot. Tell us your event, city and budget once, and we match you with the best six verified photographers from Camartes. You can book from anywhere, for an event in any city."],
+    ["How do you make sure the photographers are good?", "Every photographer on Camartes is KYC-verified through DigiLocker, and the admin team reviews their profile, portfolio, social links and services by hand before approving them. Only approved members receive requests."],
+    ["Can I book a photographer in another city online?", "Yes. Choose your event city, a specific area, or another city whose team will travel. Photographers see your location choice before they accept."],
+    ["Do I pay a commission or platform fee?", "No. Book A Shoot charges customers zero commission and no platform fee. You pay the photographer directly."],
+    ["Will I get spam calls?", "No. Your number goes only to photographers who accept your request. Names, portfolios and contact details stay locked until then."],
+    ["Which types of photography can I book?", "Weddings, pre-wedding, candid, cinematography, birthdays, maternity, newborn, corporate events, fashion, product, custom events, and reels for creators with CamReels."],
+  ];
+  const meta = { title, desc, path: path_, og: "heroes/photographers.jpg", schema: { "@context": "https://schema.org", "@graph": [
+    { "@type": "WebPage", "@id": `${HOST}${path_}#webpage`, url: `${HOST}${path_}`, name: title, description: desc, inLanguage: "en-IN", isPartOf: { "@id": "https://bookashoot.online/#website" }, publisher: { "@id": "https://bookashoot.online/#organization" } },
+    { "@type": "BreadcrumbList", itemListElement: [["Home", "/"], ["Best photographers online", path_]].map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b[0], item: `${HOST}${b[1]}` })) },
+    { "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) } ] } };
+  const cta = (t) => `<p class="ct-cta-row"><a class="ct-btn ct-btn--big" href="${LOGIN}">${t} ${arrow}</a></p>`;
+  const hero = `<section class="ct-hero">${picture("heroes/photographers", "Best photographers online in India", true)}<div class="ct-wrap"><span class="ct-hand">All over India, one request</span><h1>Best photographers <em>online</em> in India</h1><p class="ct-hero__lede">Tell us your shoot and budget once. We find the best six verified, admin-approved photographers for you, in any city, with zero commission and no spam calls.</p><div class="ct-hero__row"><a class="ct-btn ct-btn--big" href="${LOGIN}">Find my best six ${arrow}</a><a class="ct-btn ct-btn--ghost" href="#cities">See the cities</a></div><div class="ct-stickers"><span class="ct-sticker">0% commission</span><span class="ct-sticker">KYC-verified pros</span><span class="ct-sticker">Your number stays private</span></div></div></section>`;
+  const intro = `<section class="ct-sec" aria-labelledby="in-h"><div class="ct-wrap ct-guide"><div class="ct-answer"><span class="ct-hand">The quick answer</span><p>The best way to book a photographer online in India is to send one request and let verified photographers come to you. Book A Shoot, powered by ${camartesLink}, matches your event, budget and location with the best six approved photographers, who accept only if your brief suits them.</p></div><h2 id="in-h">Why photographers on Book A Shoot are the best</h2><ul class="ct-list"><li><b>Closed network.</b> Nobody gets in just by signing up. The Camartes admin team goes through every profile by hand.</li><li><b>KYC-verified.</b> Identity is verified through Aadhaar on DigiLocker before a photographer can receive any request.</li><li><b>Portfolio and services checked.</b> Pictures, social links and each service are reviewed, so every listing is real.</li><li><b>Matched, not listed.</b> You do not scroll through hundreds of profiles. You get the best six for your budget, place and date.</li><li><b>Private.</b> Your number goes only to photographers who accept.</li><li><b>Zero commission.</b> You pay the photographer directly.</li></ul>${cta("Start booking")}<p><a href="/handpicked-photographers">See how we verify photographers</a> &middot; <a href="/why-choose-us">Why choose us</a> &middot; <a href="/how-to-select-the-best-photographer">How to choose the best photographer</a></p></div></section>`;
+  const profiles = `<section class="ct-sec ct-sec--white ct-sec--tight" id="handpicked" aria-labelledby="hp-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">A few pros from across India</span><h2 id="hp-h">Meet the <span class="ct-squiggle">crew</span> in cities near you</h2><p>Verified photographers from different cities are on Camartes. Names, faces and work stay private until one accepts <em>your</em> request. Tap a city to see more.</p></div><div class="ct-cards">${cards}</div><div class="ct-reassure"><p><strong>You don&rsquo;t have to worry.</strong> Enter your budget and requirements only once, and we give you the best handpicked photographers for them. No searching, no bargaining, no spam calls.</p><a class="ct-btn" href="${LOGIN}">Get my handpicked photographers ${arrow}</a></div></div></section>`;
+  const regions = `<section class="ct-sec" aria-labelledby="rg-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">All over India</span><h2 id="rg-h">Best photographers in every part of India</h2></div>${regionBlocks}<p class="ct-searches"><strong>More:</strong> <a href="/photographers/locations">All states, cities and towns</a> &middot; <a href="/photographers-near-me">Photographers near me</a> &middot; <a href="/top-10-photographers">Top 10 photographers</a> &middot; <a href="/affordable-photographers-near-me">Affordable photographers</a> &middot; <a href="/wedding-photographers-near-me">Wedding photographers</a> &middot; <a href="/videographers-near-me">Videographers</a></p></div></section>`;
+  const types = `<section class="ct-sec ct-sec--white" aria-labelledby="ty-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">Every kind of shoot</span><h2 id="ty-h">Types of photography you can book</h2><p>Whatever the occasion, one request reaches photographers who do exactly that work.</p></div><div class="ct-chips">${TYPES_LIST.map(([t, h]) => `<a class="ct-chip" href="${h}">${esc(t)}</a>`).join("")}</div>${cta("Book my shoot")}</div></section>`;
+  const main = `<main id="main" class="ct">${hero}${crumbs([["Home", "/"], ["Best photographers online"]])}${intro}${profiles}${STEPS_STRIP}${mapBlock(list, { h2: "Best photographers from cities all over India" })}${regions}${types}${noFeeBlock()}${faqBlock(faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
+  write("best-photographers-online.html", setMeta(shell.top, meta) + main + shell.bottom.replace("</body>", '<script src="/assets/js/cities-map.js?v=1" defer></script></body>'));
+  return 1;
+}
+
 async function main() {
   const { list, haveCounts } = await loadData();
   if (!list.length) {
@@ -1106,7 +1156,7 @@ async function main() {
   const mapHtml = mapBlock(list);
   for (const rel of ["index.html", "photographers.html"]) {
     const html = read(path.join(SRC, rel));
-    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=15">';
+    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=17">';
     let out = css ? html.replace("</head>", `${css}\n</head>`) : html;
     if (rel === "index.html") {
       const intro = out.indexOf('id="introduction"');
@@ -1152,6 +1202,7 @@ async function main() {
 
   made += writeIntentPages(shell, list);
   made += writeMapPage(shell, list);
+  made += writeBestOnlinePage(shell, list);
   made += writeFounderPages(shell, list);
   made += writeAudiencePages(shell, list);
   console.log(`generate-city-pages: ${list.length} towns, ${made} pages written, ${injected} existing pages given the handpicked block${haveCounts ? "" : " (professional counts not live yet)"}.`);
