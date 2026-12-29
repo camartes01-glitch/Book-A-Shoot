@@ -295,11 +295,17 @@ function setMeta(top, m) {
 }
 
 const picture = (img, alt, eager) =>
-  `<img class="ct-hero__img" src="/assets/img/opt/${img}-960w.webp" srcset="/assets/img/opt/${img}-360w.webp 360w, /assets/img/opt/${img}-720w.webp 720w, /assets/img/opt/${img}-1440w.webp 1440w" sizes="100vw" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+  `<img class="ct-hero__img" style="object-position:center 25%" src="/assets/img/opt/${img}-960w.webp" srcset="/assets/img/opt/${img}-360w.webp 360w, /assets/img/opt/${img}-720w.webp 720w, /assets/img/opt/${img}-1440w.webp 1440w" sizes="100vw" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+
+// CamReels city pages rotate through three photos kept apart from every other CamReels page
+const SPARE_HEROES = ["camreels/h-spare-1", "camreels/h-spare-2", "camreels/h-spare-3"];
+const spareFor = (slug) => SPARE_HEROES[[...slug].reduce((n, ch) => n + ch.charCodeAt(0), 0) % SPARE_HEROES.length];
+const SPARE_ALT = { "camreels/h-spare-1": "A content creator at a bright workspace with a camera and laptop", "camreels/h-spare-2": "A smiling woman in a bright studio with a camera behind her", "camreels/h-spare-3": "A happy family of four posing together at home" };
 
 function heroBlock(type, c, data, near) {
   const T = TYPES[type];
-  const cityImg = exists(`assets/img/opt/cities/${c.slug}-1.webp`) && (type === "hub" || type === "wedding") ? `cities/${c.slug}-1` : T.img;
+  const spare = type === "reels" ? spareFor(c.slug) : null;
+  const cityImg = spare || exists(`assets/img/opt/cities/${c.slug}-1.webp`) && (type === "hub" || type === "wedding") ? `cities/${c.slug}-1` : T.img;
   const count = data ? data.count : 0;
   const stickers = [
     count > 0 ? `${count} verified in ${c.name}` : `Verified in ${c.name}`,
@@ -307,7 +313,7 @@ function heroBlock(type, c, data, near) {
     "No platform fee",
     "Powered by Camartes",
   ].map((s) => `<span class="ct-sticker">${esc(s)}</span>`).join("");
-  return `<section class="ct-hero">${picture(cityImg, `${T.title(c.name)}`, true)}<div class="ct-wrap">
+  return `<section class="ct-hero">${picture(cityImg, spare ? SPARE_ALT[spare] : T.title(c.name), true)}<div class="ct-wrap">
 <span class="ct-live"><i></i>Live in ${esc(c.name)}</span><br><span class="ct-hand">${esc(T.hand(c.name))}</span>
 <h1>${T.h1(c.name)}</h1><p class="ct-hero__lede">${esc(T.pitch(c.name))}</p>
 <div class="ct-hero__row"><a class="ct-btn ct-btn--big" href="${LOGIN}">${esc(T.cta)} ${arrow}</a><a class="ct-btn ct-btn--ghost" href="#handpicked">Peek at the crew</a></div>
@@ -357,7 +363,7 @@ function renderPage(shell, type, c, data, near, has) {
   const p = `/${T.dir}/${c.slug}`;
   const desc = T.desc(c.name);
   const faq = faqItems(type, c, data, near);
-  const meta = { title, desc, path: p, og: T.og, schema: pageSchema(type, c, p, title, desc, faq, data ? data.count : 0) };
+  const meta = { title, desc, path: p, og: type === "reels" ? `${spareFor(c.slug)}`.replace("camreels/", "camreels/") + ".jpg" : T.og, schema: pageSchema(type, c, p, title, desc, faq, data ? data.count : 0) };
   const links = relatedLinks(c, has);
   const parents = type === "hub" ? [["Home", "/"], ["Photographers", "/photographers"], [c.name]] : [["Home", "/"], ["Photographers", "/photographers"], [c.name, `/photographers/${c.slug}`], [T.label[0].toUpperCase() + T.label.slice(1)]];
   const main = `<main id="main" class="ct">${heroBlock(type, c, data, near)}${crumbs(parents)}${promise(c)}${cardsBlock(type, c, data)}${stepsBlock(c)}${versusBlock(c)}${linksBlock(c, links, near)}${faqBlock(faq)}${finalBlock(type, c)}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">${esc(T.cta)} ${arrow}</a></div></main>`;
