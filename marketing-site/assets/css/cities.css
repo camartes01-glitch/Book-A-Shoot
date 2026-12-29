@@ -303,3 +303,6 @@ body.is-inner .phero__meta li{white-space:normal!important}
 .ct-cta-row{margin:20px 0}
 .ct-cardlink{display:block;text-decoration:none;color:inherit}
 .ct-cardlink .ct-card{height:100%;box-sizing:border-box}
+@media(min-width:701px){.ct-cards{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:28px}.ct-cards>*{flex:1 1 168px;min-width:0}}
+.ct-card--more .ct-btn--sm{margin-top:8px;padding:10px 16px;font-size:14px;white-space:nowrap}
+.ct-card--more strong{font-size:22px}

@@ -199,6 +199,9 @@ const pinSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria
 const lockSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="2"/></svg>';
 const personSvg = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" r="11" fill="#FFF7ED"/><path d="M10 62c2-14 12-20 22-20s20 6 22 20Z" fill="#FFF7ED"/></svg>';
 
+function moreTile(text) {
+  return `<div class="ct-card ct-card--more"><strong>+ many more</strong><span>${text}</span><a class="ct-btn ct-btn--sm" href="${LOGIN}">Book them now</a></div>`;
+}
 function card(craft, city, tagline) {
   const line = tagline
     ? `<p class="ct-tag">&ldquo;${esc(tagline)}&rdquo;</p>`
@@ -216,7 +219,7 @@ function cardsBlock(type, c, data) {
   let cards = "";
   const shown = count > 0 ? Math.min(count, 5) : 3;
   for (let i = 0; i < shown; i += 1) cards += card(T.craft, c.name, lines[i]);
-  if (count > shown || count === 0) cards += `<div class="ct-card ct-card--more" aria-hidden="false"><strong>and many more</strong><span>verified ${esc(T.label)} in and around ${esc(c.name)}</span></div>`;
+  cards += moreTile(`verified ${esc(T.label)} in and around ${esc(c.name)}`);
   return `<section class="ct-sec ct-sec--white ct-sec--tight" id="handpicked" aria-labelledby="hp-h"><div class="ct-wrap">
 <div class="ct-head"><span class="ct-hand">A few of the pros in ${esc(c.name)}</span><h2 id="hp-h">Meet your <span class="ct-squiggle">${esc(c.name)} crew</span></h2>
 <p>Verified ${esc(T.label)} from ${esc(c.name)} are on ${camartesLink}. Their names, faces and work stay private until one of them accepts <em>your</em> request, so your phone never rings with strangers.</p></div>
@@ -473,7 +476,7 @@ function setMeta(top, m) {
   rep(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${HOST}/assets/img/${m.og}">`);
   t = t.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
   t = t.replace(/<script type="application\/ld\+json">.*?<\/script>\n?/gs, "");
-  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=17">`);
+  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=18">`);
   t = t.replace("</head>", `<script type="application/ld+json">${JSON.stringify(m.schema).replace(/</g, "\\u003c")}</script>\n</head>`);
   t = t.replace(/<body class="[^"]*">/, '<body class="is-inner">');
   return t;
@@ -639,7 +642,7 @@ function injectAfterHero(html, block) {
   const h = html.indexOf('<section class="phero');
   const e = h > 0 ? html.indexOf("</section>", h) : -1;
   if (e < 0) return injectInto(html, block);
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=17">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=18">';
   let out = html.slice(0, e + 10) + `<div class="ct">${block}</div>` + html.slice(e + 10);
   return css ? out.replace("</head>", `${css}\n</head>`) : out;
 }
@@ -650,7 +653,7 @@ function injectInto(html, block, marker = "handpicked") {
   const end = html.lastIndexOf("</main>");
   const at = cta > 0 ? cta : end;
   if (at < 0) return html;
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=17">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=18">';
   const withCss = css ? html.replace("</head>", `${css}\n</head>`) : html;
   const shift = withCss.length - html.length;
   return withCss.slice(0, at + shift) + `<div class="ct">${block}</div>` + withCss.slice(at + shift);
@@ -832,7 +835,7 @@ const audienceLinks = (cur) => `<div class="ct"><section class="ct-sec ct-sec--w
 function reelCards(list, who) {
   const cities = list.filter((c) => c.video && c.video.count > 0).sort((a, b) => b.video.count - a.video.count).slice(0, 5);
   if (!cities.length) return "";
-  const cards = cities.map((c) => card("video", c.name, (c.video.taglines || [])[0])).join("") + `<div class="ct-card ct-card--more"><strong>and many more</strong><span>verified reel videographers across India</span></div>`;
+  const cards = cities.map((c) => card("video", c.name, (c.video.taglines || [])[0])).join("") + moreTile("verified reel videographers across India");
   return `<section class="ct-sec ct-sec--white ct-sec--tight" id="handpicked" aria-labelledby="hp-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">A few of the videographers on CamReels</span><h2 id="hp-h">Meet the crew behind your ${esc(who)} reels</h2><p>Verified videographers from cities across India are on ${camartesLink}. Their names, faces and work stay private until one of them accepts <em>your</em> request, so your phone never rings with strangers.</p></div><div class="ct-cards">${cards}</div><div class="ct-reassure"><p><strong>You don&rsquo;t have to worry.</strong> Share your reel idea and budget only once, and we give you the best handpicked reel videographers for it. No searching, no bargaining, no spam calls.</p><a class="ct-btn ct-btn--big" href="${LOGIN}">Get my handpicked videographers ${arrow}</a></div></div></section>`;
 }
 
@@ -1012,7 +1015,7 @@ function writeBestOnlinePage(shell, list) {
     return `<div class="ct-region"><h3>Best photographers in ${esc(name)}</h3><p>Verified photographers are on Camartes in ${cs.slice(0, 4).map((c) => esc(c.name)).join(", ")} and more. Pick your city to see who is there.</p><div class="ct-chips">${cs.map((c) => `<a class="ct-chip" href="/photographers/${c.slug}">Photographers in ${esc(c.name)}</a>`).join("")}</div></div>`;
   }).join("");
   const pick = ["hyderabad", "mumbai", "delhi", "bengaluru", "chennai", "kolkata", "pune", "kochi", "jaipur", "lucknow"].map((x) => bySlug.get(x)).filter(Boolean).slice(0, 5);
-  const cards = pick.map((c) => `<a class="ct-cardlink" href="/photographers/${c.slug}" aria-label="Photographers in ${esc(c.name)}">${card("photo", c.name, (c.photo.taglines || [])[0])}</a>`).join("") + `<div class="ct-card ct-card--more"><strong>and many more</strong><span>in cities across India</span></div>`;
+  const cards = pick.map((c) => `<a class="ct-cardlink" href="/photographers/${c.slug}" aria-label="Photographers in ${esc(c.name)}">${card("photo", c.name, (c.photo.taglines || [])[0])}</a>`).join("") + moreTile("in cities across India");
   const TYPES_LIST = [
     ["Wedding photography", "/wedding-photography"], ["Pre-wedding shoots", "/pre-wedding-photography"], ["Candid photography", "/candid-photography"],
     ["Wedding cinematography", "/wedding-cinematography"], ["Birthday photography", "/birthday-photography"], ["Maternity shoots", "/maternity-photography"],
@@ -1156,7 +1159,7 @@ async function main() {
   const mapHtml = mapBlock(list);
   for (const rel of ["index.html", "photographers.html"]) {
     const html = read(path.join(SRC, rel));
-    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=17">';
+    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=18">';
     let out = css ? html.replace("</head>", `${css}\n</head>`) : html;
     if (rel === "index.html") {
       const intro = out.indexOf('id="introduction"');
