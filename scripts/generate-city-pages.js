@@ -304,7 +304,7 @@ function promise(c) {
 
 function stepsBlock(c) {
   return `<section class="ct-sec ct-sec--peach" aria-labelledby="st-h"><div class="ct-wrap">
-<div class="ct-head"><span class="ct-hand">Easy as 1, 2, 3</span><h2 id="st-h">Pick your shoot and budget. <span class="ct-squiggle">We do the rest.</span></h2><p>No chasing. No ten WhatsApp groups. No repeating your story to every studio in ${esc(c.name)}.</p></div>
+<div class="ct-head"><span class="ct-hand">Easy as 1, 2, 3</span><h2 id="st-h">Pick your shoot and budget. <span class="ct-squiggle">We do the rest.</span></h2><p>No chasing. No ten WhatsApp groups. No repeating your story to every studio in ${esc(c.name)}. <a href="/how-it-works">See how it works</a> or <a href="/how-to-book">how to book</a>.</p></div>
 <div class="ct-steps">
 <div class="ct-step"><h3>Tell us the shoot</h3><p>Event, date, area, deliverables. One quick request covers a single shoot or a whole multi-day wedding.</p></div>
 <div class="ct-step"><h3>Choose your budget</h3><p>Essential, Signature, Elite, or your own amount. We only match pros who fit it.</p></div>
@@ -383,7 +383,7 @@ function setMeta(top, m) {
   rep(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${HOST}/assets/img/${m.og}">`);
   t = t.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
   t = t.replace(/<script type="application\/ld\+json">.*?<\/script>\n?/gs, "");
-  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=3">`);
+  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=4">`);
   t = t.replace("</head>", `<script type="application/ld+json">${JSON.stringify(m.schema).replace(/</g, "\\u003c")}</script>\n</head>`);
   t = t.replace(/<body class="[^"]*">/, '<body class="is-inner">');
   return t;
@@ -402,7 +402,8 @@ const SPARE_ALT = { "camreels/h-spare-1": "A content creator at a bright workspa
 const HERO_SETS = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "hero-images.json"), "utf8"));
 const heroTaken = { wedding: new Map(), prewedding: new Map(), haldi: new Map(), maternity: new Map(), baby: new Map() };
 function shootHero(type, slug) {
-  const set = HERO_SETS[type] || null;
+  const RESERVED = ["w11", "w12", "w13"]; // used by /how-to-book, /how-it-works and the choosing guide
+  const set = HERO_SETS[type] ? HERO_SETS[type].filter((i) => !RESERVED.includes(i.k)) : null;
   if (!set) return null;
   const taken = heroTaken[type];
   if (!taken.has(slug)) taken.set(slug, taken.size);
@@ -495,7 +496,7 @@ function injectInto(html, block) {
   const end = html.lastIndexOf("</main>");
   const at = cta > 0 ? cta : end;
   if (at < 0) return html;
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=3">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=4">';
   const withCss = css ? html.replace("</head>", `${css}\n</head>`) : html;
   const shift = withCss.length - html.length;
   return withCss.slice(0, at + shift) + `<div class="ct">${block}</div>` + withCss.slice(at + shift);
@@ -573,7 +574,7 @@ async function main() {
   const mapHtml = mapBlock(list);
   for (const rel of ["index.html", "photographers.html"]) {
     const html = read(path.join(SRC, rel));
-    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=3">';
+    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=4">';
     let out = css ? html.replace("</head>", `${css}\n</head>`) : html;
     const marker = '<section class="popular-searches"';
     const at = out.indexOf(marker);
