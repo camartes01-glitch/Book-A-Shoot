@@ -473,7 +473,7 @@ function setMeta(top, m) {
   rep(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${HOST}/assets/img/${m.og}">`);
   t = t.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
   t = t.replace(/<script type="application\/ld\+json">.*?<\/script>\n?/gs, "");
-  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=9">`);
+  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=10">`);
   t = t.replace("</head>", `<script type="application/ld+json">${JSON.stringify(m.schema).replace(/</g, "\\u003c")}</script>\n</head>`);
   t = t.replace(/<body class="[^"]*">/, '<body class="is-inner">');
   return t;
@@ -627,7 +627,7 @@ function renderPage(shell, type, c, data, near, has) {
   const meta = { noindex: Boolean(c.extra) && !ed && !process.env.INDEX_ALL_LOCATIONS, title, desc, path: p, og: type === "reels" ? `${spareFor(c.slug)}.jpg` : shootHero(type, c.slug) ? shootHero(type, c.slug).og : T.og, schema: pageSchema(type, c, p, title, desc, faq, data ? data.count : 0) };
   const links = relatedLinks(c, has);
   const parents = type === "state" ? [["Home", "/"], ["Photographers", "/photographers"], ["All locations", "/photographers/locations"], [c.name]] : type === "hub" && c.state ? [["Home", "/"], ["Photographers", "/photographers"], [c.state, `/photographers/state/${stateSlugOf(c.state)}`], [c.name]] : type === "hub" ? [["Home", "/"], ["Photographers", "/photographers"], [c.name]] : [["Home", "/"], ["Photographers", "/photographers"], [c.name, `/photographers/${c.slug}`], [T.label[0].toUpperCase() + T.label.slice(1)]];
-  const main = `<main id="main" class="ct">${heroBlock(type, c, data, near)}${c.extra || c.stateLevel ? "" : cardsBlock(type, c, data)}${crumbs(parents)}${promise(c)}${type === "hub" ? editorialBlock(c) : ""}${guideBlock(type, c)}${type === "state" ? placesBlock(type, c) : ""}${type === "state" || (type === "hub" && c.state) ? kwBlock(c, has, c.stateInfo) : ""}${c.extra || c.stateLevel ? "" : stepsBlock(c)}${type === "hub" || type === "state" ? "" : versusBlock(c)}${noFeeBlock()}${linksBlock(c, links, near)}${faqBlock(faq)}${finalBlock(type, c)}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">${esc(T.cta)} ${arrow}</a></div></main>`;
+  const main = `<main id="main" class="ct">${heroBlock(type, c, data, near)}${c.extra || c.stateLevel ? "" : cardsBlock(type, c, data)}${crumbs(parents)}${promise(c)}${type === "hub" ? editorialBlock(c) + founderLinksBlock(c.name) : ""}${guideBlock(type, c)}${type === "state" ? placesBlock(type, c) : ""}${type === "state" || (type === "hub" && c.state) ? kwBlock(c, has, c.stateInfo) : ""}${c.extra || c.stateLevel ? "" : stepsBlock(c)}${type === "hub" || type === "state" ? "" : versusBlock(c)}${noFeeBlock()}${linksBlock(c, links, near)}${faqBlock(faq)}${finalBlock(type, c)}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">${esc(T.cta)} ${arrow}</a></div></main>`;
   return setMeta(shell.top, meta) + main + shell.bottom;
 }
 
@@ -636,7 +636,7 @@ function injectAfterHero(html, block) {
   const h = html.indexOf('<section class="phero');
   const e = h > 0 ? html.indexOf("</section>", h) : -1;
   if (e < 0) return injectInto(html, block);
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=9">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=10">';
   let out = html.slice(0, e + 10) + `<div class="ct">${block}</div>` + html.slice(e + 10);
   return css ? out.replace("</head>", `${css}\n</head>`) : out;
 }
@@ -647,7 +647,7 @@ function injectInto(html, block, marker = "handpicked") {
   const end = html.lastIndexOf("</main>");
   const at = cta > 0 ? cta : end;
   if (at < 0) return html;
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=9">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=10">';
   const withCss = css ? html.replace("</head>", `${css}\n</head>`) : html;
   const shift = withCss.length - html.length;
   return withCss.slice(0, at + shift) + `<div class="ct">${block}</div>` + withCss.slice(at + shift);
@@ -755,6 +755,70 @@ function writeIntentPages(shell, list) {
   return n;
 }
 
+/* ---------- founder-led service pages: 20 cities x 5 services, written by the founder ---------- */
+const FOUNDER = require("./data/founder-pages.json");
+const FOUNDER_NAME = "G Sai Amarnath";
+const FOUNDER_LINE = "Founder & CEO, Camartes Photography Ecosystem and Book A Shoot";
+const F_SLUG = (page) => page.path.split("/").filter(Boolean);
+const F_SVC = { "Wedding Photography": ["wedding", "wedding", "/wedding-photography"], "Candid Wedding Photography": ["candid", "wedding", "/candid-photography"], "Pre-Wedding Photography": ["prewedding", "prewedding", "/pre-wedding-photography"], "Maternity Photography": ["maternity", "maternity", "/maternity-photography"], "Product Photography": ["product", null, "/product-photography"] };
+const slugOfCity = (n) => (LOC.locations.find((l) => l.name === n) || LOC.cities.find((l) => l.name === n) || { slug: n.toLowerCase().replace(/[^a-z]+/g, "-") }).slug;
+
+function founderLinksBlock(cityName) {
+  const pages = FOUNDER.filter((f) => f.city === cityName);
+  if (!pages.length) return "";
+  const chips = pages.map((f) => `<a class="ct-chip" href="${f.path}">${esc(f.service)} in ${esc(cityName)}</a>`).join("");
+  return `<section class="ct-sec" id="founder-guides" aria-labelledby="fg-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">From the founder</span><h2 id="fg-h">Guides by ${FOUNDER_NAME} for ${esc(cityName)}</h2><p>${FOUNDER_NAME} has run a photography business for 12 years. These guides explain what to clarify before you book in ${esc(cityName)}.</p></div><div class="ct-chips">${chips}</div></div></section>`;
+}
+
+function writeFounderPages(shell, list) {
+  let n = 0, indexed = 0;
+  const bySlug = new Map(list.map((c) => [c.slug, c]));
+  for (const f of FOUNDER) {
+    const slug = slugOfCity(f.city);
+    const c = bySlug.get(slug) || { name: f.city, slug, photo: null };
+    const [kind, heroType, svcLink] = F_SVC[f.service];
+    const live = Boolean(c.photo && c.photo.count > 0);
+    // the wedding, pre-wedding and maternity topics already have a service page per city: keep these as support pages, not search results
+    const duplicatesExisting = ["wedding", "prewedding", "maternity"].includes(kind);
+    const noindex = !(live && !duplicatesExisting) && !process.env.INDEX_ALL_LOCATIONS;
+    if (!noindex) indexed += 1;
+    let title = `${f.service} in ${f.city} | Book A Shoot`;
+    if (title.length > 60) title = `${f.service} in ${f.city}`;
+    const desc = fitDesc(`${f.service} in ${f.city}: a founder's guide to what to ask, what to share and how to book. One request, zero commission, verified photographers.`);
+    const shoot = heroType ? shootHero(heroType, `${slug}-${kind}`) : null;
+    const img = shoot ? shoot.img : "heroes/photographers";
+    const alt = shoot ? shoot.alt : `${f.service} in ${f.city}`;
+    const faq = f.faq.map(([q, a]) => [q, a]);
+    const sameCity = FOUNDER.filter((o) => o.city === f.city && o !== f);
+    const crumbsList = [["Home", "/"], ["Photographers", "/photographers"], [f.city, `/photographers/${slug}`], [f.service]];
+    const meta = {
+      noindex, title, desc, path: f.path, og: shoot ? shoot.og : "heroes/photographers.jpg",
+      schema: { "@context": "https://schema.org", "@graph": [
+        { "@type": "Article", "@id": `${HOST}${f.path}#article`, headline: `${f.service} in ${f.city}`, description: desc, inLanguage: "en-IN", mainEntityOfPage: `${HOST}${f.path}`,
+          author: { "@type": "Person", name: FOUNDER_NAME, jobTitle: "Founder & CEO", worksFor: { "@id": "https://bookashoot.online/#organization" } }, publisher: { "@id": "https://bookashoot.online/#organization" }, about: { "@type": "Service", name: f.service, areaServed: { "@type": "City", name: f.city } } },
+        { "@type": "BreadcrumbList", itemListElement: crumbsList.map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b[0], item: `${HOST}${b[1] || f.path}` })) },
+        { "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+      ] },
+    };
+    const paras = (a) => a.map((t) => `<p>${esc(t)}</p>`).join("");
+    const hero = `<section class="ct-hero">${picture(img, alt, true)}<div class="ct-wrap"><span class="ct-hand">A founder&rsquo;s guide for ${esc(f.city)}</span>
+<h1>${esc(f.service)} in <em>${esc(f.city)}</em></h1><p class="ct-hero__lede">${esc(`What to ask, what to share and how to book ${f.service.toLowerCase()} in ${f.city}, from someone who has run a photography business for 12 years.`)}</p>
+<div class="ct-hero__row"><a class="ct-btn ct-btn--big" href="${LOGIN}">Start booking ${arrow}</a><a class="ct-btn ct-btn--ghost" href="#founder-story">Read the founder&rsquo;s story</a></div>
+<div class="ct-stickers"><span class="ct-sticker">0% commission</span><span class="ct-sticker">KYC-verified pros</span><span class="ct-sticker">Your number stays private</span></div></div></section>`;
+    const byline = `<div class="ct-wrap"><p class="ct-byline"><span class="ct-byline__av" aria-hidden="true">GS</span><span>By <strong>${FOUNDER_NAME}</strong>, ${esc(FOUNDER_LINE)}<br>12 years of experience in running a photography business</span></p></div>`;
+    const cards = live ? cardsBlock(heroType === "prewedding" ? "prewedding" : heroType === "maternity" ? "maternity" : "wedding", c, c.photo) : "";
+    const story = `<section class="ct-sec ct-sec--peach" id="founder-story" aria-labelledby="fs-h"><div class="ct-wrap ct-guide"><span class="ct-hand">A founder&rsquo;s story</span><h2 id="fs-h">Why I wanted a better booking journey</h2><blockquote class="ct-founder"><p>${esc(f.story)}</p><footer>&mdash; ${FOUNDER_NAME}, ${esc(FOUNDER_LINE)}</footer></blockquote><p><a href="/about">About Book A Shoot and Camartes</a> &middot; <a href="/why-choose-us">Why choose Book A Shoot</a></p></div></section>`;
+    const body = `<section class="ct-sec" aria-labelledby="fi-h"><div class="ct-wrap ct-guide"><h2 id="fi-h">${esc(f.findH)}</h2>${paras(f.intro)}<h2>What to clarify before you book</h2>${paras(f.clarify)}<h2>Book A Shoot for ${esc(f.service.toLowerCase())} in ${esc(f.city)}</h2>${paras(f.helps)}<p>Verified photographers from ${esc(f.city)} are registered on ${camartesLink}. Availability is confirmed for your exact date, time, location and scope, so always share them in your request.</p><h3>Questions to ask</h3><ul class="ct-list">${f.questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul></div></section>`;
+    const links = [[`Best photographers in ${f.city}`, `/photographers/${slug}`], [`${f.service} in India`, svcLink], ...sameCity.map((o) => [`${o.service} in ${o.city}`, o.path]), ["How it works", "/how-it-works"], ["Why choose Book A Shoot", "/why-choose-us"]];
+    const linkRow = `<section class="ct-sec ct-sec--white"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">Keep exploring</span><h2>More for ${esc(f.city)}</h2></div><div class="ct-chips">${links.map(([t, h]) => `<a class="ct-chip" href="${h}">${esc(t)}</a>`).join("")}</div></div></section>`;
+    const main = `<main id="main" class="ct">${hero}${byline}${cards}${body}${story}${noFeeBlock()}${faqBlock(faq)}${linkRow}${finalBlock("hub", { name: f.city })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
+    write(`${f.path.replace(/^\//, "")}.html`, setMeta(shell.top, meta) + main + shell.bottom);
+    n += 1;
+  }
+  console.log(`generate-city-pages: ${n} founder pages (${indexed} indexable)`);
+  return n;
+}
+
 async function main() {
   const { list, haveCounts } = await loadData();
   if (!list.length) {
@@ -839,6 +903,7 @@ async function main() {
         const before = read(path.join(SRC, rel));
         let html = before;
         if (type === "hub" && ED[c.slug]) { html = swapMeta(html, ED[c.slug]); html = injectInto(html, editorialBlock(c), "local-guide"); }
+        if (type === "hub") html = injectInto(html, founderLinksBlock(c.name), "founder-guides");
         if (data && data.count > 0) html = injectAfterHero(html, cardsBlock(type, c, data));
         if (type === "hub" && c.state) html = injectInto(html, kwBlock(c, hasPage[c.slug], c.stateInfo), "kw-guide");
         if (html !== before) {
@@ -866,7 +931,7 @@ async function main() {
   const mapHtml = mapBlock(list);
   for (const rel of ["index.html", "photographers.html"]) {
     const html = read(path.join(SRC, rel));
-    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=9">';
+    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=10">';
     let out = css ? html.replace("</head>", `${css}\n</head>`) : html;
     if (rel === "index.html") {
       const intro = out.indexOf('id="introduction"');
@@ -906,6 +971,7 @@ async function main() {
   }
 
   made += writeIntentPages(shell, list);
+  made += writeFounderPages(shell, list);
   console.log(`generate-city-pages: ${list.length} towns, ${made} pages written, ${injected} existing pages given the handpicked block${haveCounts ? "" : " (professional counts not live yet)"}.`);
 }
 
