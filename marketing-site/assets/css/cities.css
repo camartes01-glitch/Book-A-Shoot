@@ -143,3 +143,21 @@ section.ct-sec{padding:clamp(52px,8vw,92px) 0}
 .map__find{margin-bottom:6px}
 @media(max-width:860px){.map__stage{grid-template-columns:1fr}.map{padding:12px}}
 @media(prefers-reduced-motion:reduce){.ct-live i,.map__halo,.map__pin{animation:none!important;opacity:1}.ct-card,.ct-btn,.ct-chip{transition:none}}
+
+/* answer-first guide on haldi / maternity / baby pages */
+.ct-guide{max-width:1000px}
+.ct-answer{background:#fff;border:2px solid var(--ct-ink);border-radius:20px;box-shadow:6px 6px 0 var(--ct-orange);padding:22px 24px;margin-bottom:38px}
+.ct-answer p{font-size:18px;line-height:1.6;color:var(--ct-ink);margin-top:6px}
+.ct-guide h2{font-size:clamp(24px,3.4vw,34px);line-height:1.15;margin:0 0 12px}
+.ct-guide>p{font-size:17px;line-height:1.65;max-width:72ch;margin-bottom:30px}
+.ct-guide__cols{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.ct-guide__cols h2{font-size:clamp(21px,2.6vw,27px)}
+.ct-list{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.ct-list li{position:relative;padding-left:30px;font-size:16px;line-height:1.55;color:var(--ct-ink)}
+.ct-list li:before{content:"";position:absolute;left:0;top:.45em;width:14px;height:14px;border-radius:50%;background:var(--ct-orange);box-shadow:0 0 0 4px var(--ct-peach)}
+.ct-list--num{counter-reset:n}
+.ct-list--num li:before{counter-increment:n;content:counter(n);top:.1em;width:22px;height:22px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;background:var(--ct-orange-d);box-shadow:none}
+.ct-searches{margin-top:34px;font-size:14px;line-height:1.7;color:var(--ct-mute)}
+.ct-searches strong{color:var(--ct-ink)}
+@media(max-width:760px){.ct-guide__cols{grid-template-columns:1fr}}
+.ct h1,.ct h2,.ct h3{display:block!important;overflow:visible!important;max-height:none!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;text-overflow:clip!important}

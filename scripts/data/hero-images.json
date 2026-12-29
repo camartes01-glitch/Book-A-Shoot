@@ -1,32 +1,336 @@
-{"wedding":[
-{"k":"w01","cx":0.62,"alt":"A wedding photographer in an orange shirt photographing a couple in garlands at their wedding"},
-{"k":"w02","cx":0.62,"alt":"A photographer capturing a bride and groom embracing under an orange-draped mandap"},
-{"k":"w03","cx":0.7,"alt":"A smiling photographer with a camera at a festive wedding mandap, the couple behind him"},
-{"k":"w04","cx":0.75,"alt":"A smiling wedding photographer with a DSLR in front of a traditional couple"},
-{"k":"w05","cx":0.7,"alt":"A wedding photographer shooting from a tripod among marigold garlands"},
-{"k":"w06","cx":0.65,"alt":"A photographer capturing a smiling bride and groom seated in wedding finery"},
-{"k":"w07","cx":0.7,"alt":"A photographer shooting a bride in an orange lehenga among marigold flowers"},
-{"k":"w08","cx":0.75,"alt":"A videographer filming a wedding couple on a gimbal at golden hour"},
-{"k":"w09","cx":0.7,"alt":"A wedding photographer adjusting a DSLR on a tripod beside a flower-decked mandap"},
-{"k":"w10","cx":0.72,"alt":"A woman photographer shooting a wedding under warm festive lights"},
-{"k":"w11","cx":0.55,"alt":"A wedding crew with lights and cameras covering a couple on stage"},
-{"k":"w12","cx":0.7,"alt":"A wedding photography crew preparing cameras and lenses beside marigolds"},
-{"k":"w13","cx":0.7,"alt":"A photographer shooting a radiant bride seated among wedding flowers"}],
-"prewedding":[
-{"k":"p01","cx":0.65,"alt":"A couple in orange outfits sitting close at golden sunset"},
-{"k":"p02","cx":0.78,"alt":"A couple strolling through a sunlit garden for a pre-wedding shoot"},
-{"k":"p03","cx":0.85,"alt":"A couple embracing in a terracotta courtyard"},
-{"k":"p04","cx":0.62,"alt":"A couple resting by a lake at golden hour"},
-{"k":"p05","cx":0.72,"alt":"A couple in warm orange outfits posing against a white wall with flowers"},
-{"k":"p06","cx":0.75,"alt":"A couple embracing in a desert at sunset, an orange dress flowing"},
-{"k":"p07","cx":0.78,"alt":"A couple posing on a palace terrace in golden-hour light"},
-{"k":"p08","cx":0.55,"alt":"A couple leaning together at a palace balcony above the lake"},
-{"k":"p09","cx":0.7,"alt":"A couple walking across sand dunes at sunset"},
-{"k":"p10","cx":0.65,"alt":"A couple strolling together in a blooming garden"},
-{"k":"p11","cx":0.85,"alt":"A couple watching the sun set over a lake"},
-{"k":"p12","cx":0.7,"alt":"A couple sitting by a lakeside at golden hour"},
-{"k":"p13","cx":0.72,"alt":"A couple smiling together under flowering branches"},
-{"k":"p14","cx":0.78,"alt":"A couple embracing among desert dunes, an orange gown in the wind"},
-{"k":"p15","cx":0.85,"alt":"A couple framed by a palace archway"},
-{"k":"p16","cx":0.65,"alt":"A couple on a palace balcony at golden hour"},
-{"k":"p17","cx":0.75,"alt":"A couple sitting in a golden meadow at sunset"}]}
+{
+"wedding": [
+{
+"k": "w01",
+"cx": 0.62,
+"alt": "A wedding photographer in an orange shirt photographing a couple in garlands at their wedding"
+},
+{
+"k": "w02",
+"cx": 0.62,
+"alt": "A photographer capturing a bride and groom embracing under an orange-draped mandap"
+},
+{
+"k": "w03",
+"cx": 0.7,
+"alt": "A smiling photographer with a camera at a festive wedding mandap, the couple behind him"
+},
+{
+"k": "w04",
+"cx": 0.75,
+"alt": "A smiling wedding photographer with a DSLR in front of a traditional couple"
+},
+{
+"k": "w05",
+"cx": 0.7,
+"alt": "A wedding photographer shooting from a tripod among marigold garlands"
+},
+{
+"k": "w06",
+"cx": 0.65,
+"alt": "A photographer capturing a smiling bride and groom seated in wedding finery"
+},
+{
+"k": "w07",
+"cx": 0.7,
+"alt": "A photographer shooting a bride in an orange lehenga among marigold flowers"
+},
+{
+"k": "w08",
+"cx": 0.75,
+"alt": "A videographer filming a wedding couple on a gimbal at golden hour"
+},
+{
+"k": "w09",
+"cx": 0.7,
+"alt": "A wedding photographer adjusting a DSLR on a tripod beside a flower-decked mandap"
+},
+{
+"k": "w10",
+"cx": 0.72,
+"alt": "A woman photographer shooting a wedding under warm festive lights"
+},
+{
+"k": "w11",
+"cx": 0.55,
+"alt": "A wedding crew with lights and cameras covering a couple on stage"
+},
+{
+"k": "w12",
+"cx": 0.7,
+"alt": "A wedding photography crew preparing cameras and lenses beside marigolds"
+},
+{
+"k": "w13",
+"cx": 0.7,
+"alt": "A photographer shooting a radiant bride seated among wedding flowers"
+}
+],
+"prewedding": [
+{
+"k": "p01",
+"cx": 0.65,
+"alt": "A couple in orange outfits sitting close at golden sunset"
+},
+{
+"k": "p02",
+"cx": 0.78,
+"alt": "A couple strolling through a sunlit garden for a pre-wedding shoot"
+},
+{
+"k": "p03",
+"cx": 0.85,
+"alt": "A couple embracing in a terracotta courtyard"
+},
+{
+"k": "p04",
+"cx": 0.62,
+"alt": "A couple resting by a lake at golden hour"
+},
+{
+"k": "p05",
+"cx": 0.72,
+"alt": "A couple in warm orange outfits posing against a white wall with flowers"
+},
+{
+"k": "p06",
+"cx": 0.75,
+"alt": "A couple embracing in a desert at sunset, an orange dress flowing"
+},
+{
+"k": "p07",
+"cx": 0.78,
+"alt": "A couple posing on a palace terrace in golden-hour light"
+},
+{
+"k": "p08",
+"cx": 0.55,
+"alt": "A couple leaning together at a palace balcony above the lake"
+},
+{
+"k": "p09",
+"cx": 0.7,
+"alt": "A couple walking across sand dunes at sunset"
+},
+{
+"k": "p10",
+"cx": 0.65,
+"alt": "A couple strolling together in a blooming garden"
+},
+{
+"k": "p11",
+"cx": 0.85,
+"alt": "A couple watching the sun set over a lake"
+},
+{
+"k": "p12",
+"cx": 0.7,
+"alt": "A couple sitting by a lakeside at golden hour"
+},
+{
+"k": "p13",
+"cx": 0.72,
+"alt": "A couple smiling together under flowering branches"
+},
+{
+"k": "p14",
+"cx": 0.78,
+"alt": "A couple embracing among desert dunes, an orange gown in the wind"
+},
+{
+"k": "p15",
+"cx": 0.85,
+"alt": "A couple framed by a palace archway"
+},
+{
+"k": "p16",
+"cx": 0.65,
+"alt": "A couple on a palace balcony at golden hour"
+},
+{
+"k": "p17",
+"cx": 0.75,
+"alt": "A couple sitting in a golden meadow at sunset"
+}
+],
+"haldi": [
+{
+"k": "h01",
+"cx": 0.55,
+"src": 0,
+"alt": "Friends and family smearing haldi on a smiling bride at her haldi ceremony"
+},
+{
+"k": "h02",
+"cx": 0.65,
+"src": 2,
+"alt": "A bride laughing as relatives apply haldi paste at a peach-draped haldi ceremony"
+},
+{
+"k": "h03",
+"cx": 0.55,
+"src": 4,
+"alt": "A groom surrounded by family applying haldi at a marigold-decorated ceremony"
+},
+{
+"k": "h04",
+"cx": 0.55,
+"src": 5,
+"alt": "A bride and groom laughing with friends as haldi is applied in a garden"
+},
+{
+"k": "h05",
+"cx": 0.65,
+"src": 6,
+"alt": "A bride being anointed with haldi by family in a sunlit courtyard with marigolds"
+},
+{
+"k": "h06",
+"cx": 0.72,
+"src": 7,
+"alt": "Friends celebrating a haldi ceremony in golden light with bowls of haldi and flowers"
+}
+],
+"maternity": [
+{
+"k": "m01",
+"cx": 0.55,
+"src": 8,
+"alt": "An expecting couple embracing at golden hour, the mother in a flowing orange gown with a flower crown"
+},
+{
+"k": "m02",
+"cx": 0.85,
+"src": 11,
+"alt": "A smiling expecting mother in an orange tulle gown with her husband behind her"
+},
+{
+"k": "m03",
+"cx": 0.72,
+"src": 12,
+"alt": "A couple laughing in a sunlit garden, the mother cradling her baby bump"
+},
+{
+"k": "m04",
+"cx": 0.72,
+"src": 13,
+"alt": "An expecting mother in a cream and gold outfit among marigolds and orange drapes"
+},
+{
+"k": "m05",
+"cx": 0.78,
+"src": 14,
+"alt": "A couple with a flower-crowned mother-to-be framed by orange blooms and drapes"
+},
+{
+"k": "m06",
+"cx": 0.8,
+"src": 15,
+"alt": "A laughing couple before a palace courtyard, the mother-to-be in an orange gown"
+},
+{
+"k": "m07",
+"cx": 0.7,
+"src": 16,
+"alt": "A mother-to-be and her husband embracing at sunset"
+},
+{
+"k": "m08",
+"cx": 0.65,
+"src": 17,
+"alt": "An expecting mother in a peach gown walking through a marigold garden at golden hour"
+},
+{
+"k": "m09",
+"cx": 0.62,
+"src": 18,
+"alt": "A couple strolling through a golden park, the mother-to-be in an orange dress"
+},
+{
+"k": "m10",
+"cx": 0.85,
+"src": 19,
+"alt": "An expecting couple against a sunset over the hills"
+},
+{
+"k": "m11",
+"cx": 0.55,
+"src": 20,
+"alt": "A mother-to-be seated in a wicker chair with her husband, surrounded by flowers"
+},
+{
+"k": "m12",
+"cx": 0.65,
+"src": 21,
+"alt": "A mother-to-be in an embroidered outfit holding her bump beside marigolds"
+}
+],
+"baby": [
+{
+"k": "b01",
+"cx": 0.72,
+"src": 22,
+"alt": "Parents with their laughing baby girl among peach flowers and orange drapes"
+},
+{
+"k": "b02",
+"cx": 0.78,
+"src": 23,
+"alt": "A family with a baby girl in a basket of flowers"
+},
+{
+"k": "b03",
+"cx": 0.5,
+"src": 25,
+"alt": "A family laughing together with their baby on a garden lawn"
+},
+{
+"k": "b04",
+"cx": 0.62,
+"src": 26,
+"alt": "Parents cuddling their baby in a golden garden"
+},
+{
+"k": "b05",
+"cx": 0.72,
+"src": 27,
+"alt": "A smiling couple with their baby among floral accents"
+},
+{
+"k": "b06",
+"cx": 0.5,
+"src": 29,
+"alt": "A family of three laughing under marigold garlands"
+},
+{
+"k": "b07",
+"cx": 0.55,
+"src": 30,
+"alt": "A family with their baby on a cushioned set in golden light"
+},
+{
+"k": "b08",
+"cx": 0.62,
+"src": 31,
+"alt": "Parents with a sleeping newborn in a flower-filled basket"
+},
+{
+"k": "b09",
+"cx": 0.4,
+"src": 24,
+"alt": "A smiling baby lying on a fluffy blanket among marigolds"
+},
+{
+"k": "b10",
+"cx": 0.4,
+"src": 28,
+"alt": "A baby in orange festive attire sitting among marigold garlands"
+},
+{
+"k": "b11",
+"cx": 0.35,
+"src": 32,
+"alt": "A baby in an orange outfit with a flower headband sitting in a sunlit garden"
+}
+]
+}

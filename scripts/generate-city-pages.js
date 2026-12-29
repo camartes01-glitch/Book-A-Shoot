@@ -141,6 +141,36 @@ const TYPES = {
     img: "reels-videographer-desktop", og: "heroes/camreels.jpg", cta: "Start booking: get my reels shot",
     pitch: (c) => `Phone clips are everywhere. A DSLR reel with a gimbal and a proper edit stops the scroll. Get yours shot and edited by a verified ${c} videographer, starting from ₹4,000.`,
   },
+  haldi: {
+    dir: "photographers/haldi", craft: "photo", label: "haldi photographers", one: "haldi photographer",
+    title: (c) => `Best Haldi Photographers in ${c}`,
+    h1: (c) => `Book Best Photographer for Haldi Ceremony in <em>${esc(c)}</em>`,
+    hand: (c) => `Haldi vibes, ${c} edition`,
+    desc: (c) => `Book the best photographer for haldi ceremony in ${c}. Top candid haldi photographers near you, verified on Camartes. Share your budget once. No platform fee.`,
+    img: "heroes/photographers", og: "heroes/photographers.jpg", cta: "Start booking: find my haldi photographer",
+    pitch: (c) => `Yellow hands, flying petals, relatives who cannot stop laughing. Tell us your haldi date and budget, and we match you with a verified ${c} photographer who shoots the chaos beautifully.`,
+    searches: (c) => [`haldi photographer near me in ${c}`, `best haldi photographer in ${c}`, `top haldi photographers in ${c}`, `haldi ceremony photography ${c}`, `candid haldi photographer ${c}`],
+  },
+  maternity: {
+    dir: "photographers/maternity", craft: "photo", label: "maternity photographers", one: "maternity photographer",
+    title: (c) => `Best Maternity Photographers in ${c}`,
+    h1: (c) => `Book Best Photographer for Maternity Shoot in <em>${esc(c)}</em>`,
+    hand: (c) => `Glowing, in ${c}`,
+    desc: (c) => `Book the best maternity photographer in ${c}. Top baby bump and couple shoot photographers near you, verified on Camartes. Share your budget once. No platform fee.`,
+    img: "heroes/photographers", og: "heroes/photographers.jpg", cta: "Start booking: find my maternity photographer",
+    pitch: (c) => `A small pause before everything changes. Tell us your date, the mood and your budget, and we match you with a gentle, verified ${c} photographer who makes you feel at ease.`,
+    searches: (c) => [`maternity photographer near me in ${c}`, `best maternity photographer in ${c}`, `top maternity photographers in ${c}`, `baby bump photoshoot ${c}`, `pregnancy photoshoot ${c}`],
+  },
+  baby: {
+    dir: "photographers/baby", craft: "photo", label: "baby shoot photographers", one: "baby shoot photographer",
+    title: (c) => `Best Baby Shoot Photographers in ${c}`,
+    h1: (c) => `Book Best Photographer for Baby Shoot in <em>${esc(c)}</em>`,
+    hand: (c) => `Tiny humans, big smiles, ${c}`,
+    desc: (c) => `Book the best baby shoot photographer in ${c}. Top newborn and baby photographers near you, verified on Camartes. Share your budget once. No platform fee.`,
+    img: "heroes/photographers", og: "heroes/photographers.jpg", cta: "Start booking: find my baby photographer",
+    pitch: (c) => `They are only this little once. Tell us the age, the mood and your budget, and we match you with a patient, verified ${c} photographer who is great with babies and families.`,
+    searches: (c) => [`baby photographer near me in ${c}`, `best baby shoot photographer in ${c}`, `top newborn photographers in ${c}`, `baby photoshoot ${c}`, `newborn photoshoot ${c}`],
+  },
 };
 
 const CRAFT_LABEL = { photo: "Verified photographer", video: "Verified videographer" };
@@ -187,7 +217,8 @@ function faqItems(type, c, data, near) {
   const T = TYPES[type];
   const count = data ? data.count : 0;
   const nearText = near.length ? near.map((n) => n.name).join(", ") : "nearby towns";
-  return [
+  const extra = GUIDES[type] ? GUIDES[type].faq(c.name) : [];
+  const base = [
     [`How do I find the best ${T.one} in ${c.name}?`,
       `Skip the endless scrolling. Tell us the shoot, the date, the area and your budget once. We send it to verified ${c.name} ${T.label} who match, and up to six can accept. You compare and confirm the one you like.`],
     [`How many verified ${T.label} work in ${c.name}?`,
@@ -201,6 +232,70 @@ function faqItems(type, c, data, near) {
     [`Can I book ${T.label} from ${nearText}?`,
       `Yes. In the request you can choose a studio from ${c.name}, from a particular locality, or a team that travels from another city.`],
   ];
+  return extra.length ? [...extra, ...base.filter((_, i) => [1, 2, 3, 4].includes(i))] : base;
+}
+
+/* ---------- answer-first guides for the event pages ---------- */
+const GUIDES = {
+  haldi: {
+    answer: (c) => `To book the best photographer for a haldi ceremony in ${c}, tell Book A Shoot your date, venue area and budget once. Verified ${c} photographers who match accept your request, up to six can reply, and you confirm the one you like. No platform fee, and you pay the photographer directly.`,
+    near: (c) => `Looking for a haldi photographer near you in ${c}? We only match verified photographers from ${c} and the towns around it, so travel stays sensible. The top haldi photographers are the ones who stay quick and candid when everyone is laughing, throwing petals and covered in colour.`,
+    coversH: "What a haldi photographer covers",
+    covers: ["The ritual itself: the first haldi, who applies it and the reactions", "Candid family moments, teasing and laughter", "Details: bowls of haldi, marigold decor, outfits and jewellery", "Bride or groom portraits in the turmeric glow", "Group photos with relatives and friends", "Petals, colours and the playful chaos at the end"],
+    chooseH: (c) => `How to choose the top haldi photographer in ${c}`,
+    choose: ["Ask for candid haldi work, not only posed portraits. Portfolios unlock once a photographer accepts your request.", "Make sure they can handle bright daylight and splashes of colour, and protect their gear.", "Check whether they bring a second shooter. Crowded haldis need two pairs of eyes.", "Confirm what you receive and when: edited photos, any album, and the delivery timeline.", "Agree the amount in chat before you confirm. You pay the photographer directly."],
+    faq: (c) => [
+      [`Who is the best photographer for haldi ceremony in ${c}?`, `The best photographer is the one whose style and budget fit your haldi. Share your date, area and budget with Book A Shoot and verified ${c} photographers who match accept your request. Up to six can reply, and you compare them before you confirm one.`],
+      [`How do I find a haldi photographer near me in ${c}?`, `Start a request with your haldi date and venue area. We match verified photographers from ${c} and nearby towns, so you do not scroll through directories or call studios one by one.`],
+      [`What does a haldi photographer cover?`, `A haldi photographer covers the ritual, candid family moments, decor and outfit details, couple portraits and group photos. Mention in your request if you also want video coverage.`],
+      [`Candid or traditional photos for a haldi ceremony?`, `Haldi is fast and playful, so candid coverage captures the real reactions. Posed family photos are easiest before the colours start. You can ask for both in the same request.`],
+      [`How early should I book a haldi photographer in ${c}?`, `As soon as the date is fixed. Wedding events often cluster on the same days, and an early request reaches more available photographers.`],
+    ],
+  },
+  maternity: {
+    answer: (c) => `To book the best maternity photographer in ${c}, tell Book A Shoot your preferred date, the mood you want and your budget once. Verified ${c} photographers who match accept your request, up to six can reply, and you confirm the one you like. No platform fee, and you pay the photographer directly.`,
+    near: (c) => `Searching for a maternity photographer near you in ${c}? We match verified photographers from ${c} and the towns around it. The top maternity photographers are patient, work at your pace, and know how to pose and light a baby bump so you feel comfortable throughout.`,
+    coversH: "What a maternity shoot covers",
+    covers: ["Solo portraits of the mother-to-be", "Couple portraits and baby bump close-ups", "Family and sibling photos", "Flowing gowns, florals and golden-hour light outdoors", "Relaxed shoots at home or in a studio", "Small details: hands, shoes, keepsakes"],
+    chooseH: (c) => `How to choose the top maternity photographer in ${c}`,
+    choose: ["Look for a calm, patient style. Portfolios unlock once a photographer accepts your request.", "Ask how they plan comfort breaks, seating and timing.", "Discuss outfits, location and light before the day.", "Mention any preference, such as a woman photographer, in your request.", "Confirm edited photo count, delivery time and any album, then agree the amount in chat."],
+    faq: (c) => [
+      [`Who is the best maternity photographer in ${c}?`, `The best fit is the photographer whose style and budget suit you. Share your date, mood and budget with Book A Shoot and verified ${c} photographers who match accept your request. You compare up to six before you confirm.`],
+      [`How do I find a maternity photographer near me in ${c}?`, `Start a request with your preferred date and location. We match verified photographers from ${c} and nearby towns, so you do not need to call studios one by one.`],
+      [`When is the best time for a maternity shoot?`, `Many families shoot in the later months of pregnancy, when the bump is clearly visible. Check with your doctor and pick a day when you feel rested and comfortable.`],
+      [`Can I ask for a woman photographer?`, `Yes. Mention any preference in your request and the photographers who can meet it respond.`],
+      [`Indoor or outdoor maternity shoot?`, `Both work. Outdoor shoots in soft morning or golden-hour light look warm and natural, while home or studio shoots are easier on hot days. You can describe your plan in the request.`],
+    ],
+  },
+  baby: {
+    answer: (c) => `To book the best baby shoot photographer in ${c}, tell Book A Shoot your baby's age, the mood you want and your budget once. Verified ${c} photographers who match accept your request, up to six can reply, and you confirm the one you like. No platform fee, and you pay the photographer directly.`,
+    near: (c) => `Looking for a baby photographer near you in ${c}? We match verified photographers from ${c} and the towns around it. The top baby photographers are patient, quick and gentle, and they plan the shoot around naps and feeds rather than the other way round.`,
+    coversH: "What a baby shoot covers",
+    covers: ["Newborn portraits and tiny details", "Milestone shoots through the first year", "Baby portraits in festive outfits", "Family portraits with the baby", "Relaxed shoots at home or in a studio", "Parent and sibling moments"],
+    chooseH: (c) => `How to choose the top baby photographer in ${c}`,
+    choose: ["Look for a patient style with natural expressions. Portfolios unlock once a photographer accepts your request.", "Ask how they handle feeds, naps and fussy moments.", "Check they are comfortable with safe handling, props and a clean setup.", "Decide between a home visit and a studio, and say so in your request.", "Confirm edited photo count and delivery time, then agree the amount in chat."],
+    faq: (c) => [
+      [`Who is the best baby shoot photographer in ${c}?`, `The best fit is the photographer whose style and budget suit your family. Share your baby's age, mood and budget with Book A Shoot and verified ${c} photographers who match accept your request. You compare up to six before you confirm.`],
+      [`How do I find a baby photographer near me in ${c}?`, `Start a request with your baby's age and the place you prefer. We match verified photographers from ${c} and nearby towns, so you do not need to call studios one by one.`],
+      [`What is the best age for a newborn shoot?`, `Many families shoot newborns in the first couple of weeks, when babies sleep more. Ask your photographer and your paediatrician what suits your baby.`],
+      [`Can the photographer come to my home?`, `Mention a home visit in your request and the photographers who can travel to you respond. A familiar place often keeps babies calmer.`],
+      [`What should the baby wear for the shoot?`, `Soft, comfortable outfits in warm colours photograph beautifully. Your photographer can share ideas once they accept your request.`],
+    ],
+  },
+};
+
+function guideBlock(type, c) {
+  const G = GUIDES[type];
+  if (!G) return "";
+  const li = (a) => a.map((x) => `<li>${esc(x)}</li>`).join("");
+  const T = TYPES[type];
+  return `<section class="ct-sec" aria-labelledby="gd-h"><div class="ct-wrap ct-guide">
+<div class="ct-answer"><span class="ct-hand">The quick answer</span><p>${esc(G.answer(c.name))}</p></div>
+<h2 id="gd-h">Best ${esc(T.label)} near you in ${esc(c.name)}</h2><p>${esc(G.near(c.name))}</p>
+<div class="ct-guide__cols"><div><h2>${esc(G.coversH)}</h2><ul class="ct-list">${li(G.covers)}</ul></div>
+<div><h2>${esc(G.chooseH(c.name))}</h2><ol class="ct-list ct-list--num">${li(G.choose)}</ol></div></div>
+<p class="ct-searches"><strong>People also search:</strong> ${T.searches(c.name).map(esc).join(" &middot; ")}</p>
+</div></section>`;
 }
 
 function promise(c) {
@@ -288,7 +383,7 @@ function setMeta(top, m) {
   rep(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${HOST}/assets/img/${m.og}">`);
   t = t.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
   t = t.replace(/<script type="application\/ld\+json">.*?<\/script>\n?/gs, "");
-  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=1">`);
+  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=3">`);
   t = t.replace("</head>", `<script type="application/ld+json">${JSON.stringify(m.schema).replace(/</g, "\\u003c")}</script>\n</head>`);
   t = t.replace(/<body class="[^"]*">/, '<body class="is-inner">');
   return t;
@@ -305,9 +400,9 @@ const SPARE_ALT = { "camreels/h-spare-1": "A content creator at a bright workspa
 // Wedding and pre-wedding pages generated here use the matching shoot photos only (scripts/data/hero-images.json).
 // Each generated page takes the next unused photo; a photo repeats only after every one has been used.
 const HERO_SETS = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "hero-images.json"), "utf8"));
-const heroTaken = { wedding: new Map(), prewedding: new Map() };
+const heroTaken = { wedding: new Map(), prewedding: new Map(), haldi: new Map(), maternity: new Map(), baby: new Map() };
 function shootHero(type, slug) {
-  const set = type === "wedding" ? HERO_SETS.wedding : type === "prewedding" ? HERO_SETS.prewedding : null;
+  const set = HERO_SETS[type] || null;
   if (!set) return null;
   const taken = heroTaken[type];
   if (!taken.has(slug)) taken.set(slug, taken.size);
@@ -344,9 +439,12 @@ function relatedLinks(c, has) {
   if (has.hub) L.push({ href: `/photographers/${c.slug}`, text: `Best photographers in ${c.name}` });
   if (has.wedding) L.push({ href: `/photographers/wedding/${c.slug}`, text: `Wedding photographers in ${c.name}` });
   if (has.prewedding) L.push({ href: `/photographers/pre-wedding/${c.slug}`, text: `Pre wedding shoot in ${c.name}` });
+  if (has.haldi) L.push({ href: `/photographers/haldi/${c.slug}`, text: `Haldi photographers in ${c.name}` });
+  if (has.maternity) L.push({ href: `/photographers/maternity/${c.slug}`, text: `Maternity shoot in ${c.name}` });
+  if (has.baby) L.push({ href: `/photographers/baby/${c.slug}`, text: `Baby shoot in ${c.name}` });
   if (has.video) L.push({ href: `/videographers/${c.slug}`, text: `Videographers in ${c.name}` });
   if (has.reels) L.push({ href: `/camreels/${c.slug}`, text: `CamReels in ${c.name}` });
-  for (const [dir, text] of [["maternity", "Maternity shoot"], ["birthday", "Birthday photographers"], ["corporate", "Corporate event photographers"], ["product", "Product photographers"], ["baby", "Baby shoot"], ["pooja", "Pooja photographers"], ["housewarming", "Housewarming photographers"]]) {
+  for (const [dir, text] of [["birthday", "Birthday photographers"], ["corporate", "Corporate event photographers"], ["product", "Product photographers"], ["pooja", "Pooja photographers"], ["housewarming", "Housewarming photographers"]]) {
     if (exists(`photographers/${dir}/${c.slug}.html`)) L.push({ href: `/photographers/${dir}/${c.slug}`, text: `${text} in ${c.name}` });
   }
   return L;
@@ -363,10 +461,17 @@ function pageSchema(type, c, path_, title, desc, faq, count) {
         provider: { "@id": "https://bookashoot.online/#organization" }, areaServed: { "@type": "City", name: c.name },
         description: `Book a verified ${T.one} in ${c.name} through one request. ${count > 0 ? `${count} verified ${T.label} from ${c.name} are registered on Camartes.` : ""}`.trim(),
       },
-      { "@type": "BreadcrumbList", itemListElement: [["Home", "/"], ["Photographers", "/photographers"], [c.name, path_]].map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b[0], item: `${HOST}${b[1]}` })) },
+      { "@type": "BreadcrumbList", itemListElement: (type === "hub" ? [["Home", "/"], ["Photographers", "/photographers"], [c.name, path_]] : [["Home", "/"], ["Photographers", "/photographers"], [c.name, `/photographers/${c.slug}`], [T.label[0].toUpperCase() + T.label.slice(1), path_]]).map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b[0], item: `${HOST}${b[1]}` })) },
       { "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
     ],
   };
+}
+
+// Meta descriptions stay within 160 characters: long town names drop trailing sentences.
+function fitDesc(d) {
+  let parts = d.split(/(?<=\.)\s+/);
+  while (parts.join(" ").length > 160 && parts.length > 1) parts.pop();
+  return parts.join(" ");
 }
 
 function renderPage(shell, type, c, data, near, has) {
@@ -375,12 +480,12 @@ function renderPage(shell, type, c, data, near, has) {
   let title = `${base} | Book A Shoot`;
   if (title.length > 60) title = base.length <= 60 ? base : `${T.one[0].toUpperCase()}${T.one.slice(1)}s in ${c.name}`;
   const p = `/${T.dir}/${c.slug}`;
-  const desc = T.desc(c.name);
+  const desc = fitDesc(T.desc(c.name));
   const faq = faqItems(type, c, data, near);
   const meta = { title, desc, path: p, og: type === "reels" ? `${spareFor(c.slug)}.jpg` : shootHero(type, c.slug) ? shootHero(type, c.slug).og : T.og, schema: pageSchema(type, c, p, title, desc, faq, data ? data.count : 0) };
   const links = relatedLinks(c, has);
   const parents = type === "hub" ? [["Home", "/"], ["Photographers", "/photographers"], [c.name]] : [["Home", "/"], ["Photographers", "/photographers"], [c.name, `/photographers/${c.slug}`], [T.label[0].toUpperCase() + T.label.slice(1)]];
-  const main = `<main id="main" class="ct">${heroBlock(type, c, data, near)}${crumbs(parents)}${promise(c)}${cardsBlock(type, c, data)}${stepsBlock(c)}${versusBlock(c)}${linksBlock(c, links, near)}${faqBlock(faq)}${finalBlock(type, c)}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">${esc(T.cta)} ${arrow}</a></div></main>`;
+  const main = `<main id="main" class="ct">${heroBlock(type, c, data, near)}${crumbs(parents)}${promise(c)}${cardsBlock(type, c, data)}${guideBlock(type, c)}${stepsBlock(c)}${versusBlock(c)}${linksBlock(c, links, near)}${faqBlock(faq)}${finalBlock(type, c)}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">${esc(T.cta)} ${arrow}</a></div></main>`;
   return setMeta(shell.top, meta) + main + shell.bottom;
 }
 
@@ -390,7 +495,7 @@ function injectInto(html, block) {
   const end = html.lastIndexOf("</main>");
   const at = cta > 0 ? cta : end;
   if (at < 0) return html;
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=1">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=3">';
   const withCss = css ? html.replace("</head>", `${css}\n</head>`) : html;
   const shift = withCss.length - html.length;
   return withCss.slice(0, at + shift) + `<div class="ct">${block}</div>` + withCss.slice(at + shift);
@@ -415,6 +520,9 @@ async function main() {
       hub: true,
       wedding: photo,
       prewedding: photo,
+      haldi: photo,
+      maternity: photo,
+      baby: photo,
       video,
       reels: video,
     };
@@ -427,6 +535,9 @@ async function main() {
       hub: true,
       wedding: pl.wedding || exists(`photographers/wedding/${c.slug}.html`),
       prewedding: pl.prewedding || exists(`photographers/pre-wedding/${c.slug}.html`),
+      haldi: pl.haldi || exists(`photographers/haldi/${c.slug}.html`),
+      maternity: pl.maternity || exists(`photographers/maternity/${c.slug}.html`),
+      baby: pl.baby || exists(`photographers/baby/${c.slug}.html`),
       video: pl.video || exists(`videographers/${c.slug}.html`),
       reels: pl.reels || exists(`camreels/${c.slug}.html`),
     };
@@ -439,6 +550,9 @@ async function main() {
       ["hub", "photographers", c.photo],
       ["wedding", "photographers/wedding", c.photo],
       ["prewedding", "photographers/pre-wedding", c.photo],
+      ["haldi", "photographers/haldi", c.photo],
+      ["maternity", "photographers/maternity", c.photo],
+      ["baby", "photographers/baby", c.photo],
       ["video", "videographers", c.video],
       ["reels", "camreels", c.video],
     ];
@@ -459,7 +573,7 @@ async function main() {
   const mapHtml = mapBlock(list);
   for (const rel of ["index.html", "photographers.html"]) {
     const html = read(path.join(SRC, rel));
-    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=1">';
+    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=3">';
     let out = css ? html.replace("</head>", `${css}\n</head>`) : html;
     const marker = '<section class="popular-searches"';
     const at = out.indexOf(marker);
@@ -470,8 +584,8 @@ async function main() {
 
   // /photographers-near-me
   {
-    const title = "Photographers Near Me: Find a Verified Photographer";
-    const desc = `Find photographers near you. Verified photographers and videographers from ${list.length} Indian towns are live on Book A Shoot. Tap your city or let us find the closest one.`;
+    const title = "Photographers Near Me: Find Verified Ones";
+    const desc = `Find photographers near you. Verified photographers and videographers from ${list.length} Indian towns are live on Book A Shoot. Tap your city to meet them.`;
     const faq = [
       ["How do I find a photographer near me?", "Tap Find photographers near me, or pick your town on the map. You land on that town's page. Then share your shoot and budget once and verified pros come to you."],
       ["Which cities are live?", `Verified professionals from ${list.length} towns are registered on Camartes and the map updates live as more join.`],
