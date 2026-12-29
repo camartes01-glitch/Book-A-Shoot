@@ -269,3 +269,31 @@ section.ct-sec--tight{padding:clamp(28px,5vw,56px) 0}
 .ct-founder p{margin:0 0 12px;font-size:18px;line-height:1.65;font-style:italic}
 .ct-founder footer{font-size:15px;font-weight:600}
 @media(max-width:700px){.ct-founder{padding:18px}.ct-founder p{font-size:17px}}
+
+/* sticker rows never overflow (static pages) */
+.phero__meta{flex-wrap:wrap;max-width:100%}.phero__meta li{white-space:normal}.phero__grid>*,.phero__aside{min-width:0}
+/* six-step flow */
+.ct-flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:f}
+.ct-flow li{counter-increment:f;position:relative;background:#fff;border:2px solid var(--ct-ink);border-radius:18px 18px 18px 6px;padding:18px 18px 18px 64px;box-shadow:4px 4px 0 var(--ct-ink);display:flex;flex-direction:column;gap:4px}
+.ct-flow li::before{content:counter(f);position:absolute;left:16px;top:16px;width:36px;height:36px;border-radius:50%;background:var(--ct-orange-d);color:#fff;font-weight:700;display:grid;place-items:center}
+.ct-flow b{font-size:17px;line-height:1.3}.ct-flow span{font-size:15px;line-height:1.5;color:#4b5563}
+.ct-flow__cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+@media(max-width:900px){.ct-flow{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.ct-flow{grid-template-columns:1fr;gap:12px}.ct-flow li{padding:14px 14px 14px 58px}.ct-flow__cta .ct-btn{flex:1 1 100%;justify-content:center}}
+/* compact profile cards */
+.ct-cards{grid-template-columns:repeat(3,1fr);gap:16px}
+@media(min-width:1100px){.ct-cards{grid-template-columns:repeat(6,1fr);gap:14px}}
+.ct-card{padding:14px;border-radius:16px 16px 16px 6px;box-shadow:4px 4px 0 var(--ct-ink)}
+.ct-card:hover{box-shadow:6px 7px 0 var(--ct-orange)}
+.ct-avatar{width:44px;height:44px}
+.ct-card .ct-tag{font-size:16px;line-height:1.3;margin:6px 0}
+.ct-card .ct-tag--plain{font-size:13px}
+.ct-card .ct-badge{font-size:12px;padding:3px 8px}
+.ct-card .ct-lock{font-size:12px;padding-top:8px;margin-top:8px}
+.ct-card .ct-pin{font-size:14px}
+.ct-card--more{padding:14px}.ct-card--more strong{font-size:19px}.ct-card--more span{font-size:13px}
+@media(max-width:700px){.ct-cards>.ct-card{flex:0 0 66%}}
+body.is-inner .phero__meta{flex-wrap:wrap!important;width:auto!important;max-width:100%!important}
+body.is-inner .phero__meta li{white-space:normal!important}
+@media(min-width:1100px){.ct-cards{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.ct-card .ct-badge{white-space:normal;line-height:1.2}
