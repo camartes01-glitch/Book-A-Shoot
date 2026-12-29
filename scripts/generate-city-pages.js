@@ -473,7 +473,7 @@ function setMeta(top, m) {
   rep(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${HOST}/assets/img/${m.og}">`);
   t = t.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
   t = t.replace(/<script type="application\/ld\+json">.*?<\/script>\n?/gs, "");
-  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=13">`);
+  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=15">`);
   t = t.replace("</head>", `<script type="application/ld+json">${JSON.stringify(m.schema).replace(/</g, "\\u003c")}</script>\n</head>`);
   t = t.replace(/<body class="[^"]*">/, '<body class="is-inner">');
   return t;
@@ -639,7 +639,7 @@ function injectAfterHero(html, block) {
   const h = html.indexOf('<section class="phero');
   const e = h > 0 ? html.indexOf("</section>", h) : -1;
   if (e < 0) return injectInto(html, block);
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=13">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=15">';
   let out = html.slice(0, e + 10) + `<div class="ct">${block}</div>` + html.slice(e + 10);
   return css ? out.replace("</head>", `${css}\n</head>`) : out;
 }
@@ -650,7 +650,7 @@ function injectInto(html, block, marker = "handpicked") {
   const end = html.lastIndexOf("</main>");
   const at = cta > 0 ? cta : end;
   if (at < 0) return html;
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=13">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=15">';
   const withCss = css ? html.replace("</head>", `${css}\n</head>`) : html;
   const shift = withCss.length - html.length;
   return withCss.slice(0, at + shift) + `<div class="ct">${block}</div>` + withCss.slice(at + shift);
@@ -963,6 +963,36 @@ function rankLinksBlock(c) {
   return `<section class="ct-sec" id="rank-links" aria-labelledby="rk-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">Compare your options</span><h2 id="rk-h">Top and affordable photographers in ${esc(c.name)}</h2></div><div class="ct-chips"><a class="ct-chip" href="/photographers/top-10${b}/${c.slug}">Top 10 photographers in ${esc(c.name)}</a><a class="ct-chip" href="/photographers/affordable${b}/${c.slug}">Affordable photographers in ${esc(c.name)}</a></div></div></section>`;
 }
 
+/* ---------- the map page: how photographers are selected, verified and matched ---------- */
+function writeMapPage(shell, list) {
+  const live = list.filter((c) => (c.photo && c.photo.count > 0) || (c.video && c.video.count > 0)).sort((a, b) => a.name.localeCompare(b.name));
+  const N = `${Math.floor(live.length / 10) * 10}+`;
+  const title = `Handpicked Photographers from ${N} Cities | Book A Shoot`;
+  const desc = `Photographers from ${N} Indian cities, KYC-verified and approved by the Camartes admin team. See how we verify them and pick your best six.`;
+  const path_ = "/handpicked-photographers";
+  const faq = [
+    ["How are photographers on Book A Shoot verified?", "Every photographer is a member of Camartes, a closed network. They verify their identity (Aadhaar through DigiLocker), and the Camartes admin team then reviews each profile by hand: address proof, references, portfolio and social links, and every service with its city and details. Only members the team approves can receive requests."],
+    ["Can anyone sign up and receive bookings?", "No. Anyone can register, but nobody gets in just by signing up. Accounts are approved, asked for more information, put on hold or not approved. Only approved members receive requests, and an approved member can lose approval if reports show a problem."],
+    ["How does Book A Shoot choose the six photographers for my request?", "Only approved, verified photographers are considered. Your request is matched on your budget, your location choice (event city, a specific area or another city), the services you asked for and your date. Up to six who read your brief accept. If someone declines or does not reply within an hour, the next best match is added."],
+    ["Can I see the photographers before I send a request?", "Their names, photos and contact details stay private until they accept your request. This protects your privacy and theirs."],
+    ["Do photographers pay to be ranked higher?", "No. Approval is the team's decision, not something that can be bought. Book A Shoot charges customers no commission or fee, and we do not publish a paid top 10 list."],
+    ["Which cities are covered?", `Approved photographers from ${live.length} cities and towns are on the map right now, and it grows as more are approved. You can also hire a team that travels from another city.`],
+  ];
+  const meta = { title, desc, path: path_, og: "heroes/photographers.jpg", schema: { "@context": "https://schema.org", "@graph": [
+    { "@type": "WebPage", "@id": `${HOST}${path_}#webpage`, url: `${HOST}${path_}`, name: title, description: desc, inLanguage: "en-IN", isPartOf: { "@id": "https://bookashoot.online/#website" }, publisher: { "@id": "https://bookashoot.online/#organization" } },
+    { "@type": "BreadcrumbList", itemListElement: [["Home", "/"], ["Handpicked photographers", path_]].map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b[0], item: `${HOST}${b[1]}` })) },
+    { "@type": "ItemList", name: "Cities with verified photographers on Book A Shoot", numberOfItems: live.length, itemListElement: live.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, url: `${HOST}/photographers/${c.slug}` })) },
+    { "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) } ] } };
+  const hero = `<section class="ct-hero">${picture("heroes/photographers", "Handpicked photographers across India", true)}<div class="ct-wrap"><span class="ct-live"><i></i>${live.length} cities live</span><br><span class="ct-hand">Every pin is a real town</span><h1>Handpicked photographers from <em>${N} cities</em></h1><p class="ct-hero__lede">Every photographer is KYC-verified and approved by hand by the Camartes admin team. See where they are, how we verify them and how we pick your best six.</p><div class="ct-hero__row"><a class="ct-btn ct-btn--big" href="${LOGIN}">Start booking ${arrow}</a><a class="ct-btn ct-btn--ghost" href="#how">How we choose your six</a></div></div></section>`;
+  const col = (h, t) => `<div class="ct-step"><h3>${h}</h3><p>${t}</p></div>`;
+  const three = `<section class="ct-sec ct-sec--white" id="how"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">Behind the pins</span><h2>How photographers get on the map, and into your top six</h2></div><div class="ct-steps">${col("1. A closed network", `Every photographer here belongs to ${camartesLink}, the Camartes Photography Ecosystem. Anyone can register, but nobody gets in because they signed up. Our admin team goes through each profile by hand.`)}${col("2. Verified and approved", "Identity is checked through Aadhaar on DigiLocker. The admin team then reviews the profile, address proof, references, portfolio, social links and every service. Only approved members can receive requests.")}${col("3. Your best six", "From approved photographers, your request is matched on budget, location, services and date. Up to six interested photographers accept, and anyone who declines or stays silent is replaced.")}</div></div></section>`;
+  const detail = `<section class="ct-sec" aria-labelledby="dt-h"><div class="ct-wrap ct-guide"><h2 id="vf-h">The checks every photographer passes</h2><ol class="ct-list"><li><b>Identity.</b> Aadhaar is verified securely through DigiLocker (KYC).</li><li><b>Profile, address and references.</b> The admin team checks that the profile, address proof and references agree with each other.</li><li><b>Portfolio and social links.</b> The team looks at their pictures, showreel and social pages, so borrowed or thin portfolios are not approved.</li><li><b>Services.</b> Each service, its city and what is offered is reviewed manually, so every listing is real.</li><li><b>Equipment.</b> Gear is listed against serial numbers, and one serial number cannot be registered by two members.</li><li><b>Site verification.</b> Studios and other business members are visited in person by a Camartes field executive.</li><li><b>Hand-picked approval.</b> Only when the checks pass does the admin team approve the profile. Accounts that do not pass are put on hold, asked for more information or not approved, and an approved member can lose approval after a report.</li></ol><p>Read the full process on <a href="https://www.camartes.com/how-we-verify-members" rel="noopener">how Camartes verifies members</a> and <a href="https://www.camartes.com/trust-and-verification" rel="noopener">trust and verification</a>.</p><h2 id="dt-h">What decides who gets your request</h2><ul class="ct-list"><li><b>Your budget.</b> You choose Essential, Signature or Elite, or enter your own amount. Photographers see it before accepting, so nobody bargains afterwards.</li><li><b>Your location choice.</b> Photographers from your event city, a specific area, or another city whose team travels to you.</li><li><b>Your requirements.</b> Event type, number of days, photography and videography needs, add-ons and deliverables, entered once.</li><li><b>Your date and their response.</b> Photographers who read your brief and are free accept within an hour (9 AM to 9 PM IST). The next best match replaces anyone who declines or does not reply, up to six.</li></ul><h2>Why your phone stays quiet</h2><p>Your contact details do not go to everyone. Only photographers who accept your request can reach you, and their name, portfolio and social links unlock for you at the same moment. You compare, chat in the app, confirm one, and pay them directly. Book A Shoot takes zero commission.</p><h2>What we do not do</h2><p>Approval cannot be bought. We do not sell rankings, publish a paid top 10 or promise availability before a photographer accepts. We also do not show names, photos or contacts on public pages. That is deliberate, to protect your privacy and theirs.</p><p class="ct-searches"><strong>Read next:</strong> <a href="/how-to-book">How to book</a> &middot; <a href="/how-it-works">How it works</a> &middot; <a href="/why-choose-us">Why choose us</a> &middot; <a href="/how-to-select-the-best-photographer">How to choose the best photographer</a> &middot; <a href="/photographers/locations">All states and cities</a></p></div></section>`;
+  const cityList = `<section class="ct-sec ct-sec--white" aria-labelledby="cl-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">The full list</span><h2 id="cl-h">Cities with verified photographers right now</h2></div><div class="ct-chips">${live.map((c) => `<a class="ct-chip" href="/photographers/${c.slug}">Photographers in ${esc(c.name)}</a>`).join("")}</div></div></section>`;
+  const main = `<main id="main" class="ct">${hero}${crumbs([["Home", "/"], ["Handpicked photographers"]])}${mapBlock(list, { h2: `Handpicked photographers from ${N} cities` })}${three}${detail}${cityList}${noFeeBlock()}${faqBlock(faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
+  write("handpicked-photographers.html", setMeta(shell.top, meta) + main + shell.bottom.replace("</body>", '<script src="/assets/js/cities-map.js?v=1" defer></script></body>'));
+  return 1;
+}
+
 async function main() {
   const { list, haveCounts } = await loadData();
   if (!list.length) {
@@ -1076,7 +1106,7 @@ async function main() {
   const mapHtml = mapBlock(list);
   for (const rel of ["index.html", "photographers.html"]) {
     const html = read(path.join(SRC, rel));
-    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=13">';
+    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=15">';
     let out = css ? html.replace("</head>", `${css}\n</head>`) : html;
     if (rel === "index.html") {
       const intro = out.indexOf('id="introduction"');
@@ -1121,6 +1151,7 @@ async function main() {
   }
 
   made += writeIntentPages(shell, list);
+  made += writeMapPage(shell, list);
   made += writeFounderPages(shell, list);
   made += writeAudiencePages(shell, list);
   console.log(`generate-city-pages: ${list.length} towns, ${made} pages written, ${injected} existing pages given the handpicked block${haveCounts ? "" : " (professional counts not live yet)"}.`);

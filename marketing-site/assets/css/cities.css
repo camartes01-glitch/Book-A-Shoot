@@ -297,3 +297,5 @@ body.is-inner .phero__meta{flex-wrap:wrap!important;width:auto!important;max-wid
 body.is-inner .phero__meta li{white-space:normal!important}
 @media(min-width:1100px){.ct-cards{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .ct-card .ct-badge{white-space:normal;line-height:1.2}
+.ct-byline{margin:0;padding:20px 0 16px}
+.ct-guide p{margin:16px 0}.ct-guide ol.ct-list{margin:12px 0 8px}
