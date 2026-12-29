@@ -474,6 +474,101 @@
       "source": "/areas/pune/hinjewadi",
       "destination": "/photographers/wedding/pune/hinjewadi",
       "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/guides",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/:slug",
+      "destination": "/guides/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/cinematography",
+      "destination": "/wedding-cinematography",
+      "permanent": true
+    },
+    {
+      "source": "/cinematography/drone",
+      "destination": "/wedding-cinematography",
+      "permanent": true
+    },
+    {
+      "source": "/photographers/wedding",
+      "destination": "/wedding-photography",
+      "permanent": true
+    },
+    {
+      "source": "/photographers/pre-wedding",
+      "destination": "/pre-wedding-photography",
+      "permanent": true
+    },
+    {
+      "source": "/photographers/maternity",
+      "destination": "/maternity-photography",
+      "permanent": true
+    },
+    {
+      "source": "/photographers/baby",
+      "destination": "/newborn-photography",
+      "permanent": true
+    },
+    {
+      "source": "/photographers/birthday",
+      "destination": "/birthday-photography",
+      "permanent": true
+    },
+    {
+      "source": "/photographers/corporate",
+      "destination": "/corporate-event-photography",
+      "permanent": true
+    },
+    {
+      "source": "/photographers/product",
+      "destination": "/product-photography",
+      "permanent": true
+    },
+    {
+      "source": "/photographers/haldi",
+      "destination": "/services/haldi",
+      "permanent": true
+    },
+    {
+      "source": "/photographers/pooja",
+      "destination": "/services/pooja",
+      "permanent": true
+    },
+    {
+      "source": "/photographers/housewarming",
+      "destination": "/services/housewarming",
+      "permanent": true
+    },
+    {
+      "source": "/photographers/top-10",
+      "destination": "/top-10-photographers",
+      "permanent": true
+    },
+    {
+      "source": "/photographers/affordable",
+      "destination": "/affordable-photographers-near-me",
+      "permanent": true
+    },
+    {
+      "source": "/photographers/budget-friendly",
+      "destination": "/photographers-under-budget",
+      "permanent": true
+    },
+    {
+      "source": "/photographers/state",
+      "destination": "/photographers/locations",
+      "permanent": true
+    },
+    {
+      "source": "/videographers",
+      "destination": "/videographers-near-me",
+      "permanent": true
     }
   ],
   "rewrites": [

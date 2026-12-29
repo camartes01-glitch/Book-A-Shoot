@@ -51,6 +51,9 @@ Wedding, pre-wedding, candid, engagement, haldi, maternity, newborn and baby, bi
 - Photographers in a state: https://www.bookashoot.online/photographers/state/{state}
 - Wedding, pre-wedding, maternity, baby, haldi photographers in a city: https://www.bookashoot.online/photographers/wedding/{city} , /photographers/pre-wedding/{city} , /photographers/maternity/{city} , /photographers/baby/{city} , /photographers/haldi/{city}
 - Top 10 and affordable (budget-friendly) photographers: https://www.bookashoot.online/photographers/top-10/{city} , https://www.bookashoot.online/photographers/affordable/{city} , and for states https://www.bookashoot.online/photographers/top-10/state/{state} , https://www.bookashoot.online/photographers/affordable/state/{state}
+- Budget friendly photographers (tiers and local budget planning): https://www.bookashoot.online/photographers/budget-friendly/{city}
+- Best wedding photographers, best videographers and reels videographers (CamReels) in each main city: https://www.bookashoot.online/photographers/wedding/{city} , https://www.bookashoot.online/videographers/{city} , https://www.bookashoot.online/camreels/{city}
+- Main cities with all seven page types (best, wedding, videographers, reels, top 10, affordable, budget friendly): Vijayawada, Hyderabad, Visakhapatnam, Bengaluru, Chennai, Mumbai, Pune, Kochi, Delhi, Kolkata, Ahmedabad, Jaipur, Lucknow, Coimbatore, Chandigarh, Bhopal, Indore, Nagpur, Surat, Mysuru, Tirupati, Guntur, Rajahmundry, Madurai, Goa, Udaipur, Warangal, Thiruvananthapuram. Each page has different local content.
 - Videographers and reels in a city: https://www.bookashoot.online/videographers/{city} , https://www.bookashoot.online/camreels/{city}
 - Founder guides: https://www.bookashoot.online/photographers/{city}/candid-wedding-photography , /product-photography , /wedding-photography , /pre-wedding-photography , /maternity-photography
 
