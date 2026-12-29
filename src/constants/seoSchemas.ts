@@ -11,7 +11,7 @@ export const ORGANIZATION_SCHEMA = {
   "@id": `${BASE_URL}/#organization`,
   name: "Book A Shoot",
   legalName: "Camartes Technologies Private Limited",
-  alternateName: ["BookAShoot", "Book-A-Shoot", "Camartes", "bookashoot.online"],
+  alternateName: ["BookAShoot", "BookAShoot Online", "Book A Shoot Online", "bookashootonline", "Book-A-Shoot", "bookashoot.online"],
   url: BASE_URL,
   logo: {
     "@type": "ImageObject",
@@ -31,6 +31,7 @@ export const ORGANIZATION_SCHEMA = {
   sameAs: [
     "https://www.instagram.com/bookashootonline",
     "https://www.facebook.com/bookashootonline",
+    "https://www.linkedin.com/company/bookashootonline/",
     "https://www.linkedin.com/company/camartes",
     "https://www.instagram.com/camartes_official",
   ],
@@ -42,7 +43,7 @@ export const WEBSITE_SCHEMA = {
   "@id": `${BASE_URL}/#website`,
   url: BASE_URL,
   name: "Book A Shoot",
-  alternateName: ["BookAShoot", "Book-A-Shoot", "bookashoot.online"],
+  alternateName: ["BookAShoot", "BookAShoot Online", "Book A Shoot Online", "bookashootonline", "Book-A-Shoot", "bookashoot.online"],
   description:
     "India's trusted marketplace to hire KYC-verified event photographers, cinematographers, drone operators, and wedding content creators.",
   publisher: {

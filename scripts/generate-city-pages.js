@@ -207,7 +207,7 @@ function cardsBlock(type, c, data) {
   }
   return `<section class="ct-sec ct-sec--white" id="handpicked" aria-labelledby="hp-h"><div class="ct-wrap">
 <div class="ct-head"><span class="ct-hand">A few of the pros in ${esc(c.name)}</span><h2 id="hp-h">Meet your <span class="ct-squiggle">${esc(c.name)} crew</span>, sort of</h2>
-<p>${count > 0 ? `${count} verified ${esc(T.label)} from ${esc(c.name)} are on Camartes.` : `Verified ${esc(T.label)} from ${esc(c.name)} are on Camartes.`} Here is a peek. Their names, faces and work stay private until one of them accepts <em>your</em> request, so your phone never rings with strangers.</p></div>
+<p>${count > 0 ? `${count} verified ${esc(T.label)} from ${esc(c.name)} are on ${camartesLink}.` : `Verified ${esc(T.label)} from ${esc(c.name)} are on ${camartesLink}.`} Here is a peek. Their names, faces and work stay private until one of them accepts <em>your</em> request, so your phone never rings with strangers.</p></div>
 <div class="ct-cards">${cards}</div>
 <p class="ct-note">${lockSvg}<span>Blurred on purpose. Directories sell your number to everyone. We don&rsquo;t. Share your shoot, and only the pros who say yes get to say hello.</span></p>
 </div></section>`;
@@ -225,8 +225,8 @@ function faqItems(type, c, data, near) {
       count > 0 ? `${count} verified ${T.label} from ${c.name} are registered on Camartes right now, and new ones join regularly. The count above comes live from Camartes.` : `Verified ${T.label} from ${c.name} are registered on Camartes and new ones join regularly. Share your requirement and we check who is free for your date.`],
     [`Why can't I see names and photos?`,
       `Every professional is KYC-verified on Camartes and their details stay private until they accept your request. It keeps your phone free of spam calls and keeps the focus on your shoot, not on price shopping.`],
-    [`Does Book A Shoot charge a fee?`,
-      `No platform fee, no commission and no GST from us. After a professional accepts, you agree the amount and pay them directly.`],
+    [`Does Book A Shoot charge a fee or commission?`,
+      `No. Book A Shoot takes zero commission, no platform fee and no GST. After a professional accepts and you confirm, your full budget is paid directly to them, outside the app. We only help you search and match.`],
     [`What if nobody replies?`,
       `A studio that doesn't respond within an hour is replaced by another matching one, so your request doesn't sit unanswered.`],
     [`Can I book ${T.label} from ${nearText}?`,
@@ -298,6 +298,15 @@ function guideBlock(type, c) {
 </div></section>`;
 }
 
+const camartesLink = '<a href="https://camartes.com/" rel="noopener">Camartes</a>';
+function noFeeBlock() {
+  return `<section class="ct-nofee" aria-labelledby="nf-h"><div class="ct-wrap"><div class="ct-nofee__box">
+<div><span class="ct-hand">Our biggest promise</span><h2 id="nf-h">Zero commission. Your full budget goes to your photographer.</h2>
+<p>Book A Shoot charges you nothing: no commission, no platform fee, no GST from us. You pay your photographer their full amount directly, outside the app. We only help you search, and we hand you the best verified photographers from ${camartesLink}.</p></div>
+<ul><li><span class="ct-ok">&#10003;</span>0% commission to Book A Shoot</li><li><span class="ct-ok">&#10003;</span>100% of your budget reaches the photographer</li><li><span class="ct-ok">&#10003;</span>You pay them directly, not in the app</li></ul>
+<a class="ct-btn" href="/how-it-works">See how it works</a></div></div></section>`;
+}
+
 function promise(c) {
   return `<section class="ct-promise" aria-label="Our promise"><div class="ct-wrap"><p>You don&rsquo;t have to struggle. <b>We handpick the best in ${esc(c.name)}</b> for your budget and preferences.</p></div></section>`;
 }
@@ -318,7 +327,7 @@ function versusBlock(c) {
 <div class="ct-vs"><div class="ct-vs__them"><h3>The usual way</h3><ul>
 <li><span class="ct-x">&times;</span>Scroll through endless profiles</li><li><span class="ct-x">&times;</span>Call studios one by one</li><li><span class="ct-x">&times;</span>Wait on replies that never come</li><li><span class="ct-x">&times;</span>Your number sold to everyone</li></ul></div>
 <div class="ct-vs__us"><h3>The Book A Shoot way</h3><ul>
-<li><span class="ct-ok">&#10003;</span>Tell us once, we do the matching</li><li><span class="ct-ok">&#10003;</span>Up to six KYC-verified studios respond</li><li><span class="ct-ok">&#10003;</span>No reply in an hour? Another pro steps in</li><li><span class="ct-ok">&#10003;</span>No platform fee. Pay the photographer directly</li></ul></div></div>
+<li><span class="ct-ok">&#10003;</span>Tell us once, we do the matching</li><li><span class="ct-ok">&#10003;</span>Up to six KYC-verified studios respond</li><li><span class="ct-ok">&#10003;</span>No reply in an hour? Another pro steps in</li><li><span class="ct-ok">&#10003;</span>Zero commission. Your full budget goes to the photographer</li></ul></div></div>
 </div></section>`;
 }
 
@@ -383,7 +392,7 @@ function setMeta(top, m) {
   rep(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${HOST}/assets/img/${m.og}">`);
   t = t.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
   t = t.replace(/<script type="application\/ld\+json">.*?<\/script>\n?/gs, "");
-  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=4">`);
+  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=5">`);
   t = t.replace("</head>", `<script type="application/ld+json">${JSON.stringify(m.schema).replace(/</g, "\\u003c")}</script>\n</head>`);
   t = t.replace(/<body class="[^"]*">/, '<body class="is-inner">');
   return t;
@@ -420,9 +429,8 @@ function heroBlock(type, c, data, near) {
   const stickers = [
     count > 0 ? `${count} verified in ${c.name}` : `Verified in ${c.name}`,
     "KYC-verified pros",
-    "No platform fee",
-    "Powered by Camartes",
-  ].map((s) => `<span class="ct-sticker">${esc(s)}</span>`).join("");
+    "0% commission",
+  ].map((s) => `<span class="ct-sticker">${esc(s)}</span>`).join("") + `<a class="ct-sticker" href="https://camartes.com/" rel="noopener">Powered by Camartes</a>`;
   return `<section class="ct-hero">${picture(cityImg, shoot ? shoot.alt : spare ? SPARE_ALT[spare] : T.title(c.name), true)}<div class="ct-wrap">
 <span class="ct-live"><i></i>Live in ${esc(c.name)}</span><br><span class="ct-hand">${esc(T.hand(c.name))}</span>
 <h1>${T.h1(c.name)}</h1><p class="ct-hero__lede">${esc(T.pitch(c.name))}</p>
@@ -486,7 +494,7 @@ function renderPage(shell, type, c, data, near, has) {
   const meta = { title, desc, path: p, og: type === "reels" ? `${spareFor(c.slug)}.jpg` : shootHero(type, c.slug) ? shootHero(type, c.slug).og : T.og, schema: pageSchema(type, c, p, title, desc, faq, data ? data.count : 0) };
   const links = relatedLinks(c, has);
   const parents = type === "hub" ? [["Home", "/"], ["Photographers", "/photographers"], [c.name]] : [["Home", "/"], ["Photographers", "/photographers"], [c.name, `/photographers/${c.slug}`], [T.label[0].toUpperCase() + T.label.slice(1)]];
-  const main = `<main id="main" class="ct">${heroBlock(type, c, data, near)}${crumbs(parents)}${promise(c)}${cardsBlock(type, c, data)}${guideBlock(type, c)}${stepsBlock(c)}${versusBlock(c)}${linksBlock(c, links, near)}${faqBlock(faq)}${finalBlock(type, c)}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">${esc(T.cta)} ${arrow}</a></div></main>`;
+  const main = `<main id="main" class="ct">${heroBlock(type, c, data, near)}${crumbs(parents)}${promise(c)}${cardsBlock(type, c, data)}${guideBlock(type, c)}${stepsBlock(c)}${versusBlock(c)}${noFeeBlock()}${linksBlock(c, links, near)}${faqBlock(faq)}${finalBlock(type, c)}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">${esc(T.cta)} ${arrow}</a></div></main>`;
   return setMeta(shell.top, meta) + main + shell.bottom;
 }
 
@@ -496,7 +504,7 @@ function injectInto(html, block) {
   const end = html.lastIndexOf("</main>");
   const at = cta > 0 ? cta : end;
   if (at < 0) return html;
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=4">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=5">';
   const withCss = css ? html.replace("</head>", `${css}\n</head>`) : html;
   const shift = withCss.length - html.length;
   return withCss.slice(0, at + shift) + `<div class="ct">${block}</div>` + withCss.slice(at + shift);
@@ -574,7 +582,7 @@ async function main() {
   const mapHtml = mapBlock(list);
   for (const rel of ["index.html", "photographers.html"]) {
     const html = read(path.join(SRC, rel));
-    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=4">';
+    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=5">';
     let out = css ? html.replace("</head>", `${css}\n</head>`) : html;
     const marker = '<section class="popular-searches"';
     const at = out.indexOf(marker);
@@ -603,7 +611,7 @@ async function main() {
     const hero = `<section class="ct-hero">${picture("heroes/photographers", "Photographers near me", true)}<div class="ct-wrap"><span class="ct-live"><i></i>Live in ${list.length} towns</span><br><span class="ct-hand">Psst, we are probably in your city</span>
 <h1>Photographers <em>near me</em> in one tap</h1><p class="ct-hero__lede">Your city is probably on the map. Tap it and meet the verified photographers and videographers who work there. You tell us the shoot and your budget, and we handpick the best for you.</p>
 <div class="ct-hero__row"><a class="ct-btn ct-btn--big" href="${LOGIN}">Start booking ${arrow}</a><a class="ct-btn ct-btn--ghost" href="#cities">Open the map</a></div></div></section>`;
-    const main = `<main id="main" class="ct">${hero}${crumbs([["Home", "/"], ["Photographers near me"]])}${promise({ name: "your city" })}${mapBlock(list, { h2: "Tap your city. Meet your crew." })}${stepsBlock({ name: "your city" })}${faqBlock(faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
+    const main = `<main id="main" class="ct">${hero}${crumbs([["Home", "/"], ["Photographers near me"]])}${promise({ name: "your city" })}${mapBlock(list, { h2: "Tap your city. Meet your crew." })}${stepsBlock({ name: "your city" })}${noFeeBlock()}${faqBlock(faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
     write("photographers-near-me.html", setMeta(shell.top, meta) + main + shell.bottom.replace("</body>", '<script src="/assets/js/cities-map.js?v=1" defer></script></body>'));
     made += 1;
   }
