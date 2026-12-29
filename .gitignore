@@ -47,3 +47,6 @@ yarn-error.*
 
 # tests
 coverage/
+
+# city pages built from live data at build time
+generated-site/

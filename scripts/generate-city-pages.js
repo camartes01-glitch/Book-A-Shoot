@@ -1,0 +1,482 @@
+#!/usr/bin/env node
+/**
+ * Builds the city pages of the marketing site from live Camartes data. Runs after `expo export`, before the overlay.
+ *
+ * Data (public, anonymous):
+ *   GET https://api.camartes.com/api/public/member-cities       the towns where members are registered
+ *   GET https://api.camartes.com/api/public/city-professionals  per town: how many verified photographers and
+ *                                                               videographers, plus a few short taglines
+ * No name, picture, contact or id is ever read or shown. The "profiles" on the pages are blurred cards.
+ *
+ * Output goes to generated-site/ (git-ignored). overlay-marketing-site.js copies it over dist/ after marketing-site/.
+ *   - a page for every town that has none yet: photographers, and where verified people exist: wedding,
+ *     pre-wedding, videographers and CamReels
+ *   - the same blurred "handpicked" block added to the city pages that already exist
+ *   - the live map added to the home page and the /photographers page, plus /photographers-near-me
+ * A page for a craft in a town is only written when the data says verified people of that craft work there.
+ */
+const fs = require("fs");
+const path = require("path");
+
+const ROOT = path.join(__dirname, "..");
+const SRC = path.join(ROOT, "marketing-site");
+const OUT = path.join(ROOT, "generated-site");
+const SNAPSHOT = path.join(ROOT, "scripts", "data", "member-cities.snapshot.json");
+const API = "https://api.camartes.com/api/public";
+const LOGIN = "https://www.bookashoot.online/login";
+const HOST = "https://www.bookashoot.online";
+
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const slugOf = (name) =>
+  String(name).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const read = (p) => fs.readFileSync(p, "utf8");
+const write = (rel, text) => {
+  const full = path.join(OUT, rel);
+  fs.mkdirSync(path.dirname(full), { recursive: true });
+  fs.writeFileSync(full, text);
+};
+const exists = (rel) => fs.existsSync(path.join(SRC, rel));
+
+async function getJson(url) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const res = await fetch(url, { signal: ctl.signal, headers: { Accept: "application/json" } });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function loadData() {
+  let cities = [];
+  try {
+    cities = (await getJson(API + "/member-cities")).cities || [];
+    if (cities.length) {
+      fs.mkdirSync(path.dirname(SNAPSHOT), { recursive: true });
+      fs.writeFileSync(SNAPSHOT, JSON.stringify({ cities }, null, 0));
+    }
+  } catch (e) {
+    console.log("generate-city-pages: live town list unavailable (" + e.message + "), using the saved copy.");
+  }
+  if (!cities.length && fs.existsSync(SNAPSHOT)) cities = JSON.parse(read(SNAPSHOT)).cities || [];
+  let pros = [];
+  try {
+    // CITY_PROS_FILE lets the pages be tried with sample numbers before the live endpoint is deployed
+    pros = process.env.CITY_PROS_FILE ? JSON.parse(read(process.env.CITY_PROS_FILE)).cities : (await getJson(API + "/city-professionals")).cities || [];
+  } catch (e) {
+    console.log("generate-city-pages: no professional counts yet (" + e.message + "). Only town pages will be built.");
+  }
+  const byName = new Map(pros.map((p) => [p.name, p]));
+  const seen = new Set();
+  const list = [];
+  for (const c of cities) {
+    const slug = slugOf(c.name);
+    if (!slug || seen.has(slug)) continue;
+    seen.add(slug);
+    list.push({ name: c.name, lat: c.lat, lon: c.lon, slug, photo: (byName.get(c.name) || {}).photography || null, video: (byName.get(c.name) || {}).videography || null });
+  }
+  // A town with verified people that the town list does not have yet still gets pages
+  for (const p of pros) {
+    const slug = slugOf(p.name);
+    if (!seen.has(slug)) {
+      seen.add(slug);
+      list.push({ name: p.name, lat: p.lat, lon: p.lon, slug, photo: p.photography || null, video: p.videography || null });
+    }
+  }
+  return { list, haveCounts: pros.length > 0 };
+}
+
+const km = (a, b) => {
+  const r = (d) => (d * Math.PI) / 180;
+  const x = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(x));
+};
+
+/* ---------- page types ---------- */
+const TYPES = {
+  hub: {
+    dir: "photographers", craft: "photo", label: "photographers", one: "photographer",
+    title: (c) => `Best Photographers in ${c}`,
+    h1: (c) => `Best Photographers in <em>${esc(c)}</em>`,
+    hand: (c) => `Photographers near you in ${c}`,
+    desc: (c, n) => `Looking for the best photographers in ${c}? Tell us your shoot and budget once. We handpick verified ${c} photographers for you. No platform fee.`,
+    img: "heroes/photographers", og: "heroes/photographers.jpg", cta: "Start booking: find my photographer",
+    pitch: (c) => `Weddings, pre-wedding shoots, birthdays, baby shoots, corporate events: ${c} has verified photographers ready for all of it. You pick the shoot and the budget. We do the hunting.`,
+  },
+  wedding: {
+    dir: "photographers/wedding", craft: "photo", label: "wedding photographers", one: "wedding photographer",
+    title: (c) => `Best Wedding Photographers in ${c}`,
+    h1: (c) => `Best Wedding Photographers in <em>${esc(c)}</em>`,
+    hand: (c) => `Your big day in ${c}`,
+    desc: (c) => `Best wedding photographers in ${c}: candid, traditional and cinematic. Tell us your wedding and budget once and we handpick verified studios. No platform fee.`,
+    img: "heroes/photographers", og: "heroes/photographers.jpg", cta: "Start booking: find my wedding photographer",
+    pitch: (c) => `Haldi, mehendi, sangeet, wedding, reception. Book every wedding event in ${c} in one request, and let us find the people who will do your story justice.`,
+  },
+  prewedding: {
+    dir: "photographers/pre-wedding", craft: "photo", label: "pre-wedding photographers", one: "pre-wedding photographer",
+    title: (c) => `Pre Wedding Photographers in ${c}`,
+    h1: (c) => `Pre Wedding Shoot in <em>${esc(c)}</em>`,
+    hand: (c) => `Before the big day, in ${c}`,
+    desc: (c) => `Pre wedding shoot in ${c}: book a verified photographer for candid, cinematic or drone shoots. Share your budget and plan once. No platform fee.`,
+    img: "services/engagement", og: "services/engagement.jpg", cta: "Start booking: find my pre-wedding photographer",
+    pitch: (c) => `Two outfits, golden hour, one very nervous groom. Tell us the vibe and your budget and we match you with a verified ${c} photographer who gets it.`,
+  },
+  video: {
+    dir: "videographers", craft: "video", label: "videographers", one: "videographer",
+    title: (c) => `Top Videographers in ${c}`,
+    h1: (c) => `Top Videographers in <em>${esc(c)}</em>`,
+    hand: (c) => `Videographers near you in ${c}`,
+    desc: (c) => `Top videographers in ${c} for weddings, events and reels. Hire a verified videographer near you: one request, up to six studios respond. No platform fee.`,
+    img: "reels-videographer-desktop", og: "heroes/camreels.jpg", cta: "Start booking: find my videographer",
+    pitch: (c) => `Wedding films, corporate videos, product shoots, reels. Verified ${c} videographers, matched to your budget and your story.`,
+  },
+  reels: {
+    dir: "camreels", craft: "video", label: "reel videographers", one: "reel videographer",
+    title: (c) => `Reels Shot on DSLR: Book Top Videographers in ${c}`,
+    h1: (c) => `Reels shot on DSLR. Book top videographers from <em>${esc(c)}</em>`,
+    hand: (c) => `CamReels in ${c}`,
+    desc: (c) => `Reels shot on a DSLR with a gimbal, not a phone. Book a verified ${c} videographer for edited, ready-to-post reels. CamReels starting from ₹4,000.`,
+    img: "reels-videographer-desktop", og: "heroes/camreels.jpg", cta: "Start booking: get my reels shot",
+    pitch: (c) => `Phone clips are everywhere. A DSLR reel with a gimbal and a proper edit stops the scroll. Get yours shot and edited by a verified ${c} videographer, starting from ₹4,000.`,
+  },
+};
+
+const CRAFT_LABEL = { photo: "Verified photographer", video: "Verified videographer" };
+
+/* ---------- building blocks ---------- */
+const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const pinSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg>';
+const lockSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="2"/></svg>';
+const personSvg = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" r="11" fill="#FFF7ED"/><path d="M10 62c2-14 12-20 22-20s20 6 22 20Z" fill="#FFF7ED"/></svg>';
+
+function card(craft, city, tagline) {
+  const line = tagline
+    ? `<p class="ct-tag">&ldquo;${esc(tagline)}&rdquo;</p>`
+    : `<p class="ct-tag ct-tag--plain">Handpicked for ${esc(city)} shoots. Say what you need and budget, and we line them up.</p>`;
+  return `<article class="ct-card"><div class="ct-card__top"><div class="ct-avatar">${personSvg}</div><div class="ct-who" aria-hidden="true"><span class="ct-blur"></span><span class="ct-blur"></span></div></div>
+<span class="ct-badge">${lockSvg}${CRAFT_LABEL[craft]}</span>
+<div class="ct-pin">${pinSvg}${esc(city)}</div>${line}
+<div class="ct-lock">${lockSvg}<span>Name and portfolio unlock when they accept your request.</span></div></article>`;
+}
+
+function cardsBlock(type, c, data) {
+  const T = TYPES[type];
+  const count = data ? data.count : 0;
+  const lines = data ? data.taglines || [] : [];
+  let cards = "";
+  if (count > 0) {
+    const shown = Math.min(count, 5);
+    for (let i = 0; i < shown; i += 1) cards += card(T.craft, c.name, lines[i]);
+    const rest = count - shown;
+    cards += `<div class="ct-more"><strong>${rest > 0 ? `+${rest} more` : "Your match"}</strong><span>${rest > 0 ? `verified ${esc(T.label)} in ${esc(c.name)}, and counting.` : `is waiting in ${esc(c.name)}.`} Tell us your budget and we pick the best fit.</span><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div>`;
+  } else {
+    for (let i = 0; i < 3; i += 1) cards += card(T.craft, c.name, null);
+    cards += `<div class="ct-more"><strong>Your match</strong><span>appears here once you share your shoot and budget.</span><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div>`;
+  }
+  return `<section class="ct-sec ct-sec--white" id="handpicked" aria-labelledby="hp-h"><div class="ct-wrap">
+<div class="ct-head"><span class="ct-hand">A few of the pros in ${esc(c.name)}</span><h2 id="hp-h">Meet your <span class="ct-squiggle">${esc(c.name)} crew</span>, sort of</h2>
+<p>${count > 0 ? `${count} verified ${esc(T.label)} from ${esc(c.name)} are on Camartes.` : `Verified ${esc(T.label)} from ${esc(c.name)} are on Camartes.`} Here is a peek. Their names, faces and work stay private until one of them accepts <em>your</em> request, so your phone never rings with strangers.</p></div>
+<div class="ct-cards">${cards}</div>
+<p class="ct-note">${lockSvg}<span>Blurred on purpose. Directories sell your number to everyone. We don&rsquo;t. Share your shoot, and only the pros who say yes get to say hello.</span></p>
+</div></section>`;
+}
+
+function faqItems(type, c, data, near) {
+  const T = TYPES[type];
+  const count = data ? data.count : 0;
+  const nearText = near.length ? near.map((n) => n.name).join(", ") : "nearby towns";
+  return [
+    [`How do I find the best ${T.one} in ${c.name}?`,
+      `Skip the endless scrolling. Tell us the shoot, the date, the area and your budget once. We send it to verified ${c.name} ${T.label} who match, and up to six can accept. You compare and confirm the one you like.`],
+    [`How many verified ${T.label} work in ${c.name}?`,
+      count > 0 ? `${count} verified ${T.label} from ${c.name} are registered on Camartes right now, and new ones join regularly. The count above comes live from Camartes.` : `Verified ${T.label} from ${c.name} are registered on Camartes and new ones join regularly. Share your requirement and we check who is free for your date.`],
+    [`Why can't I see names and photos?`,
+      `Every professional is KYC-verified on Camartes and their details stay private until they accept your request. It keeps your phone free of spam calls and keeps the focus on your shoot, not on price shopping.`],
+    [`Does Book A Shoot charge a fee?`,
+      `No platform fee, no commission and no GST from us. After a professional accepts, you agree the amount and pay them directly.`],
+    [`What if nobody replies?`,
+      `A studio that doesn't respond within an hour is replaced by another matching one, so your request doesn't sit unanswered.`],
+    [`Can I book ${T.label} from ${nearText}?`,
+      `Yes. In the request you can choose a studio from ${c.name}, from a particular locality, or a team that travels from another city.`],
+  ];
+}
+
+function promise(c) {
+  return `<section class="ct-promise" aria-label="Our promise"><div class="ct-wrap"><p>You don&rsquo;t have to struggle. <b>We handpick the best in ${esc(c.name)}</b> for your budget and preferences.</p></div></section>`;
+}
+
+function stepsBlock(c) {
+  return `<section class="ct-sec ct-sec--peach" aria-labelledby="st-h"><div class="ct-wrap">
+<div class="ct-head"><span class="ct-hand">Easy as 1, 2, 3</span><h2 id="st-h">Pick your shoot and budget. <span class="ct-squiggle">We do the rest.</span></h2><p>No chasing. No ten WhatsApp groups. No repeating your story to every studio in ${esc(c.name)}.</p></div>
+<div class="ct-steps">
+<div class="ct-step"><h3>Tell us the shoot</h3><p>Event, date, area, deliverables. One quick request covers a single shoot or a whole multi-day wedding.</p></div>
+<div class="ct-step"><h3>Choose your budget</h3><p>Essential, Signature, Elite, or your own amount. We only match pros who fit it.</p></div>
+<div class="ct-step"><h3>Up to six verified pros say yes</h3><p>Compare who accepted, chat, and confirm one. The rest are released automatically. You pay them directly.</p></div>
+</div></div></section>`;
+}
+
+function versusBlock(c) {
+  return `<section class="ct-sec" aria-labelledby="vs-h"><div class="ct-wrap">
+<div class="ct-head"><span class="ct-hand">Not another directory</span><h2 id="vs-h">Why people book ${esc(c.name)} shoots here</h2></div>
+<div class="ct-vs"><div class="ct-vs__them"><h3>The usual way</h3><ul>
+<li><span class="ct-x">&times;</span>Scroll through endless profiles</li><li><span class="ct-x">&times;</span>Call studios one by one</li><li><span class="ct-x">&times;</span>Wait on replies that never come</li><li><span class="ct-x">&times;</span>Your number sold to everyone</li></ul></div>
+<div class="ct-vs__us"><h3>The Book A Shoot way</h3><ul>
+<li><span class="ct-ok">&#10003;</span>Tell us once, we do the matching</li><li><span class="ct-ok">&#10003;</span>Up to six KYC-verified studios respond</li><li><span class="ct-ok">&#10003;</span>No reply in an hour? Another pro steps in</li><li><span class="ct-ok">&#10003;</span>No platform fee. Pay the photographer directly</li></ul></div></div>
+</div></section>`;
+}
+
+function linksBlock(c, pages, near) {
+  const chips = pages.map((p) => `<a class="ct-chip" href="${p.href}">${esc(p.text)}</a>`).join("");
+  const nearChips = near.map((n) => `<a class="ct-chip" href="/photographers/${n.slug}">${esc(n.name)} <small>photographers</small></a>`).join("");
+  return `<section class="ct-sec ct-sec--white" aria-labelledby="ln-h"><div class="ct-wrap">
+<div class="ct-head"><span class="ct-hand">More in ${esc(c.name)}</span><h2 id="ln-h">Everything we shoot in ${esc(c.name)}</h2></div>
+<div class="ct-chips">${chips}</div>
+${near.length ? `<div class="ct-head" style="margin-top:44px"><h2 style="font-size:clamp(22px,3vw,30px)">Also live nearby</h2></div><div class="ct-chips">${nearChips}</div>` : ""}
+</div></section>`;
+}
+
+function faqBlock(items) {
+  const rows = items.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+  return `<section class="ct-sec ct-sec--peach" aria-labelledby="fq-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">Good questions</span><h2 id="fq-h">Quick answers</h2></div><div class="ct-faq">${rows}</div></div></section>`;
+}
+
+function finalBlock(type, c) {
+  const T = TYPES[type];
+  return `<section class="ct-final"><div class="ct-wrap"><span class="ct-hand">Ready when you are</span><h2>Tell us the shoot. We&rsquo;ll bring the best of ${esc(c.name)}.</h2><p>Takes about two minutes. Pick your requirements and budget, and verified ${esc(T.label)} come to you.</p><a class="ct-btn ct-btn--big" href="${LOGIN}">${esc(T.cta)} ${arrow}</a></div></section>`;
+}
+
+/* ---------- map ---------- */
+function mapBlock(list, opts = {}) {
+  const seed = JSON.stringify(list.map((c) => ({ name: c.name, lat: c.lat, lon: c.lon }))).replace(/</g, "\\u003c");
+  const chips = list.map((c) => `<a class="ct-chip" href="/photographers/${c.slug}">${esc(c.name)}</a>`).join("");
+  return `<section class="ct-sec ct-sec--peach ct" id="cities" aria-labelledby="map-h" style="font-family:'DM Sans',sans-serif"><div class="ct-wrap">
+<div class="ct-head"><span class="ct-live"><i></i>Live now</span><h2 id="map-h">${opts.h2 || `All the cities our photographers are from`}</h2>
+<p>${opts.p || `Verified photographers and videographers from <b data-map-count>${list.length}</b> towns across India are registered on Camartes, and the map grows every time someone new joins. Tap your city to meet the crew.`}</p></div>
+<div class="map" data-india-map data-cities='${esc(seed)}'><div class="map__stage"><div style="position:relative"><svg class="map__svg" data-map-svg role="img" aria-label="Map of India with a pin on every town our professionals are from"></svg><div class="map__tip" data-map-tip hidden></div></div>
+<div class="map__side"><span class="ct-hand">Find your people</span><h3>Pick a city, get its best</h3><p>Every pin is a real town where verified Camartes professionals live and work. Click one and see who is there for your shoot.</p>
+<button class="ct-btn map__find" type="button" data-near-me>${pinSvg} Find photographers near me</button>
+<div class="ct-chips map__chips" aria-label="All cities">${chips}</div></div></div></div>
+</div></section>`;
+}
+
+/* ---------- shells ---------- */
+const shellSource = () => read(path.join(SRC, "photographers", "hyderabad.html"));
+
+function parseShell() {
+  const s = shellSource();
+  const mainAt = s.indexOf('<main id="main">');
+  const endAt = s.lastIndexOf("</main>");
+  if (mainAt < 0 || endAt < 0) throw new Error("generate-city-pages: the template page has no <main>");
+  return { top: s.slice(0, mainAt), bottom: s.slice(endAt + "</main>".length) };
+}
+
+function setMeta(top, m) {
+  let t = top;
+  const rep = (re, val) => { t = re.test(t) ? t.replace(re, val) : t; };
+  rep(/<title>.*?<\/title>/s, `<title>${esc(m.title)}</title>`);
+  rep(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(m.desc)}">`);
+  rep(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${HOST}${m.path}">`);
+  rep(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${HOST}${m.path}">`);
+  rep(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(m.title)}">`);
+  rep(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(m.desc)}">`);
+  rep(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${HOST}/assets/img/${m.og}">`);
+  rep(/<meta property="og:image:alt" content="[^"]*">/, `<meta property="og:image:alt" content="${esc(m.title)}">`);
+  rep(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${esc(m.title)}">`);
+  rep(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${esc(m.desc)}">`);
+  rep(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${HOST}/assets/img/${m.og}">`);
+  t = t.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
+  t = t.replace(/<script type="application\/ld\+json">.*?<\/script>\n?/gs, "");
+  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=1">`);
+  t = t.replace("</head>", `<script type="application/ld+json">${JSON.stringify(m.schema).replace(/</g, "\\u003c")}</script>\n</head>`);
+  t = t.replace(/<body class="[^"]*">/, '<body class="is-inner">');
+  return t;
+}
+
+const picture = (img, alt, eager) =>
+  `<img class="ct-hero__img" src="/assets/img/opt/${img}-960w.webp" srcset="/assets/img/opt/${img}-360w.webp 360w, /assets/img/opt/${img}-720w.webp 720w, /assets/img/opt/${img}-1440w.webp 1440w" sizes="100vw" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+
+function heroBlock(type, c, data, near) {
+  const T = TYPES[type];
+  const cityImg = exists(`assets/img/opt/cities/${c.slug}-1.webp`) && (type === "hub" || type === "wedding") ? `cities/${c.slug}-1` : T.img;
+  const count = data ? data.count : 0;
+  const stickers = [
+    count > 0 ? `${count} verified in ${c.name}` : `Verified in ${c.name}`,
+    "KYC-verified pros",
+    "No platform fee",
+    "Powered by Camartes",
+  ].map((s) => `<span class="ct-sticker">${esc(s)}</span>`).join("");
+  return `<section class="ct-hero">${picture(cityImg, `${T.title(c.name)}`, true)}<div class="ct-wrap">
+<span class="ct-live"><i></i>Live in ${esc(c.name)}</span><br><span class="ct-hand">${esc(T.hand(c.name))}</span>
+<h1>${T.h1(c.name)}</h1><p class="ct-hero__lede">${esc(T.pitch(c.name))}</p>
+<div class="ct-hero__row"><a class="ct-btn ct-btn--big" href="${LOGIN}">${esc(T.cta)} ${arrow}</a><a class="ct-btn ct-btn--ghost" href="#handpicked">Peek at the crew</a></div>
+<div class="ct-stickers">${stickers}</div></div></section>`;
+}
+
+function crumbs(items) {
+  return `<nav class="ct-crumbs ct-wrap" aria-label="Breadcrumb">${items.map((i, n) => (n < items.length - 1 ? `<a href="${i[1]}">${esc(i[0])}</a> / ` : `<span>${esc(i[0])}</span>`)).join("")}</nav>`;
+}
+
+/* ---------- pipeline ---------- */
+function relatedLinks(c, has) {
+  const L = [];
+  if (has.hub) L.push({ href: `/photographers/${c.slug}`, text: `Best photographers in ${c.name}` });
+  if (has.wedding) L.push({ href: `/photographers/wedding/${c.slug}`, text: `Wedding photographers in ${c.name}` });
+  if (has.prewedding) L.push({ href: `/photographers/pre-wedding/${c.slug}`, text: `Pre wedding shoot in ${c.name}` });
+  if (has.video) L.push({ href: `/videographers/${c.slug}`, text: `Videographers in ${c.name}` });
+  if (has.reels) L.push({ href: `/camreels/${c.slug}`, text: `CamReels in ${c.name}` });
+  for (const [dir, text] of [["maternity", "Maternity shoot"], ["birthday", "Birthday photographers"], ["corporate", "Corporate event photographers"], ["product", "Product photographers"], ["baby", "Baby shoot"], ["pooja", "Pooja photographers"], ["housewarming", "Housewarming photographers"]]) {
+    if (exists(`photographers/${dir}/${c.slug}.html`)) L.push({ href: `/photographers/${dir}/${c.slug}`, text: `${text} in ${c.name}` });
+  }
+  return L;
+}
+
+function pageSchema(type, c, path_, title, desc, faq, count) {
+  const T = TYPES[type];
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebPage", "@id": `${HOST}${path_}#webpage`, url: `${HOST}${path_}`, name: title, description: desc, inLanguage: "en-IN", isPartOf: { "@id": "https://bookashoot.online/#website" }, about: { "@id": `${HOST}${path_}#service` } },
+      {
+        "@type": "Service", "@id": `${HOST}${path_}#service`, name: `${T.label[0].toUpperCase()}${T.label.slice(1)} in ${c.name}`, serviceType: `${T.one[0].toUpperCase()}${T.one.slice(1)} booking`,
+        provider: { "@id": "https://bookashoot.online/#organization" }, areaServed: { "@type": "City", name: c.name },
+        description: `Book a verified ${T.one} in ${c.name} through one request. ${count > 0 ? `${count} verified ${T.label} from ${c.name} are registered on Camartes.` : ""}`.trim(),
+      },
+      { "@type": "BreadcrumbList", itemListElement: [["Home", "/"], ["Photographers", "/photographers"], [c.name, path_]].map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b[0], item: `${HOST}${b[1]}` })) },
+      { "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+    ],
+  };
+}
+
+function renderPage(shell, type, c, data, near, has) {
+  const T = TYPES[type];
+  const base = T.title(c.name);
+  let title = `${base} | Book A Shoot`;
+  if (title.length > 60) title = base.length <= 60 ? base : `${T.one[0].toUpperCase()}${T.one.slice(1)}s in ${c.name}`;
+  const p = `/${T.dir}/${c.slug}`;
+  const desc = T.desc(c.name);
+  const faq = faqItems(type, c, data, near);
+  const meta = { title, desc, path: p, og: T.og, schema: pageSchema(type, c, p, title, desc, faq, data ? data.count : 0) };
+  const links = relatedLinks(c, has);
+  const parents = type === "hub" ? [["Home", "/"], ["Photographers", "/photographers"], [c.name]] : [["Home", "/"], ["Photographers", "/photographers"], [c.name, `/photographers/${c.slug}`], [T.label[0].toUpperCase() + T.label.slice(1)]];
+  const main = `<main id="main" class="ct">${heroBlock(type, c, data, near)}${crumbs(parents)}${promise(c)}${cardsBlock(type, c, data)}${stepsBlock(c)}${versusBlock(c)}${linksBlock(c, links, near)}${faqBlock(faq)}${finalBlock(type, c)}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">${esc(T.cta)} ${arrow}</a></div></main>`;
+  return setMeta(shell.top, meta) + main + shell.bottom;
+}
+
+function injectInto(html, block) {
+  if (html.includes('id="handpicked"')) return html;
+  const cta = html.search(/<section class="cta[ "]/);
+  const end = html.lastIndexOf("</main>");
+  const at = cta > 0 ? cta : end;
+  if (at < 0) return html;
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=1">';
+  const withCss = css ? html.replace("</head>", `${css}\n</head>`) : html;
+  const shift = withCss.length - html.length;
+  return withCss.slice(0, at + shift) + `<div class="ct">${block}</div>` + withCss.slice(at + shift);
+}
+
+async function main() {
+  const { list, haveCounts } = await loadData();
+  if (!list.length) {
+    console.log("generate-city-pages: no towns available, nothing to build.");
+    return;
+  }
+  fs.rmSync(OUT, { recursive: true, force: true });
+  fs.mkdirSync(OUT, { recursive: true });
+  const shell = parseShell();
+  let made = 0;
+  let injected = 0;
+
+  const plan = (c) => {
+    const photo = c.photo && c.photo.count > 0;
+    const video = c.video && c.video.count > 0;
+    return {
+      hub: true,
+      wedding: photo,
+      prewedding: photo,
+      video,
+      reels: video,
+    };
+  };
+
+  const hasPage = {};
+  for (const c of list) {
+    const pl = plan(c);
+    hasPage[c.slug] = {
+      hub: true,
+      wedding: pl.wedding || exists(`photographers/wedding/${c.slug}.html`),
+      prewedding: pl.prewedding || exists(`photographers/pre-wedding/${c.slug}.html`),
+      video: pl.video || exists(`videographers/${c.slug}.html`),
+      reels: pl.reels || exists(`camreels/${c.slug}.html`),
+    };
+  }
+
+  for (const c of list) {
+    const near = list.filter((o) => o.slug !== c.slug).map((o) => ({ ...o, d: km(c, o) })).sort((a, b) => a.d - b.d).slice(0, 6);
+    const pl = plan(c);
+    const jobs = [
+      ["hub", "photographers", c.photo],
+      ["wedding", "photographers/wedding", c.photo],
+      ["prewedding", "photographers/pre-wedding", c.photo],
+      ["video", "videographers", c.video],
+      ["reels", "camreels", c.video],
+    ];
+    for (const [type, dir, data] of jobs) {
+      if (!pl[type]) continue;
+      const rel = `${dir}/${c.slug}.html`;
+      const pageExists = exists(rel);
+      if (!pageExists) {
+        write(rel, renderPage(shell, type, c, data, near, hasPage[c.slug]));
+        made += 1;
+      } else if (data && data.count > 0) {
+        write(rel, injectInto(read(path.join(SRC, rel)), cardsBlock(type, c, data)));
+        injected += 1;
+      }
+    }
+  }
+
+  const mapHtml = mapBlock(list);
+  for (const rel of ["index.html", "photographers.html"]) {
+    const html = read(path.join(SRC, rel));
+    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=1">';
+    let out = css ? html.replace("</head>", `${css}\n</head>`) : html;
+    const marker = '<section class="popular-searches"';
+    const at = out.indexOf(marker);
+    out = at > 0 ? out.slice(0, at) + mapHtml + out.slice(at) : out.replace("</main>", mapHtml + "</main>");
+    out = out.replace("</body>", '<script src="/assets/js/cities-map.js?v=1" defer></script></body>');
+    write(rel, out);
+  }
+
+  // /photographers-near-me
+  {
+    const title = "Photographers Near Me: Find a Verified Photographer";
+    const desc = `Find photographers near you. Verified photographers and videographers from ${list.length} Indian towns are live on Book A Shoot. Tap your city or let us find the closest one.`;
+    const faq = [
+      ["How do I find a photographer near me?", "Tap Find photographers near me, or pick your town on the map. You land on that town's page. Then share your shoot and budget once and verified pros come to you."],
+      ["Which cities are live?", `Verified professionals from ${list.length} towns are registered on Camartes and the map updates live as more join.`],
+      ["Do I pay Book A Shoot?", "No platform fee, no commission and no GST from us. You pay the photographer directly after they accept."],
+    ];
+    const meta = {
+      title: `${title} | Book A Shoot`, desc, path: "/photographers-near-me", og: "heroes/photographers.jpg",
+      schema: { "@context": "https://schema.org", "@graph": [
+        { "@type": "WebPage", "@id": `${HOST}/photographers-near-me#webpage`, url: `${HOST}/photographers-near-me`, name: title, description: desc, inLanguage: "en-IN", isPartOf: { "@id": "https://bookashoot.online/#website" } },
+        { "@type": "BreadcrumbList", itemListElement: [["Home", "/"], ["Photographers near me", "/photographers-near-me"]].map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b[0], item: `${HOST}${b[1]}` })) },
+        { "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+      ] },
+    };
+    const hero = `<section class="ct-hero">${picture("heroes/photographers", "Photographers near me", true)}<div class="ct-wrap"><span class="ct-live"><i></i>Live in ${list.length} towns</span><br><span class="ct-hand">Psst, we are probably in your city</span>
+<h1>Photographers <em>near me</em> in one tap</h1><p class="ct-hero__lede">Your city is probably on the map. Tap it and meet the verified photographers and videographers who work there. You tell us the shoot and your budget, and we handpick the best for you.</p>
+<div class="ct-hero__row"><a class="ct-btn ct-btn--big" href="${LOGIN}">Start booking ${arrow}</a><a class="ct-btn ct-btn--ghost" href="#cities">Open the map</a></div></div></section>`;
+    const main = `<main id="main" class="ct">${hero}${crumbs([["Home", "/"], ["Photographers near me"]])}${promise({ name: "your city" })}${mapBlock(list, { h2: "Tap your city. Meet your crew." })}${stepsBlock({ name: "your city" })}${faqBlock(faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
+    write("photographers-near-me.html", setMeta(shell.top, meta) + main + shell.bottom.replace("</body>", '<script src="/assets/js/cities-map.js?v=1" defer></script></body>'));
+    made += 1;
+  }
+
+  console.log(`generate-city-pages: ${list.length} towns, ${made} pages written, ${injected} existing pages given the handpicked block${haveCounts ? "" : " (professional counts not live yet)"}.`);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

@@ -19,6 +19,7 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const SRC = path.join(ROOT, "marketing-site");
+const GEN = path.join(ROOT, "generated-site"); // city pages built from live data by generate-city-pages.js
 const DIST = path.join(ROOT, "dist");
 
 const OLD_HOST = "https://bookashoot.online";
@@ -82,12 +83,14 @@ function main() {
   let files = 0;
   const clashes = [];
 
-  for (const rel of listFiles(SRC)) {
+  const sources = [SRC, ...(fs.existsSync(GEN) ? [GEN] : [])];
+  const jobs = sources.flatMap((dir) => listFiles(dir).map((rel) => [dir, rel]));
+  for (const [dir, rel] of jobs) {
     const top = rel.split("/")[0];
     if (APP_OWNED.has(rel) || APP_OWNED_DIRS.has(top)) {
-      throw new Error(`overlay-marketing-site: marketing-site/${rel} would replace an app page. Remove it.`);
+      throw new Error(`overlay-marketing-site: ${path.basename(dir)}/${rel} would replace an app page. Remove it.`);
     }
-    const from = path.join(SRC, rel);
+    const from = path.join(dir, rel);
     const to = path.join(DIST, rel);
     fs.mkdirSync(path.dirname(to), { recursive: true });
 
