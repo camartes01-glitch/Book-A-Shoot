@@ -85,7 +85,7 @@
     var next = $("[data-hero-next]", hero);
     var index = 0;
     var timer = null;
-    var DELAY = 3500;
+    var DELAY = reduceMotion ? 6000 : 3500;
     var hovering = false;
     var visible = true;
 
@@ -128,7 +128,7 @@
 
     function play() {
       stop();
-      if (reduceMotion || hovering || !visible) return;
+      if (hovering || !visible) return;
       timer = window.setTimeout(function () {
         render(index + 1);
         play();
@@ -145,9 +145,7 @@
       d.addEventListener("click", function () { go(n); });
     });
 
-    hero.addEventListener("pointerenter", function () { hovering = true; stop(); });
-    hero.addEventListener("pointerleave", function () { hovering = false; play(); });
-    hero.addEventListener("focusin", function () { hovering = true; stop(); });
+        hero.addEventListener("focusin", function () { hovering = true; stop(); });
     hero.addEventListener("focusout", function (e) {
       if (!hero.contains(e.relatedTarget)) { hovering = false; play(); }
     });

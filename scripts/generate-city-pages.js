@@ -38,6 +38,7 @@ const write = (rel, text) => {
 const exists = (rel) => fs.existsSync(path.join(SRC, rel));
 
 // Pan-India keyword framework (two keyword PDFs): 36 states and UTs, 18 priority cities, 500 places, 20 phrases each.
+const ED = require("./data/city-editorial.js");
 const LOC = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "locations.json"), "utf8"));
 const locBySlug = new Map(LOC.locations.map((l) => [l.slug, l]));
 for (const c of LOC.cities) if (!locBySlug.has(c.slug)) locBySlug.set(c.slug, { name: c.name, state: c.state, slug: c.slug });
@@ -321,8 +322,8 @@ function noFeeBlock() {
   return `<section class="ct-nofee" aria-labelledby="nf-h"><div class="ct-wrap"><div class="ct-nofee__box">
 <div><span class="ct-hand">Our biggest promise</span><h2 id="nf-h">Zero commission. Your full budget goes to your photographer.</h2>
 <p>Book A Shoot charges you nothing: no commission, no platform fee, no GST from us. You pay your photographer their full amount directly, outside the app. We only help you search, and we hand you the best verified photographers from ${camartesLink}.</p></div>
-<ul><li><span class="ct-ok">&#10003;</span>0% commission to Book A Shoot</li><li><span class="ct-ok">&#10003;</span>100% of your budget reaches the photographer</li><li><span class="ct-ok">&#10003;</span>You pay them directly, not in the app</li></ul>
-<a class="ct-btn" href="/how-it-works">See how it works</a></div></div></section>`;
+<ul><li><span class="ct-ok">&#10003;</span>0% commission to Book A Shoot</li><li><span class="ct-ok">&#10003;</span>100% of your budget reaches the photographer</li><li><span class="ct-ok">&#10003;</span>You pay them directly, not in the app</li><li><span class="ct-ok">&#10003;</span>Your number goes only to photographers who accept</li></ul>
+<a class="ct-btn" href="/why-choose-us">Why choose us</a></div></div></section>`;
 }
 
 /* ---------- the 20-phrase keyword guide (pan-India framework) ---------- */
@@ -339,13 +340,13 @@ function kwEntries(X, has, slug) {
   const baby = has && has.baby ? `/photographers/baby/${slug}` : SERVICE_LINK.baby;
   const vid = has && has.video ? `/videographers/${slug}` : SERVICE_LINK.video;
   const body = [
-    `Tell Book A Shoot your shoot, date and budget once and your request goes to the best verified photographers matched to ${esc(X)}. You choose where they come from: your event city, a specific area or another city. ${a(SERVICE_LINK.works, "See how it works")}.`,
-    `Your full brief goes to up to six verified photographers matched on budget and location. They respond within one hour, so you never explain your shoot twice.`,
-    `Affordable means a fit for your budget. Enter it once and see three tiers, Essential, Signature and Elite, calculated from your requirements. Book A Shoot takes zero commission, so your full budget reaches the photographer.`,
-    `Set the budget you are comfortable with. If your requirements are a little tight for it, the app says so and lets you adjust them or see the closest options. There is no bargaining.`,
+    `Tell Book A Shoot your shoot, date and budget once and your request goes to the best verified photographers matched to ${esc(X)}. You choose where they come from: your event city, a specific area or another city. ${a("/best-photographers-near-me", "Best photographers near me")} &middot; ${a(SERVICE_LINK.works, "How it works")}.`,
+    `Your full brief goes to up to six verified photographers matched on budget and location. They respond within one hour, so you never explain your shoot twice. ${a("/photographers-near-me", "Photographers near me, by city")}.`,
+    `Affordable means a fit for your budget. Enter it once and see three tiers, Essential, Signature and Elite, calculated from your requirements. Book A Shoot takes zero commission, so your full budget reaches the photographer. ${a("/affordable-photographers-near-me", "Affordable photographers near me")}.`,
+    `Set the budget you are comfortable with. If your requirements are a little tight for it, the app says so and lets you adjust them or see the closest options. There is no bargaining. ${a("/photographers-under-budget", "Photographer under budget")}.`,
     `The best photographer is the one whose style and budget fit your shoot. Photographers on Book A Shoot are KYC-verified by ${a("https://camartes.com/", "Camartes")}, so you compare portfolios and personalities. ${a(SERVICE_LINK.choose, "How to choose the best photographer")}.`,
-    `We do not publish a ranked list. Instead you receive up to six verified photographers who have read your request and accepted. Compare their portfolios, social media and reviews, then confirm one.`,
-    `One request can cover every wedding event, from haldi to reception, matched to your budget tier and location choice. ${a(wedding, "Wedding photography")}.`,
+    `We do not publish a ranked list. Instead you receive up to six verified photographers who have read your request and accepted. Compare their portfolios, social media and reviews, then confirm one. ${a("/top-10-photographers", "Why we send six, not a ranked list")}.`,
+    `One request can cover every wedding event, from haldi to reception, matched to your budget tier and location choice. ${a("/wedding-photographers-near-me", "Wedding photographers near me")} &middot; ${a(wedding, "Wedding photography")}.`,
     `Say whether you want candid, traditional or both. The verified photographers who accept have already read your request. ${a(wedding, "Explore wedding photographers")}.`,
     `Start with an honest budget. Pick Essential, Signature or Elite for your wedding days and requirements, and your request reaches photographers according to that tier. Zero commission from us.`,
     `Choose candid coverage, traditional coverage or both in the photography step, and set the team size. ${a(SERVICE_LINK.candid, "Candid photography")}.`,
@@ -355,10 +356,10 @@ function kwEntries(X, has, slug) {
     `Bump portraits, couple shots and family photos, planned around your comfort. ${a(mat, "Maternity photography")}.`,
     `Newborn portraits and milestone shoots, at home or in a studio. ${a(baby, "Baby and newborn photography")}.`,
     `Posed family portraits, rituals and ceremonies. Choose traditional coverage on its own or alongside candid in the same request.`,
-    `Add videography to the same request: traditional ceremony films, cinematic storytelling or both, and the number of videographers. ${a(vid, "Event videography")}.`,
+    `Add videography to the same request: traditional ceremony films, cinematic storytelling or both, and the number of videographers. ${a("/videographers-near-me", "Videographers near me")} &middot; ${a(vid, "Event videography")}.`,
     `Ceremony films and cinematic wedding stories from verified videographers. ${a(SERVICE_LINK.cine, "Wedding cinematography")}.`,
     `There is no fixed catalogue to decode. Build your requirements once and Book A Shoot calculates three tiers, Essential, Signature and Elite, so you can adjust the requirements until the budget feels right. ${a(SERVICE_LINK.services, "All services")}.`,
-    `About eleven short steps, once, and verified photographers come to you. Nothing is charged to send, and you pay your photographer directly. ${a(SERVICE_LINK.book, "How to book, step by step")}.`,
+    `About eleven short steps, once, and verified photographers come to you. Nothing is charged to send, and you pay your photographer directly. ${a("/book-a-photographer-online", "Book a photographer online")} &middot; ${a(SERVICE_LINK.book, "How to book, step by step")}.`,
   ];
   return LOC.phrases.map((ph, i) => [ph.replace("{X}", X), body[i]]);
 }
@@ -478,7 +479,7 @@ function setMeta(top, m) {
   rep(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${HOST}/assets/img/${m.og}">`);
   t = t.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
   t = t.replace(/<script type="application\/ld\+json">.*?<\/script>\n?/gs, "");
-  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=7">`);
+  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=8">`);
   t = t.replace("</head>", `<script type="application/ld+json">${JSON.stringify(m.schema).replace(/</g, "\\u003c")}</script>\n</head>`);
   t = t.replace(/<body class="[^"]*">/, '<body class="is-inner">');
   return t;
@@ -579,6 +580,41 @@ function placesBlock(type, c) {
   return `<section class="ct-sec ct-sec--white" aria-labelledby="pl-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">Cities and towns</span><h2 id="pl-h">Find photographers in cities and towns across ${esc(c.name)}</h2><p>Pick your place to see photographers, videographers and the shoots you can book there.</p></div><div class="ct-chips">${chips}</div></div></section>`;
 }
 
+
+/* ---------- local editorial for the 15 focus cities ---------- */
+function editorialBlock(c) {
+  const e = ED[c.slug];
+  if (!e) return "";
+  const li = (a) => a.map((x) => `<li>${esc(x)}</li>`).join("");
+  return `<section class="ct-sec" id="local-guide" aria-labelledby="lg-h"><div class="ct-wrap ct-guide">
+<div class="ct-answer"><span class="ct-hand">Local planning guide</span><p>${esc(e.lede)}</p></div>
+<h2 id="lg-h">Photography in ${esc(c.name)}: a local story</h2><p>${esc(e.story)}</p>
+<div class="ct-guide__cols"><div><h2>What to include in your ${esc(c.name)} brief</h2><p>${esc(e.brief)}</p></div>
+<div><h2>Planning details worth sharing</h2><ul class="ct-list">${li(e.tips)}</ul></div></div>
+<h2>Photography and creative services in ${esc(c.name)}</h2><p>${esc(e.services)}</p>
+<p><strong>Areas customers often mention:</strong> ${esc(e.areas)}. These are planning references. Matching depends on your request and the photographers' coverage, so always enter your exact venue.</p>
+<p class="ct-searches"><strong>Your privacy:</strong> your phone number reaches only the photographers who accept your request, so you get no stream of unwanted calls. <a href="/why-choose-us">Why choose Book A Shoot</a> &middot; <a href="/how-it-works">How it works</a></p>
+</div></section>`;
+}
+
+function swapMeta(html, e) {
+  const t = esc(e.title), d = esc(e.desc);
+  return html
+    .replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*(")/, `$1${d}$2`)
+    .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${t}$2`)
+    .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${d}$2`)
+    .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${t}$2`)
+    .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${d}$2`);
+}
+
+function citiesSection(list) {
+  const live = list.filter((c) => (c.photo && c.photo.count > 0) || (c.video && c.video.count > 0)).sort((a, b) => a.name.localeCompare(b.name));
+  if (!live.length) return "";
+  const chips = live.map((c) => `<a class="ct-chip" href="/photographers/${c.slug}">${esc(c.name)}</a>`).join("");
+  return `<div class="ct"><section class="ct-sec ct-sec--white" id="our-cities" aria-labelledby="oc-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">Across India</span><h2 id="oc-h">All the cities our photographers are from</h2><p>Verified photographers from ${live.length} cities and towns are registered on <a href="https://camartes.com/" rel="noopener">Camartes</a>, and the list keeps growing. You can hire from your own city, a specific area, or a team that travels from another city. <a href="/why-choose-us">Why choose Book A Shoot</a></p></div><div class="ct-chips">${chips}</div><p class="ct-note"><span><a href="/photographers/locations">Browse every state and city</a> &middot; <a href="/photographers-near-me">Photographers near me</a></span></p></div></section></div>`;
+}
+
 function renderPage(shell, type, c, data, near, has) {
   const T = TYPES[type];
   const base = T.title(c.name);
@@ -590,12 +626,14 @@ function renderPage(shell, type, c, data, near, has) {
     else if (withState.length <= 60) title = withState;
   }
   const p = `/${T.dir}/${c.slug}`;
-  const desc = fitDesc(c.state && type === "hub" ? `Book a verified photographer in ${c.name}, ${c.state}. Weddings, pre-wedding, maternity, baby shoots and videography. One request, zero commission.` : T.desc(c.name));
-  const faq = faqItems(type, c, data, near);
-  const meta = { noindex: Boolean(c.extra) && !process.env.INDEX_ALL_LOCATIONS, title, desc, path: p, og: type === "reels" ? `${spareFor(c.slug)}.jpg` : shootHero(type, c.slug) ? shootHero(type, c.slug).og : T.og, schema: pageSchema(type, c, p, title, desc, faq, data ? data.count : 0) };
+  let desc = fitDesc(c.state && type === "hub" ? `Book a verified photographer in ${c.name}, ${c.state}. Weddings, pre-wedding, maternity, baby shoots and videography. One request, zero commission.` : T.desc(c.name));
+  const ed = type === "hub" ? ED[c.slug] : null;
+  if (ed) { title = ed.title; desc = fitDesc(ed.desc); }
+  const faq = ed ? [...ed.faqs, ...faqItems(type, c, data, near).filter((_, i) => [3, 4].includes(i))] : faqItems(type, c, data, near);
+  const meta = { noindex: Boolean(c.extra) && !ed && !process.env.INDEX_ALL_LOCATIONS, title, desc, path: p, og: type === "reels" ? `${spareFor(c.slug)}.jpg` : shootHero(type, c.slug) ? shootHero(type, c.slug).og : T.og, schema: pageSchema(type, c, p, title, desc, faq, data ? data.count : 0) };
   const links = relatedLinks(c, has);
   const parents = type === "state" ? [["Home", "/"], ["Photographers", "/photographers"], ["All locations", "/photographers/locations"], [c.name]] : type === "hub" && c.state ? [["Home", "/"], ["Photographers", "/photographers"], [c.state, `/photographers/state/${stateSlugOf(c.state)}`], [c.name]] : type === "hub" ? [["Home", "/"], ["Photographers", "/photographers"], [c.name]] : [["Home", "/"], ["Photographers", "/photographers"], [c.name, `/photographers/${c.slug}`], [T.label[0].toUpperCase() + T.label.slice(1)]];
-  const main = `<main id="main" class="ct">${heroBlock(type, c, data, near)}${crumbs(parents)}${promise(c)}${c.extra || c.stateLevel ? "" : cardsBlock(type, c, data)}${guideBlock(type, c)}${type === "state" ? placesBlock(type, c) : ""}${type === "state" || (type === "hub" && c.state) ? kwBlock(c, has, c.stateInfo) : ""}${c.extra || c.stateLevel ? "" : stepsBlock(c)}${type === "hub" || type === "state" ? "" : versusBlock(c)}${noFeeBlock()}${linksBlock(c, links, near)}${faqBlock(faq)}${finalBlock(type, c)}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">${esc(T.cta)} ${arrow}</a></div></main>`;
+  const main = `<main id="main" class="ct">${heroBlock(type, c, data, near)}${crumbs(parents)}${promise(c)}${type === "hub" ? editorialBlock(c) : ""}${c.extra || c.stateLevel ? "" : cardsBlock(type, c, data)}${guideBlock(type, c)}${type === "state" ? placesBlock(type, c) : ""}${type === "state" || (type === "hub" && c.state) ? kwBlock(c, has, c.stateInfo) : ""}${c.extra || c.stateLevel ? "" : stepsBlock(c)}${type === "hub" || type === "state" ? "" : versusBlock(c)}${noFeeBlock()}${linksBlock(c, links, near)}${faqBlock(faq)}${finalBlock(type, c)}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">${esc(T.cta)} ${arrow}</a></div></main>`;
   return setMeta(shell.top, meta) + main + shell.bottom;
 }
 
@@ -605,7 +643,7 @@ function injectInto(html, block, marker = "handpicked") {
   const end = html.lastIndexOf("</main>");
   const at = cta > 0 ? cta : end;
   if (at < 0) return html;
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=7">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=8">';
   const withCss = css ? html.replace("</head>", `${css}\n</head>`) : html;
   const shift = withCss.length - html.length;
   return withCss.slice(0, at + shift) + `<div class="ct">${block}</div>` + withCss.slice(at + shift);
@@ -642,6 +680,75 @@ function writeLocationsIndex(shell, LOC, stateChildren, liveTowns) {
 ${noFeeBlock()}${faqBlock(faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
   write("photographers/locations.html", setMeta(shell.top, meta) + main + shell.bottom);
   return 1;
+}
+
+
+/* ---------- search-intent pages: one real page per way people search ---------- */
+const INTENTS = [
+  { slug: "best-photographers-near-me", map: true, title: "Best Photographers Near Me: How to Pick | Book A Shoot", desc: "Find the best photographers near you. Share your shoot once and up to six verified photographers matched to your budget and city can accept.", hand: "Best means the right fit", h1: "Best photographers <em>near me</em>, handpicked for you", lede: "The best photographer is the one whose style, availability and budget fit your shoot. Tell us once and we match you with up to six verified photographers.",
+    answer: "To find the best photographers near you on Book A Shoot, share your event, date, location and budget once. Verified photographers matched to your budget and location read the request and accept if they are interested. Up to six can accept, and you compare their portfolios and confirm one.",
+    secs: [["What “best” really means", ["Best is personal. A photographer who is perfect for a candid wedding may not be right for a corporate launch. So we match on the things that decide a good booking: the type of shoot, your date, your location choice and your budget.", "Every photographer is KYC-verified on Camartes, so you start with real professionals instead of unknown profiles."]], ["How we find your best six", ["You add your requirements once. We send the request to the best matches for your budget and location. Photographers who are comfortable with it accept, and anyone who declines or does not reply within an hour is replaced by the next best match.", "You choose where they come from: your event city, a specific area, or another city whose team travels to you."]], ["What to check before you confirm", ["Once photographers accept, their name, portfolio and social links unlock. Look at full galleries, not only highlight reels, then chat in the app and confirm the one you like. Our guide shows exactly what to look at."]]],
+    faq: [["How do I find the best photographer near me?", "Share your shoot, date, location and budget once. Up to six verified photographers can accept, and you compare their portfolios before confirming."], ["Does Book A Shoot rank photographers?", "No. We do not sell rankings. You see the verified photographers who read your request and accepted it."], ["Is it free?", "Yes. No commission, no platform fee and no GST from Book A Shoot. You pay your photographer directly."]],
+    links: [["How to choose the best photographer", "/how-to-select-the-best-photographer"], ["How it works", "/how-it-works"], ["Wedding photographers near me", "/wedding-photographers-near-me"]] },
+  { slug: "affordable-photographers-near-me", map: true, title: "Affordable Photographers Near Me | Zero Commission", desc: "Find affordable photographers near you. See three budget tiers from your requirements or set your own. Zero commission, so your full budget reaches them.", hand: "Affordable, honestly", h1: "Affordable photographers <em>near me</em>, with zero commission", lede: "Affordable should mean a good fit for your budget, not a cheap compromise. You set the budget, and we only match photographers who are comfortable with it.",
+    answer: "To find affordable photographers near you, add your requirements on Book A Shoot and choose one of three tiers, Essential, Signature or Elite, or enter your own budget. Because Book A Shoot charges zero commission, your full budget goes to the photographer you pick.",
+    secs: [["Affordable without the awkward haggling", ["Photographers see your requirements and budget before they accept, and they only accept if it works for them. So there is no bargaining after the fact and no surprise add-ons from us."]], ["Where your money actually goes", ["Many platforms take a cut or add fees. We take nothing: no commission, no platform fee, no GST from Book A Shoot. You pay your photographer directly, outside the app, so every rupee of your budget reaches them."]], ["Ways to bring a budget down", ["Reduce coverage hours, choose fewer deliverables or skip the add-ons. The booking flow shows three tiers built from your requirements, and warns you if the budget is a little tight, so you can adjust before you send anything."]]],
+    faq: [["How do I find an affordable photographer near me?", "Enter your requirements, then pick Essential, Signature or Elite, or set your own budget. Only photographers comfortable with it accept."], ["Does Book A Shoot add fees?", "No. There is no commission, platform fee or GST from us. You pay your photographer directly."], ["Can I change my requirements to lower the budget?", "Yes. The tiers are calculated from your requirements, so removing an add-on or reducing coverage changes them."]],
+    links: [["Photographers under budget", "/photographers-under-budget"], ["Why choose us", "/why-choose-us"], ["How it works", "/how-it-works"]] },
+  { slug: "photographers-under-budget", map: false, title: "Photographer Under Budget | Book A Shoot", desc: "Hire a photographer under your budget. Pick one of three tiers from your requirements or enter your own, and only comfortable photographers accept.", hand: "Your budget, respected", h1: "Hire a photographer <em>under your budget</em>", lede: "Start with the number you are comfortable with. We match photographers who can work with it, so you never have to negotiate.",
+    answer: "To hire a photographer under budget, add your requirements on Book A Shoot, then choose Essential, Signature or Elite, or enter your own budget. If the budget is tight for what you asked for, the app tells you and lets you adjust requirements or see the closest options.",
+    secs: [["Set the budget first", ["You can choose from three transparent tiers calculated from your requirements, or type in your own amount. Either way your budget is part of the request that photographers read before accepting."]], ["What if my budget is tight?", ["The app shows a gentle warning and offers two choices: adjust your requirements, such as fewer coverage hours or deliverables, or see the closest options. You are never pushed to spend more."]], ["Why nobody bargains", ["Because photographers see your budget upfront and accept only if they are comfortable, the deal starts on honest terms. And with zero commission from us, nothing is added on top."]]],
+    faq: [["Can I enter my own budget?", "Yes. You can pick a tier or enter a custom budget."], ["What happens if my budget is too low for my requirements?", "The app flags it as a bit tight and lets you adjust requirements or see the closest options."], ["Do photographers negotiate after accepting?", "They accept knowing your requirements and budget, so there is nothing to haggle over. You agree the final details in chat."]],
+    links: [["Affordable photographers near me", "/affordable-photographers-near-me"], ["How to book", "/how-to-book"], ["Why choose us", "/why-choose-us"]] },
+  { slug: "wedding-photographers-near-me", map: true, title: "Wedding Photographers Near Me: Verified | Book A Shoot", desc: "Find wedding photographers near you. One request covers every wedding event, matched to your budget and location. Verified, zero commission.", hand: "Every wedding event, one request", h1: "Wedding photographers <em>near me</em>, verified and matched", lede: "From haldi to reception, add every event to one request and let verified wedding photographers come to you.",
+    answer: "To find wedding photographers near you, add every wedding event, your preferred style (candid, traditional or both) and your budget in one Book A Shoot request. Verified photographers matched to your city and budget accept, up to six can reply, and you confirm the one you like.",
+    secs: [["One request for the whole wedding", ["Add each event, such as haldi, mehendi, sangeet, wedding and reception, with its date, time and location. Photographers read the full schedule before they accept, so nobody quotes for only one day."]], ["Candid, traditional or both", ["Say what you want, how many photographers you need and whether you also want videography. You can read more about each style on our wedding and candid photography pages."]], ["Local photographers or a travelling team", ["Choose a photographer from your wedding city, a specific area, or a team that travels from another city. That is useful for destination weddings or when your first choice city has fewer options."]]],
+    faq: [["How do I find a wedding photographer near me?", "Add your wedding events, style and budget in one request. Verified photographers matched to your location accept, and you choose one."], ["Can I book photography and videography together?", "Yes. Add both in the same request and choose traditional, cinematic or both for video."], ["When should I book?", "As early as your dates are fixed. Popular dates fill up, and an earlier request gives photographers more time to respond."]],
+    links: [["Wedding photography", "/wedding-photography"], ["Candid photography", "/candid-photography"], ["Pre-wedding photography", "/pre-wedding-photography"]], cityKind: "wedding" },
+  { slug: "top-10-photographers", map: false, title: "Top Photographers Near Me: Why We Send You Six", desc: "Looking for the top 10 photographers? We do not sell rankings. You get up to six verified photographers who read your request and accepted it.", hand: "Honest about rankings", h1: "Top photographers near you: <em>why we send you six, not ten</em>", lede: "Top 10 lists are easy to publish and hard to trust. We show you the verified photographers who actually accepted your request.",
+    answer: "Book A Shoot does not publish a ranked top 10 list. Instead, your request goes to the best verified photographers matched to your budget and location, and up to six who are interested accept. You compare their portfolios, social media and reviews, then confirm one.",
+    secs: [["Why we skip the ranked list", ["Rankings often reflect who paid for placement, not who fits your shoot. A photographer ranked first for weddings may be the wrong choice for a baby shoot or a corporate event."]], ["What you get instead", ["Up to six verified photographers who have read your full request and said yes. They already know your date, location and budget, so you are comparing real options, not guessing."]], ["How to pick from your six", ["Review complete galleries, check their social media and reviews, chat in the app and confirm the one you like. Our guide explains what to look for and the red flags to avoid."]]],
+    faq: [["Who are the top 10 photographers on Book A Shoot?", "We do not rank photographers. You get up to six verified photographers who accept your request."], ["Are the photographers verified?", "Yes. Every photographer is KYC-verified on Camartes."], ["Can I see profiles before sending a request?", "Profiles stay private until a photographer accepts. This protects your privacy and theirs."]],
+    links: [["How to choose the best photographer", "/how-to-select-the-best-photographer"], ["Best photographers near me", "/best-photographers-near-me"], ["How it works", "/how-it-works"]] },
+  { slug: "videographers-near-me", map: true, title: "Videographers Near Me: Wedding & Event Films | Book A Shoot", desc: "Find videographers near you for weddings, events and reels. Traditional, cinematic or both. Verified, matched to your budget, zero commission.", hand: "Films worth rewatching", h1: "Videographers <em>near me</em> for weddings, events and reels", lede: "Add videography to your request, or book it on its own. Choose traditional, cinematic or both, and let verified videographers come to you.",
+    answer: "To find a videographer near you, add videography to your Book A Shoot request and choose traditional, cinematic or both, plus the number of videographers. Verified videographers matched to your budget and location accept, and you confirm one. There is no commission from Book A Shoot.",
+    secs: [["Traditional or cinematic", ["Traditional video documents the full event in order. Cinematic films tell the story in a shorter, more styled edit. Many families choose both, and the booking flow lets you say so."]], ["Add-ons for bigger events", ["You can also request drone coverage, LED walls and web live streaming in the same request, so one brief covers everything."]], ["Short videos and reels", ["For short-form content, see CamReels, our reel service shot on DSLR with a gimbal for smooth, social-ready videos."]]],
+    faq: [["How do I find a videographer near me?", "Add videography to your request, pick the style and team size, and verified videographers matched to your location can accept."], ["Can I book a videographer without a photographer?", "Yes. You choose which services to include in your request."], ["Is there a booking fee?", "No. Book A Shoot charges zero commission. You pay the videographer directly."]],
+    links: [["Event videography", "/event-videography"], ["Wedding cinematography", "/wedding-cinematography"], ["CamReels", "/camreels"]], cityKind: "video" },
+  { slug: "book-a-photographer-online", map: false, title: "Book a Photographer Online in India | Book A Shoot", desc: "Book a photographer online in minutes. Share your shoot once, pick a budget and confirm one of up to six verified photographers. Zero commission.", hand: "Book from your phone", h1: "Book a photographer <em>online</em> in India", lede: "No phone tag, no endless searching. Build your request once, pick a budget and choose from the photographers who accept.",
+    answer: "To book a photographer online on Book A Shoot, log in, add your event and requirements, choose a budget tier or enter your own, choose where your photographers come from, and send the request. Verified photographers accept, up to six can reply, and you confirm one. Nothing is charged to send.",
+    secs: [["What you do", ["Add event days, photography and videography needs, add-ons and deliverables. Review the summary, pick your budget and choose where photographers come from: your event city, a specific area or another city."]], ["What happens next", ["Your request goes to the best matches. They respond within an hour during our 9 AM to 9 PM window, and anyone who declines or stays silent is replaced. When photographers accept, their details unlock and you chat in the app."]], ["Paying your photographer", ["You confirm one photographer in the app and then pay them directly, outside the app. Book A Shoot does not take commission or add a platform fee."]]],
+    faq: [["Can I really book a photographer online in India?", "Yes. Build your request on Book A Shoot and choose from the verified photographers who accept."], ["Do I pay anything to send a request?", "No. Nothing is charged to send."], ["How long does it take?", "Building a request takes a few minutes, and photographers respond within an hour in our 9 AM to 9 PM window."]],
+    links: [["How to book, step by step", "/how-to-book"], ["How it works", "/how-it-works"], ["Why choose us", "/why-choose-us"]] },
+];
+
+function writeIntentPages(shell, list) {
+  let n = 0;
+  const live = (kind) => list.filter((c) => (kind === "video" ? c.video && c.video.count > 0 : c.photo && c.photo.count > 0));
+  for (const P of INTENTS) {
+    const path_ = `/${P.slug}`;
+    const meta = {
+      title: P.title, desc: P.desc, path: path_, og: "heroes/photographers.jpg",
+      schema: { "@context": "https://schema.org", "@graph": [
+        { "@type": "WebPage", "@id": `${HOST}${path_}#webpage`, url: `${HOST}${path_}`, name: P.title, description: P.desc, inLanguage: "en-IN", isPartOf: { "@id": "https://bookashoot.online/#website" }, publisher: { "@id": "https://bookashoot.online/#organization" } },
+        { "@type": "BreadcrumbList", itemListElement: [["Home", "/"], [P.h1.replace(/<[^>]+>/g, "").slice(0, 60), path_]].map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b[0], item: `${HOST}${b[1]}` })) },
+        { "@type": "FAQPage", mainEntity: P.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+      ] },
+    };
+    const hero = `<section class="ct-hero">${picture("heroes/photographers", P.title.split(" | ")[0], true)}<div class="ct-wrap"><span class="ct-hand">${esc(P.hand)}</span>
+<h1>${P.h1}</h1><p class="ct-hero__lede">${esc(P.lede)}</p>
+<div class="ct-hero__row"><a class="ct-btn ct-btn--big" href="${LOGIN}">Start booking ${arrow}</a><a class="ct-btn ct-btn--ghost" href="${P.map ? "#cities" : "#guide"}">${P.map ? "Pick your city" : "Read the guide"}</a></div>
+<div class="ct-stickers"><span class="ct-sticker">0% commission</span><span class="ct-sticker">KYC-verified pros</span><span class="ct-sticker">Your number stays private</span></div></div></section>`;
+    const secs = P.secs.map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map((t) => `<p>${esc(t)}</p>`).join("")}`).join("");
+    const links = P.links.map(([t, h]) => `<a class="ct-chip" href="${h}">${esc(t)}</a>`).join("");
+    const kind = P.cityKind;
+    const cityRow = kind ? `<section class="ct-sec ct-sec--white"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">By city</span><h2>${kind === "video" ? "Videographers" : "Wedding photographers"} in these cities</h2></div><div class="ct-chips">${live(kind).sort((a, b) => a.name.localeCompare(b.name)).map((c) => `<a class="ct-chip" href="${kind === "video" ? `/videographers/${c.slug}` : `/photographers/wedding/${c.slug}`}">${esc(c.name)}</a>`).join("")}</div></div></section>` : "";
+    const guide = `<section class="ct-sec" id="guide"><div class="ct-wrap ct-guide"><div class="ct-answer"><span class="ct-hand">The quick answer</span><p>${esc(P.answer)}</p></div>${secs}<p class="ct-searches"><strong>Related:</strong> ${links}</p></div></section>`;
+    const main = `<main id="main" class="ct">${hero}${crumbs([["Home", "/"], [P.h1.replace(/<[^>]+>/g, "")]])}${guide}${P.map ? mapBlock(list, { h2: "Tap your city. Meet your crew." }) : ""}${cityRow}${noFeeBlock()}${faqBlock(P.faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
+    write(`${P.slug}.html`, setMeta(shell.top, meta) + main + (P.map ? shell.bottom.replace("</body>", '<script src="/assets/js/cities-map.js?v=1" defer></script></body>') : shell.bottom));
+    n += 1;
+  }
+  return n;
 }
 
 async function main() {
@@ -727,6 +834,7 @@ async function main() {
       } else {
         const before = read(path.join(SRC, rel));
         let html = before;
+        if (type === "hub" && ED[c.slug]) { html = swapMeta(html, ED[c.slug]); html = injectInto(html, editorialBlock(c), "local-guide"); }
         if (data && data.count > 0) html = injectInto(html, cardsBlock(type, c, data));
         if (type === "hub" && c.state) html = injectInto(html, kwBlock(c, hasPage[c.slug], c.stateInfo), "kw-guide");
         if (html !== before) {
@@ -754,8 +862,13 @@ async function main() {
   const mapHtml = mapBlock(list);
   for (const rel of ["index.html", "photographers.html"]) {
     const html = read(path.join(SRC, rel));
-    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=7">';
+    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=8">';
     let out = css ? html.replace("</head>", `${css}\n</head>`) : html;
+    if (rel === "index.html") {
+      const intro = out.indexOf('id="introduction"');
+      const endIntro = intro > 0 ? out.indexOf("</section>", intro) : -1;
+      if (endIntro > 0) out = out.slice(0, endIntro + 10) + citiesSection(list) + out.slice(endIntro + 10);
+    }
     const marker = '<section class="popular-searches"';
     const at = out.indexOf(marker);
     out = at > 0 ? out.slice(0, at) + mapHtml + out.slice(at) : out.replace("</main>", mapHtml + "</main>");
@@ -783,11 +896,12 @@ async function main() {
     const hero = `<section class="ct-hero">${picture("heroes/photographers", "Photographers near me", true)}<div class="ct-wrap"><span class="ct-live"><i></i>Live in ${list.length} towns</span><br><span class="ct-hand">Psst, we are probably in your city</span>
 <h1>Photographers <em>near me</em> in one tap</h1><p class="ct-hero__lede">Your city is probably on the map. Tap it and meet the verified photographers and videographers who work there. You tell us the shoot and your budget, and we handpick the best for you.</p>
 <div class="ct-hero__row"><a class="ct-btn ct-btn--big" href="${LOGIN}">Start booking ${arrow}</a><a class="ct-btn ct-btn--ghost" href="#cities">Open the map</a></div></div></section>`;
-    const main = `<main id="main" class="ct">${hero}${crumbs([["Home", "/"], ["Photographers near me"]])}${promise({ name: "your city" })}${mapBlock(list, { h2: "Tap your city. Meet your crew." })}${stepsBlock({ name: "your city" })}${noFeeBlock()}${faqBlock(faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
+    const main = `<main id="main" class="ct">${hero}${crumbs([["Home", "/"], ["Photographers near me"]])}${promise({ name: "your city" })}${mapBlock(list, { h2: "Tap your city. Meet your crew." })}${stepsBlock({ name: "your city" })}<section class="ct-sec"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">Search your way</span><h2>Find photographers by what you need</h2></div><div class="ct-chips">${INTENTS.map((i) => `<a class="ct-chip" href="/${i.slug}">${esc(i.title.split(" | ")[0])}</a>`).join("")}</div></div></section>${noFeeBlock()}${faqBlock(faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
     write("photographers-near-me.html", setMeta(shell.top, meta) + main + shell.bottom.replace("</body>", '<script src="/assets/js/cities-map.js?v=1" defer></script></body>'));
     made += 1;
   }
 
+  made += writeIntentPages(shell, list);
   console.log(`generate-city-pages: ${list.length} towns, ${made} pages written, ${injected} existing pages given the handpicked block${haveCounts ? "" : " (professional counts not live yet)"}.`);
 }
 

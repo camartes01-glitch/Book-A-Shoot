@@ -235,3 +235,11 @@ section.ct-sec{padding:clamp(52px,8vw,92px) 0}
 .ct .ct-acc__q p{font-size:15px;line-height:1.55;color:#374151}
 .ct-acc__q a,.ct-acc__link a{color:var(--ct-orange-d);font-weight:700}
 .ct .ct-acc__link{margin:14px 0 12px;font-size:15px}
+
+/* card grid spacing + the "your match" call to action as a full-width row */
+.ct-cards{gap:26px;margin-bottom:40px}
+@media(min-width:1000px){.ct-cards{grid-template-columns:repeat(3,1fr)}}
+.ct-more{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;justify-content:space-between;text-align:left;gap:16px 28px;min-height:0;padding:26px 30px}
+.ct-more strong{flex:0 0 auto}.ct-more span{flex:1 1 260px}
+.ct .ct-note{margin-top:34px;padding-top:6px}
+.ct-chips{row-gap:12px}
