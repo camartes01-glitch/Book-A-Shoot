@@ -468,9 +468,9 @@ export default function ConfirmBookingScreen() {
               <Camera size={14} color="#EA580C" />
             </View>
             <View style={styles.assuranceTextCol}>
-              <Text style={styles.assuranceHeading}>Verified Equipment & Crew</Text>
+              <Text style={styles.assuranceHeading}>Verified Equipment & Team</Text>
               <Text style={styles.assuranceSub}>
-                Only studios with multi-camera setups, prime lenses, and insured crew are assigned.
+                Only studios with multi-camera setups, prime lenses, and insured team are assigned.
               </Text>
             </View>
           </View>

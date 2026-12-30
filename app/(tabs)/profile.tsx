@@ -16,8 +16,10 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  BookOpen,
   Headset,
   HelpCircle,
+  ListChecks,
   LogOut,
   Mail,
   MessageCircle,
@@ -27,6 +29,7 @@ import {
   Plus,
   Send,
   ShieldCheck,
+  Sparkles,
   Star,
   Trash2,
   X,
@@ -204,6 +207,10 @@ export default function ProfileScreen() {
     const text = encodeURIComponent("Hi Camartes Support, I need assistance with my shoot booking.");
     const url = `https://wa.me/${cleanNumber}?text=${text}`;
     Linking.openURL(url).catch(() => undefined);
+  };
+
+  const openWebPage = (path: string) => {
+    Linking.openURL(`https://www.bookashoot.online${path}`).catch(() => undefined);
   };
 
   const toggleFaq = (id: string) => {
@@ -398,6 +405,44 @@ export default function ProfileScreen() {
               )}
             </View>
           </View>
+        </View>
+      </View>
+
+      {/* Learn: web guides */}
+      <View style={styles.sectionCard}>
+        <View style={styles.sectionHeaderPressable}>
+          <View style={styles.sectionHeaderLeft}>
+            <View style={styles.sectionIconCircle}>
+              <BookOpen size={20} color={colors.primaryDark} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.sectionTitle}>Know Book A Shoot</Text>
+              <Text style={styles.sectionSubtitle}>How to book, how it works, why choose us</Text>
+            </View>
+          </View>
+        </View>
+        <View style={styles.contactCardsGrid}>
+          {[
+            { label: "How to book", sub: "Book your shoot in a few steps", path: "/how-to-book", Icon: ListChecks },
+            { label: "How it works", sub: "From your request to your best six", path: "/how-it-works", Icon: BookOpen },
+            { label: "Why choose us", sub: "Zero commission, verified professionals", path: "/why-choose-us", Icon: Sparkles },
+          ].map(({ label, sub, path, Icon }) => (
+            <Pressable
+              key={path}
+              style={({ pressed }) => [styles.contactCard, pressed && styles.contactCardPressed]}
+              onPress={() => openWebPage(path)}
+              accessibilityRole="link"
+              accessibilityLabel={`${label}, opens the website`}
+            >
+              <View style={styles.contactIconCircle}>
+                <Icon size={22} color={colors.primaryDark} />
+              </View>
+              <View style={styles.contactInfoCol}>
+                <Text style={styles.contactCardTitle}>{label}</Text>
+                <Text style={styles.contactCardValue}>{sub}</Text>
+              </View>
+            </Pressable>
+          ))}
         </View>
       </View>
 

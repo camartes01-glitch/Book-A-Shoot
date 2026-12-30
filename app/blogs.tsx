@@ -737,7 +737,7 @@ export default function BlogsPage() {
                   { title: "Editing Style", desc: "What type of color grading and retouching is provided in the package?" },
                   { title: "Delivery Timeline", desc: "How long will the teaser, full gallery, and cinematic videos take to deliver?" },
                   { title: "Backup Equipment & Staff", desc: "What happens if a team member falls ill or camera gear fails?" },
-                  { title: "Travel & Stay", desc: "Are crew travel, food, and accommodation included or billed separately?" },
+                  { title: "Travel & Stay", desc: "Are team travel, food, and accommodation included or billed separately?" },
                   { title: "Additional Services", desc: "Can you add drone, LED live wall, web streaming, or same-day edits later?" },
                   { title: "Written Contract", desc: "Are all deliverables, cancellation policies, and payment terms documented?" },
                 ].map((item, idx) => (

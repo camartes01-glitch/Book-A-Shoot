@@ -211,7 +211,7 @@ const personSvg = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" c
 function moreTile(text) {
   return `<div class="ct-card ct-card--more"><strong>+ many more</strong><span>${text}</span><a class="ct-btn ct-btn--sm" href="${LOGIN}">Book them now</a></div>`;
 }
-function card(craft, city, tagline, who) {
+function card(craft, city, tagline, who, noLink) {
   const line = tagline
     ? `<p class="ct-tag">&ldquo;${esc(tagline)}&rdquo;</p>`
     : `<p class="ct-tag ct-tag--plain">Handpicked for ${esc(city)} shoots. Say what you need and budget, and we line them up.</p>`;
@@ -221,10 +221,12 @@ function card(craft, city, tagline, who) {
   const nameBlock = who && who.name
     ? `<div class="ct-who"><span class="ct-mask">${esc(who.name)}</span><span class="ct-kind">${kind === "studio" ? "Studio" : "Freelancer"}</span></div>`
     : '<div class="ct-who" aria-hidden="true"><span class="ct-blur"></span><span class="ct-blur"></span></div>';
-  return `<article class="ct-card"><div class="ct-card__top"><div class="ct-avatar">${personSvg}</div>${nameBlock}</div>
+  const open = noLink ? '<article class="ct-card">' : `<a class="ct-card ct-card--link" href="${LOGIN}" aria-label="Sign in to book ${esc(city)} photographers">`;
+  const close = noLink ? "</article>" : "</a>";
+  return `${open}<div class="ct-card__top"><div class="ct-avatar">${personSvg}</div>${nameBlock}</div>
 <span class="ct-badge">${lockSvg}${badge}</span>
 <div class="ct-pin">${pinSvg}${esc(city)}</div>${line}
-<div class="ct-lock">${lockSvg}<span>Full name and portfolio unlock when they accept your request.</span></div></article>`;
+<div class="ct-lock">${lockSvg}<span>Full name and portfolio unlock when they accept your request.</span></div>${close}`;
 }
 
 // studios and freelancers alternate so both kinds show; the start point rotates by page so pages differ
@@ -246,7 +248,7 @@ function cardsBlock(type, c, data, kindKey) {
   for (let i = 0; i < shownN; i += 1) cards += card(T.craft, c.name, lines[i], profs[i]);
   cards += moreTile(`verified ${esc(T.label)} in and around ${esc(c.name)}`);
   return `<section class="ct-sec ct-sec--white ct-sec--tight" id="handpicked" aria-labelledby="hp-h"><div class="ct-wrap">
-<div class="ct-head"><span class="ct-hand">A few of the pros in ${esc(c.name)}</span><h2 id="hp-h">Meet your <span class="ct-squiggle">${esc(c.name)} crew</span></h2>
+<div class="ct-head"><span class="ct-hand">A few of the pros in ${esc(c.name)}</span><h2 id="hp-h">Meet your <span class="ct-squiggle">${esc(c.name)} photographers</span></h2>
 <p>${count > 0 ? `Verified ${esc(T.label)} from ${esc(c.name)} are on ${camartesLink}.` : `Your request for ${esc(T.label)} in ${esc(c.name)} goes to verified, admin-approved professionals on ${camartesLink}, including teams that travel in from nearby cities.`} Names, faces and work stay private until one of them accepts <em>your</em> request, so your phone never rings with strangers.</p></div>
 <div class="ct-cards">${cards}</div>
 <div class="ct-reassure"><p><strong>You don&rsquo;t have to worry.</strong> Enter your budget and requirements only once, and we give you the best handpicked photographers in ${esc(c.name)} for them. No searching, no bargaining, no spam calls.</p><a class="ct-btn ct-btn--big" href="${LOGIN}">Get my handpicked photographers ${arrow}</a></div>
@@ -467,7 +469,7 @@ function mapBlock(list, opts = {}) {
   const chips = list.map((c) => `<a class="ct-chip" href="/photographers/${c.slug}">${esc(c.name)}</a>`).join("");
   return `<section class="ct-sec ct-sec--peach ct" id="cities" aria-labelledby="map-h" style="font-family:'DM Sans',sans-serif"><div class="ct-wrap">
 <div class="ct-head"><span class="ct-live"><i></i>Live now</span><h2 id="map-h">${opts.h2 || `All the cities our photographers are from`}</h2>
-<p>${opts.p || `Verified photographers and videographers from <b data-map-count>${list.length}</b> towns across India are registered on Camartes, and the map grows every time someone new joins. Tap your city to meet the crew.`} <a href="/photographers/locations">Browse every state, city and town</a>.</p></div>
+<p>${opts.p || `Verified photographers and videographers from <b data-map-count>${list.length}</b> towns across India are registered on Camartes, and the map grows every time someone new joins. Tap your city to meet the photographers.`} <a href="/photographers/locations">Browse every state, city and town</a>.</p></div>
 <div class="map" data-india-map data-cities='${esc(seed)}'><div class="map__stage"><div style="position:relative"><svg class="map__svg" data-map-svg role="img" aria-label="Map of India with a pin on every town our professionals are from"></svg><div class="map__tip" data-map-tip hidden></div></div>
 <div class="map__side"><span class="ct-hand">Find your people</span><h3>Pick a city, get its best</h3><p>Every pin is a real town where verified Camartes professionals live and work. Click one and see who is there for your shoot.</p>
 <button class="ct-btn map__find" type="button" data-near-me>${pinSvg} Find photographers near me</button>
@@ -503,7 +505,7 @@ function setMeta(top, m) {
   rep(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${HOST}/assets/img/${m.og}">`);
   t = t.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
   t = t.replace(/<script type="application\/ld\+json">.*?<\/script>\n?/gs, "");
-  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=24">`);
+  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=25">`);
   t = t.replace("</head>", `<script type="application/ld+json">${JSON.stringify(m.schema).replace(/</g, "\\u003c")}</script>\n</head>`);
   t = t.replace(/<body class="[^"]*">/, '<body class="is-inner">');
   return t;
@@ -550,7 +552,7 @@ function heroBlock(type, c, data, near) {
   return `<section class="ct-hero">${picture(cityImg, shoot ? shoot.alt : spare ? SPARE_ALT[spare] : T.title(c.name), true)}<div class="ct-wrap">
 <span class="ct-live"><i></i>${c.extra || c.stateLevel || count === 0 ? "Book online in" : "Live in"} ${esc(c.name)}</span><br><span class="ct-hand">${esc(T.hand(c.name))}</span>
 <h1>${T.h1(c.name)}</h1><p class="ct-hero__lede">${esc(c.extra ? `Weddings, pre-wedding shoots, birthdays, baby shoots, corporate events and more in ${c.name}. You pick the shoot and the budget, and your request reaches the best verified photographers for your location choice.` : T.pitch(c.name))}</p>
-<div class="ct-hero__row"><a class="ct-btn ct-btn--big" href="${LOGIN}">${esc(T.cta)} ${arrow}</a>${c.extra || c.stateLevel ? '<a class="ct-btn ct-btn--ghost" href="#kw-guide">See every way to book</a>' : '<a class="ct-btn ct-btn--ghost" href="#handpicked">Peek at the crew</a>'}</div>
+<div class="ct-hero__row"><a class="ct-btn ct-btn--big" href="${LOGIN}">${esc(T.cta)} ${arrow}</a>${c.extra || c.stateLevel ? '<a class="ct-btn ct-btn--ghost" href="#kw-guide">See every way to book</a>' : '<a class="ct-btn ct-btn--ghost" href="#handpicked">Peek at the photographers</a>'}</div>
 <div class="ct-stickers">${stickers}</div></div></section>`;
 }
 
@@ -675,7 +677,7 @@ function injectAfterHero(html, block) {
   const h = html.indexOf('<section class="phero');
   const e = h > 0 ? html.indexOf("</section>", h) : -1;
   if (e < 0) return injectInto(html, block);
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=24">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=25">';
   let out = html.slice(0, e + 10) + `<div class="ct">${block}</div>` + html.slice(e + 10);
   return css ? out.replace("</head>", `${css}\n</head>`) : out;
 }
@@ -686,7 +688,7 @@ function injectInto(html, block, marker = "handpicked") {
   const end = html.lastIndexOf("</main>");
   const at = cta > 0 ? cta : end;
   if (at < 0) return html;
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=24">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=25">';
   const withCss = css ? html.replace("</head>", `${css}\n</head>`) : html;
   const shift = withCss.length - html.length;
   return withCss.slice(0, at + shift) + `<div class="ct">${block}</div>` + withCss.slice(at + shift);
@@ -787,7 +789,7 @@ function writeIntentPages(shell, list) {
     const kind = P.cityKind;
     const cityRow = kind ? `<section class="ct-sec ct-sec--white"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">By city</span><h2>${kind === "video" ? "Videographers" : "Wedding photographers"} in these cities</h2></div><div class="ct-chips">${live(kind).sort((a, b) => a.name.localeCompare(b.name)).map((c) => `<a class="ct-chip" href="${kind === "video" ? `/videographers/${c.slug}` : `/photographers/wedding/${c.slug}`}">${esc(c.name)}</a>`).join("")}</div></div></section>` : "";
     const guide = `<section class="ct-sec" id="guide"><div class="ct-wrap ct-guide"><div class="ct-answer"><span class="ct-hand">The quick answer</span><p>${esc(P.answer)}</p></div>${secs}<p class="ct-searches"><strong>Related:</strong> ${links}</p></div></section>`;
-    const main = `<main id="main" class="ct">${hero}${crumbs([["Home", "/"], [P.h1.replace(/<[^>]+>/g, "")]])}${guide}${P.map ? mapBlock(list, { h2: "Tap your city. Meet your crew." }) : ""}${cityRow}${noFeeBlock()}${faqBlock(P.faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
+    const main = `<main id="main" class="ct">${hero}${crumbs([["Home", "/"], [P.h1.replace(/<[^>]+>/g, "")]])}${guide}${P.map ? mapBlock(list, { h2: "Tap your city. Meet your photographers." }) : ""}${cityRow}${noFeeBlock()}${faqBlock(P.faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
     write(`${P.slug}.html`, setMeta(shell.top, meta) + main + (P.map ? shell.bottom.replace("</body>", '<script src="/assets/js/cities-map.js?v=2" defer></script></body>') : shell.bottom));
     n += 1;
   }
@@ -874,7 +876,7 @@ function reelCards(list, who) {
   const mixed = [];
   for (let i = 0; mixed.length < cities.length && (i < studios.length || i < free.length); i += 1) { if (free[i]) mixed.push(free[i]); if (studios[i] && mixed.length < cities.length) mixed.push(studios[i]); }
   const cards = cities.map((c, i) => card("video", mixed[i] ? mixed[i].city : c.name, (c.video.taglines || [])[0], mixed[i])).join("") + moreTile("verified reel videographers across India");
-  return `<section class="ct-sec ct-sec--white ct-sec--tight" id="handpicked" aria-labelledby="hp-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">A few of the videographers on CamReels</span><h2 id="hp-h">Meet the crew behind your ${esc(who)} reels</h2><p>Verified videographers from cities across India are on ${camartesLink}. Their names, faces and work stay private until one of them accepts <em>your</em> request, so your phone never rings with strangers.</p></div><div class="ct-cards">${cards}</div><div class="ct-reassure"><p><strong>You don&rsquo;t have to worry.</strong> Share your reel idea and budget only once, and we give you the best handpicked reel videographers for it. No searching, no bargaining, no spam calls.</p><a class="ct-btn ct-btn--big" href="${LOGIN}">Get my handpicked videographers ${arrow}</a></div></div></section>`;
+  return `<section class="ct-sec ct-sec--white ct-sec--tight" id="handpicked" aria-labelledby="hp-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">A few of the videographers on CamReels</span><h2 id="hp-h">Meet the photographers behind your ${esc(who)} reels</h2><p>Verified videographers from cities across India are on ${camartesLink}. Their names, faces and work stay private until one of them accepts <em>your</em> request, so your phone never rings with strangers.</p></div><div class="ct-cards">${cards}</div><div class="ct-reassure"><p><strong>You don&rsquo;t have to worry.</strong> Share your reel idea and budget only once, and we give you the best handpicked reel videographers for it. No searching, no bargaining, no spam calls.</p><a class="ct-btn ct-btn--big" href="${LOGIN}">Get my handpicked videographers ${arrow}</a></div></div></section>`;
 }
 
 function writeAudiencePages(shell, list) {
@@ -891,7 +893,7 @@ function writeAudiencePages(shell, list) {
 <div class="ct-stickers"><span class="ct-sticker">DSLR + gimbal</span><span class="ct-sticker">Never only a phone</span><span class="ct-sticker">0% commission</span><span class="ct-sticker">Verified videographers</span></div></div></section>`;
     const body = `<section class="ct-sec" id="why"><div class="ct-wrap ct-guide"><div class="ct-answer"><span class="ct-hand">The quick answer</span><p>${esc(`To book a reel videographer for ${a.label.toLowerCase()}, share your idea, number of reels and budget on Book A Shoot. Verified CamReels videographers matched to your budget and location accept, up to six can reply, and you confirm one. Every reel is shot on a DSLR with a gimbal and edited.`)}</p></div>
 <h2>Reels for ${esc(a.label.toLowerCase())}, done properly</h2><p>${esc(a.p1)}</p><p>${esc(a.p2)}</p>
-<h2>What your reel crew can shoot</h2><ul class="ct-list">${a.gets.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>
+<h2>What your reel photographers can shoot</h2><ul class="ct-list">${a.gets.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>
 <p class="ct-searches"><strong>Also see:</strong> <a href="/camreels">CamReels</a> &middot; <a href="/how-it-works">How it works</a> &middot; <a href="/why-choose-us">Why choose Book A Shoot</a> &middot; <a href="/videographers-near-me">Videographers near me</a></p></div></section>`;
     const main = `<main id="main" class="ct">${hero}${reelCards(list, a.label.toLowerCase())}${crumbs([["Home", "/"], ["CamReels", "/camreels"], [`Reels for ${a.label}`]])}${body}${noFeeBlock()}${audienceLinks(a.slug).replace(/^<div class="ct">|<\/div>$/g, "")}${faqBlock(faq)}${finalBlock("reels", { name: "your brand" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
     write(`camreels/${a.slug}.html`, setMeta(shell.top, meta) + main + shell.bottom);
@@ -1030,7 +1032,7 @@ function packBody(kind, c) {
       `Pick the season: ${f.season.split(".")[0]}. Off-peak dates are easier to negotiate.`,
       `Cover only the rituals you need, such as ${f.customs.slice(0, 2).map((x) => x.split(",")[0].toLowerCase()).join(" and ")}.`,
       `Keep all events at one venue area instead of ${f.venues[0]} and ${f.venues[1] || "another part of the city"}.`,
-      `Choose one lead photographer and one assistant instead of a full crew.`,
+      `Choose one lead photographer and one assistant instead of a full team.`,
       `Take edited digital delivery first and order the album later.`,
     ];
     return `${head(`Smart savings in ${n}`, `Five ways to keep your ${esc(n)} shoot affordable`, esc(`Affordable does not mean cutting quality. It means spending only where it shows.`))}
@@ -1215,7 +1217,7 @@ function writeBestOnlinePage(shell, list) {
     return `<div class="ct-region"><h3>Best photographers in ${esc(name)}</h3><p>Verified photographers are on Camartes in ${cs.slice(0, 4).map((c) => esc(c.name)).join(", ")} and more. Pick your city to see who is there.</p><div class="ct-chips">${cs.map((c) => `<a class="ct-chip" href="/photographers/${c.slug}">Photographers in ${esc(c.name)}</a>`).join("")}</div></div>`;
   }).join("");
   const pick = ["hyderabad", "mumbai", "delhi", "bengaluru", "chennai", "kolkata", "pune", "kochi", "jaipur", "lucknow"].map((x) => bySlug.get(x)).filter(Boolean).slice(0, 5);
-  const cards = pick.map((c) => `<a class="ct-cardlink" href="/photographers/${c.slug}" aria-label="Photographers in ${esc(c.name)}">${card("photo", c.name, (c.photo.taglines || [])[0])}</a>`).join("") + moreTile("in cities across India");
+  const cards = pick.map((c) => `<a class="ct-cardlink" href="/photographers/${c.slug}" aria-label="Photographers in ${esc(c.name)}">${card("photo", c.name, (c.photo.taglines || [])[0], null, true)}</a>`).join("") + moreTile("in cities across India");
   const TYPES_LIST = [
     ["Wedding photography", "/wedding-photography"], ["Pre-wedding shoots", "/pre-wedding-photography"], ["Candid photography", "/candid-photography"],
     ["Wedding cinematography", "/wedding-cinematography"], ["Birthday photography", "/birthday-photography"], ["Maternity shoots", "/maternity-photography"],
@@ -1238,7 +1240,7 @@ function writeBestOnlinePage(shell, list) {
   const cta = (t) => `<p class="ct-cta-row"><a class="ct-btn ct-btn--big" href="${LOGIN}">${t} ${arrow}</a></p>`;
   const hero = `<section class="ct-hero">${picture("heroes/photographers", "Best photographers online in India", true)}<div class="ct-wrap"><span class="ct-hand">All over India, one request</span><h1>Best photographers <em>online</em> in India</h1><p class="ct-hero__lede">Tell us your shoot and budget once. We find the best six verified, admin-approved photographers for you, in any city, with zero commission and no spam calls.</p><div class="ct-hero__row"><a class="ct-btn ct-btn--big" href="${LOGIN}">Find my best six ${arrow}</a><a class="ct-btn ct-btn--ghost" href="#cities">See the cities</a></div><div class="ct-stickers"><span class="ct-sticker">0% commission</span><span class="ct-sticker">KYC-verified pros</span><span class="ct-sticker">Your number stays private</span></div></div></section>`;
   const intro = `<section class="ct-sec" aria-labelledby="in-h"><div class="ct-wrap ct-guide"><div class="ct-answer"><span class="ct-hand">The quick answer</span><p>The best way to book a photographer online in India is to send one request and let verified photographers come to you. Book A Shoot, powered by ${camartesLink}, matches your event, budget and location with the best six approved photographers, who accept only if your brief suits them.</p></div><h2 id="in-h">Why photographers on Book A Shoot are the best</h2><ul class="ct-list"><li><b>Closed network.</b> Nobody gets in just by signing up. The Camartes admin team goes through every profile by hand.</li><li><b>KYC-verified.</b> Identity is verified through Aadhaar on DigiLocker before a photographer can receive any request.</li><li><b>Portfolio and services checked.</b> Pictures, social links and each service are reviewed, so every listing is real.</li><li><b>Matched, not listed.</b> You do not scroll through hundreds of profiles. You get the best six for your budget, place and date.</li><li><b>Private.</b> Your number goes only to photographers who accept.</li><li><b>Zero commission.</b> You pay the photographer directly.</li></ul>${cta("Start booking")}<p><a href="/handpicked-photographers">See how we verify photographers</a> &middot; <a href="/why-choose-us">Why choose us</a> &middot; <a href="/how-to-select-the-best-photographer">How to choose the best photographer</a></p></div></section>`;
-  const profiles = `<section class="ct-sec ct-sec--white ct-sec--tight" id="handpicked" aria-labelledby="hp-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">A few pros from across India</span><h2 id="hp-h">Meet the <span class="ct-squiggle">crew</span> in cities near you</h2><p>Verified photographers from different cities are on Camartes. Names, faces and work stay private until one accepts <em>your</em> request. Tap a city to see more.</p></div><div class="ct-cards">${cards}</div><div class="ct-reassure"><p><strong>You don&rsquo;t have to worry.</strong> Enter your budget and requirements only once, and we give you the best handpicked photographers for them. No searching, no bargaining, no spam calls.</p><a class="ct-btn" href="${LOGIN}">Get my handpicked photographers ${arrow}</a></div></div></section>`;
+  const profiles = `<section class="ct-sec ct-sec--white ct-sec--tight" id="handpicked" aria-labelledby="hp-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">A few pros from across India</span><h2 id="hp-h">Meet the <span class="ct-squiggle">photographers</span> in cities near you</h2><p>Verified photographers from different cities are on Camartes. Names, faces and work stay private until one accepts <em>your</em> request. Tap a city to see more.</p></div><div class="ct-cards">${cards}</div><div class="ct-reassure"><p><strong>You don&rsquo;t have to worry.</strong> Enter your budget and requirements only once, and we give you the best handpicked photographers for them. No searching, no bargaining, no spam calls.</p><a class="ct-btn" href="${LOGIN}">Get my handpicked photographers ${arrow}</a></div></div></section>`;
   const regions = `<section class="ct-sec" aria-labelledby="rg-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">All over India</span><h2 id="rg-h">Best photographers in every part of India</h2></div>${regionBlocks}<p class="ct-searches"><strong>More:</strong> <a href="/photographers/locations">All states, cities and towns</a> &middot; <a href="/photographers-near-me">Photographers near me</a> &middot; <a href="/top-10-photographers">Top 10 photographers</a> &middot; <a href="/affordable-photographers-near-me">Affordable photographers</a> &middot; <a href="/wedding-photographers-near-me">Wedding photographers</a> &middot; <a href="/videographers-near-me">Videographers</a></p></div></section>`;
   const types = `<section class="ct-sec ct-sec--white" aria-labelledby="ty-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">Every kind of shoot</span><h2 id="ty-h">Types of photography you can book</h2><p>Whatever the occasion, one request reaches photographers who do exactly that work.</p></div><div class="ct-chips">${TYPES_LIST.map(([t, h]) => `<a class="ct-chip" href="${h}">${esc(t)}</a>`).join("")}</div>${cta("Book my shoot")}</div></section>`;
   const main = `<main id="main" class="ct">${hero}${crumbs([["Home", "/"], ["Best photographers online"]])}${intro}${profiles}${STEPS_STRIP}${mapBlock(list, { h2: "Best photographers from cities all over India" })}${regions}${types}${noFeeBlock()}${faqBlock(faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
@@ -1393,7 +1395,7 @@ async function main() {
   const mapHtml = mapBlock(list);
   for (const rel of ["index.html", "photographers.html"]) {
     const html = read(path.join(SRC, rel));
-    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=24">';
+    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=25">';
     let out = css ? html.replace("</head>", `${css}\n</head>`) : html;
     if (rel === "index.html") {
       const intro = out.indexOf('id="introduction"');
@@ -1432,7 +1434,7 @@ async function main() {
     const hero = `<section class="ct-hero">${picture("heroes/photographers", "Photographers near me", true)}<div class="ct-wrap"><span class="ct-live"><i></i>Live in ${list.length} towns</span><br><span class="ct-hand">Psst, we are probably in your city</span>
 <h1>Photographers <em>near me</em> in one tap</h1><p class="ct-hero__lede">Your city is probably on the map. Tap it and meet the verified photographers and videographers who work there. You tell us the shoot and your budget, and we handpick the best for you.</p>
 <div class="ct-hero__row"><a class="ct-btn ct-btn--big" href="${LOGIN}">Start booking ${arrow}</a><a class="ct-btn ct-btn--ghost" href="#cities">Open the map</a></div></div></section>`;
-    const main = `<main id="main" class="ct">${hero}${crumbs([["Home", "/"], ["Photographers near me"]])}${promise({ name: "your city" })}${mapBlock(list, { h2: "Tap your city. Meet your crew." })}${STEPS_STRIP}<section class="ct-sec"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">Search your way</span><h2>Find photographers by what you need</h2></div><div class="ct-chips">${INTENTS.map((i) => `<a class="ct-chip" href="/${i.slug}">${esc(i.title.split(" | ")[0])}</a>`).join("")}</div></div></section>${noFeeBlock()}${faqBlock(faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
+    const main = `<main id="main" class="ct">${hero}${crumbs([["Home", "/"], ["Photographers near me"]])}${promise({ name: "your city" })}${mapBlock(list, { h2: "Tap your city. Meet your photographers." })}${STEPS_STRIP}<section class="ct-sec"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">Search your way</span><h2>Find photographers by what you need</h2></div><div class="ct-chips">${INTENTS.map((i) => `<a class="ct-chip" href="/${i.slug}">${esc(i.title.split(" | ")[0])}</a>`).join("")}</div></div></section>${noFeeBlock()}${faqBlock(faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
     write("photographers-near-me.html", setMeta(shell.top, meta) + main + shell.bottom.replace("</body>", '<script src="/assets/js/cities-map.js?v=2" defer></script></body>'));
     made += 1;
   }

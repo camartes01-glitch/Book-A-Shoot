@@ -9,7 +9,7 @@
     document.head.appendChild(css);
     var d = document.createElement("div");
     d.className = "abar"; d.setAttribute("role", "region"); d.setAttribute("aria-label", "Get the Book A Shoot app");
-    d.innerHTML = '<div class="abar__in"><div class="abar__ic"><img src="/applogo.png" alt="" width="34" height="34"></div><div class="abar__t"><b>Download the Book A Shoot app</b><span>Share your requirements and budget. We match your best six in minutes.</span></div><a class="abar__go" rel="noopener" target="_blank" href="' + URL + '">Get it on Google Play</a><button class="abar__x" type="button" aria-label="Close this banner">&times;</button></div>';
+    d.innerHTML = '<div class="abar__in"><div class="abar__ic"><img src="/assets/img/applogo-72.webp" alt="Book A Shoot app icon" width="34" height="34" loading="lazy" decoding="async"></div><div class="abar__t"><b>Download the Book A Shoot app</b><span>Share your requirements and budget. We match your best six in minutes.</span></div><a class="abar__go" rel="noopener" target="_blank" href="' + URL + '">Get it on Google Play</a><button class="abar__x" type="button" aria-label="Close this banner">&times;</button></div>';
     document.body.appendChild(d);
     var sticky = document.querySelector(".ct-sticky"); if (sticky) sticky.style.bottom = "70px";
     requestAnimationFrame(function () { setTimeout(function () { d.classList.add("is-on"); }, 1200); });

@@ -197,7 +197,7 @@ export function toCamartesBookingRequest(booking: Booking, profile: CustomerProf
     `Total Scheduled Days: ${days.length}`,
     booking.expectedDeliveryDate ? `Target Delivery: ${booking.expectedDeliveryDate}` : null,
     deliverablesSummary.length > 0 ? `Deliverables: ${deliverablesSummary.join(" · ")}` : null,
-    `\n---------------- SCHEDULE & CREW BY EVENT DAY ----------------\n`,
+    `\n---------------- SCHEDULE & TEAM BY EVENT DAY ----------------\n`,
     ...lines,
     `\n========================================`,
   ]

@@ -590,7 +590,7 @@ export default function BookingDetailScreen() {
                   label="Venue"
                   value={day.location?.formattedAddress || day.location?.city || "Location pending"}
                 />
-                <InfoRow icon={<Camera size={15} color={colors.muted} />} label="Crew" value={getDayServicesText(day)} />
+                <InfoRow icon={<Camera size={15} color={colors.muted} />} label="Team" value={getDayServicesText(day)} />
                 {addOnsText !== "None" ? (
                   <InfoRow icon={<Sparkles size={15} color={colors.muted} />} label="Add-ons" value={addOnsText} />
                 ) : null}

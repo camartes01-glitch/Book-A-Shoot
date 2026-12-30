@@ -106,7 +106,7 @@ export function UniversalNavbar({ activeRoute }: UniversalNavbarProps) {
   const goToBlogs = () => {
     setIsMobileMenuOpen(false);
     setIsCompanyOpen(false);
-    router.push("/blogs");
+    if (Platform.OS !== "web") router.push("/blogs");
   };
 
   const goToContact = () => {
@@ -316,9 +316,9 @@ export function UniversalNavbar({ activeRoute }: UniversalNavbarProps) {
                   </Link>
 
                   {/* 3. Blogs */}
-                  <Link href="/blogs" asChild>
-                    <Pressable
+                                      <Pressable
                       id="nav-dropdown-blogs"
+                      {...({ href: "/guides" } as any)}
                       onPress={goToBlogs}
                       // @ts-ignore
                       onMouseEnter={() => setHoveredItem("blogs")}
@@ -339,10 +339,9 @@ export function UniversalNavbar({ activeRoute }: UniversalNavbarProps) {
                             styles.dropdownItemTitleActive,
                         ]}
                       >
-                        Blogs & Stories
+                        Guides & Stories
                       </Text>
                     </Pressable>
-                  </Link>
                 </View>
               )}
             </View>

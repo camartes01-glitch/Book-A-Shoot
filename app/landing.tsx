@@ -745,14 +745,14 @@ export default function LandingPage() {
                 </Text>
 
                 <Text style={styles.multiEventSub}>
-                  Lock the best photographers in your city before anyone else does. Auspicious dates fill up fast—reserve one verified crew across your entire celebration calendar.
+                  Lock the best photographers in your city before anyone else does. Auspicious dates fill up fast—reserve one verified team of photographers across your entire celebration calendar.
                 </Text>
 
                 <View style={styles.perksList}>
                   <View style={styles.perkItem}>
                     <View style={styles.perkDot} />
                     <Text style={styles.perkText}>
-                      <Text style={styles.perkTitle}>Same Verified Crew: </Text>
+                      <Text style={styles.perkTitle}>Same Verified Photographers: </Text>
                       One production team from Haldi to Reception ensures seamless chemistry and identical color grading.
                     </Text>
                   </View>

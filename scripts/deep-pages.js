@@ -54,7 +54,7 @@ module.exports = function writeDeepPages(ctx) {
     for (let i = 0; i < shown; i += 1) out += card(craft, c.name, lines[i]);
     out += moreTile(`verified ${esc(label)} in and around ${esc(c.name)}`);
     return `<section class="ct-sec ct-sec--white ct-sec--tight" id="handpicked" aria-labelledby="hp-h"><div class="ct-wrap">
-<div class="ct-head"><span class="ct-hand">A few of the pros in ${esc(c.name)}</span><h2 id="hp-h">Meet your <span class="ct-squiggle">${esc(c.name)} crew</span></h2><p>Your request goes to verified, admin-approved professionals on <a href="https://camartes.com/" rel="noopener">Camartes</a>. Up to six who fit your budget accept, and you choose.</p></div>
+<div class="ct-head"><span class="ct-hand">A few of the pros in ${esc(c.name)}</span><h2 id="hp-h">Meet your <span class="ct-squiggle">${esc(c.name)} photographers</span></h2><p>Your request goes to verified, admin-approved professionals on <a href="https://camartes.com/" rel="noopener">Camartes</a>. Up to six who fit your budget accept, and you choose.</p></div>
 <div class="ct-cards">${out}</div></div></section>`;
   };
   const final = (label, city, cta) => `<section class="ct-final"><div class="ct-wrap"><span class="ct-hand">Ready when you are</span><h2>Book the best ${esc(label)} in ${esc(city)}, within your budget.</h2><p>Takes about two minutes. Share your requirements and budget, and verified professionals come to you.</p><a class="ct-btn ct-btn--big" href="${LOGIN}">${esc(cta)} ${arrow}</a></div></section>`;
@@ -244,7 +244,7 @@ ${noFeeBlock()}${faqBlock(faq)}${final(I.label, c.name, `Start booking in ${c.na
       const html = `<main id="main" class="ct">${hero({ img: A.img, alt: `Reel videographer shooting for ${A.label.toLowerCase()} in ${c.name}`, live: `CamReels in ${c.name}`, hand: A.hand, h1: emCity(pattern, c.name), lede: A.angle[cs], cta: "Start my reel request" })}${cards(c, "video", ai, "reel videographers")}${STEPS_STRIP}${crumbs([["Home", "/"], ["CamReels", "/camreels"], [c.name, `/camreels/${cs}`], [A.label]])}
 ${body(`${answer(`To book reels for ${A.label.toLowerCase()} in ${c.name}, share your idea, the number of reels and your budget. Verified reel videographers who fit it accept, and you choose one. Every CamReels shoot uses a DSLR with a gimbal, never only a phone.`)}
 <h2>Reels for ${esc(A.label.toLowerCase())}, done properly</h2><p>${esc(A.p)}</p><p>${esc(`${c.name} runs on ${M.industry}, and local audiences respond to scenes they recognise. A videographer who shoots here knows which spots are crowded, which are quiet and when the light is best.`)}</p>
-<h2>What your reel crew can shoot</h2><ul class="ct-list">${A.gets.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>
+<h2>What your reel photographers can shoot</h2><ul class="ct-list">${A.gets.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>
 <h2>Reel ideas that suit ${esc(c.name)}</h2><div class="ct-grid2">${reelIdeas.map((r) => `<div class="ct-tile"><h3>${esc(uc(r))}</h3><p>${esc(`Shot on location in ${c.name} for ${A.label.toLowerCase()}, edited with a hook and a beat.`)}</p></div>`).join("")}</div>
 <h2>Places in ${esc(c.name)} that film well</h2><ul class="ct-list">${rot(PL, ai).slice(0, 4).map((p) => `<li><b>${esc(p.n)}.</b> ${esc(p.w)} ${esc(p.tip)}</li>`).join("")}</ul>
 <p>${esc(`CamReels start from ₹4,000. Tell us what you are promoting in ${c.name}, and a verified videographer plans the shots.`)}</p>`)}

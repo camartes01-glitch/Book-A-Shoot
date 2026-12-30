@@ -204,7 +204,7 @@ export default function AboutPage() {
                     ? "/aboutus.webp"
                     : require("@/assets/images/aboutus.webp")
                 }
-                alt="Book A Shoot professional photography crew and high-end camera equipment"
+                alt="Book A Shoot professional photography team and high-end camera equipment"
                 priority={true}
                 style={styles.heroImage}
                 resizeMode="cover"

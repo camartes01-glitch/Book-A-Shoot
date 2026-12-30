@@ -372,7 +372,7 @@ export default function VendorProfileScreen() {
 
             {/* Services Offered */}
             <View style={styles.sectionCard}>
-              <Text style={styles.sectionTitle}>Services & Crew Capabilities</Text>
+              <Text style={styles.sectionTitle}>Services & Team Capabilities</Text>
               <View style={styles.servicesGrid}>
                 <View style={styles.serviceItem}>
                   <Camera size={16} color="#EA580C" />

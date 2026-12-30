@@ -377,3 +377,5 @@ body.is-inner .phero__meta li{white-space:normal!important}
 .ct-sec h2+.ct-list,.ct-sec h2+ul,.ct-sec h2+ol{margin-top:18px}
 .ct-head{margin-bottom:34px}
 .ct-head h2+p{margin-top:14px}
+
+.ct-card--link{display:block;color:inherit;text-decoration:none;cursor:pointer}.ct-card--link:focus-visible{outline:3px solid var(--ct-orange);outline-offset:3px}

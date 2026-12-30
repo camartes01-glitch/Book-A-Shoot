@@ -142,7 +142,7 @@ module.exports = {
     plan: "Summers in Nagpur are very hot, so many weddings are held in the evening. Plan the schedule for cooler hours and keep outdoor portraits for early morning or dusk.",
     pick: "Ask about experience with Maharashtrian and Vidarbha traditions, and for work in both lawns and halls. A photographer who handles heat and long days well is a plus.",
     travel: "The city is spread out, with venues toward Wardha Road and Ramtek. Share the area so travel time is planned.",
-    film: "Heat and dust affect gear and crews. Nagpur videographers plan breaks, protect equipment and shoot key moments in the cooler part of the day.",
+    film: "Heat and dust affect gear and teams. Nagpur videographers plan breaks, protect equipment and shoot key moments in the cooler part of the day.",
     social: "Futala Lake at sunset, Ambazari and the Ramtek fort give variety. Orange-city food and market clips feel local.",
     money: "Evening weddings mean shorter, focused coverage. Choose a tier that fits the real timeline of your event.",
   },

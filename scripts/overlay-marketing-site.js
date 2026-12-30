@@ -187,6 +187,75 @@ const MAP_URL = "https://maps.app.goo.gl/ZPViYtUftMEbeE4N9";
 const GBP_URL = "https://share.google/E8YhlW38TeZ34fMaQ";
 const ADDRESS = "Ratan Tata Innovation Hub, Vijayawada, Andhra Pradesh";
 
+
+// Inline style="" attributes are moved into one small <style> block per page (same look, cleaner HTML, nothing to repeat per element).
+// Anything JS may toggle (display none, opacity, transform, animation) and custom-property bags stay as they are.
+function externalizeInlineStyles(html) {
+  const rules = new Map();
+  const decode = (t) => t.replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&");
+  const out = html.replace(/<([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[^\s>"'=]+(?:="[^"]*"|='[^']*')?)*?)\s+style="([^"]*)"((?:\s+[^\s>"'=]+(?:="[^"]*"|='[^']*')?)*)\s*(\/?)>/g, (all, tag, pre, css, post, selfClose) => {
+    const text = decode(css).trim().replace(/;$/, "");
+    if (!text || /url\(|--|display\s*:\s*none|opacity|transform|visibility|animation|transition|<|>/i.test(text)) return all;
+    if (/^(script|style|html|head)$/i.test(tag)) return all;
+    let cls = rules.get(text);
+    if (!cls) { cls = "i" + rules.size.toString(36); rules.set(text, cls); }
+    let attrs = pre + post;
+    if (/\sclass="/.test(attrs)) attrs = attrs.replace(/\sclass="([^"]*)"/, (m, c) => ` class="${c} ${cls}"`);
+    else attrs += ` class="${cls}"`;
+    return `<${tag}${attrs}${selfClose ? " /" : ""}>`;
+  });
+  if (!rules.size) return html;
+  const css = [...rules].map(([text, cls]) => `.${cls}{${text.replace(/;\s*/g, " !important;")} !important}`.replace(/ !important;\s*!important/g, " !important")).join("");
+  return out.replace("</head>", `<style>${css}</style></head>`);
+}
+
+// ---- Internal links: every indexable page gets a short "related pages" block so no page is an orphan ------------------
+let ROUTES = new Set();
+let NOINDEX_ROUTES = new Set();
+const XL_CSS = ".xl{max-width:1200px;margin:0 auto;padding:28px 20px 8px}.xl h2{font-size:18px;line-height:1.3;margin:0 0 12px}.xl ul{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:8px}.xl a{display:inline-block;padding:8px 14px;border:1px solid #FED7AA;border-radius:999px;background:#FFF7ED;color:#111827;text-decoration:none;font-size:14px;font-weight:600}.xl a:hover{background:#FFEDD5}";
+const NOT_EVENTS = new Set(["state", "locations", "locality"]);
+const title = (slug) => slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+const okTarget = (r) => ROUTES.has(r) && !NOINDEX_ROUTES.has(r);
+
+function relatedLinks(route) {
+  const groups = [];
+  let m;
+  if ((m = route.match(/^\/services\/([^/]+)$/))) {
+    const items = [...ROUTES].filter((r) => /^\/services\/[^/]+$/.test(r) && r !== route && okTarget(r)).sort();
+    groups.push(["More events we cover", items.map((r) => [r, /photography$/.test(r) ? title(r.split("/")[2]) : `${title(r.split("/")[2])} photography`])]);
+  } else if ((m = route.match(/^\/photographers\/([^/]+)\/([^/]+)$/)) && !NOT_EVENTS.has(m[1])) {
+    const [, ev, city] = m;
+    const events = [...ROUTES].filter((r) => { const x = r.match(/^\/photographers\/([^/]+)\/([^/]+)$/); return x && x[2] === city && x[1] !== ev && !NOT_EVENTS.has(x[1]) && okTarget(r); }).sort();
+    groups.push([`More photographers in ${title(city)}`, events.slice(0, 12).map((r) => [r, `${title(r.split("/")[2])} photographers in ${title(city)}`])]);
+    const cities = [...ROUTES].filter((r) => { const x = r.match(/^\/photographers\/([^/]+)\/([^/]+)$/); return x && x[1] === ev && x[2] !== city && okTarget(r); }).sort();
+    const at = cities.findIndex((r) => r > route);
+    const rot = at < 0 ? cities : [...cities.slice(at), ...cities.slice(0, at)];
+    groups.push([`${title(ev)} photographers in other cities`, rot.slice(0, 12).map((r) => [r, `${title(ev)} photographers in ${title(r.split("/")[3])}`])]);
+  } else if ((m = route.match(/^\/photographers\/([^/]+)$/)) && !NOT_EVENTS.has(m[1])) {
+    const city = m[1];
+    const events = [...ROUTES].filter((r) => { const x = r.match(/^\/photographers\/([^/]+)\/([^/]+)$/); return x && x[2] === city && !NOT_EVENTS.has(x[1]) && okTarget(r); }).sort();
+    groups.push([`Photographers in ${title(city)} by event`, events.map((r) => [r, `${title(r.split("/")[2])} photographers in ${title(city)}`])]);
+  }
+  if (/^\/(about|contact|services|how-it-works|how-to-book|why-choose-us|guides|careers)?$/.test(route) && okTarget("/careers/full-stack-developer")) {
+    groups.push(["We are hiring", [["/careers/full-stack-developer", "Full Stack Developer (0-4 years), Hyderabad"]]]);
+  }
+  return groups.filter(([, items]) => items.length);
+}
+
+function addRelatedLinks(html, route) {
+  if (!html.includes("</main>") || /class="xl"/.test(html) || NOINDEX_ROUTES.has(route)) return html;
+  const groups = relatedLinks(route);
+  if (!groups.length) return html;
+  let n = 0;
+  const body = groups.map(([h, items]) => {
+    const lis = items.filter(([href]) => !html.includes(`href="${href}"`)).map(([href, text]) => { n += 1; return `<li><a href="${href}">${text}</a></li>`; });
+    return lis.length ? `<h2>${h}</h2><ul>${lis.join("")}</ul>` : "";
+  }).join("");
+  if (!n) return html;
+  html = html.replace("</head>", `<style>${XL_CSS}</style></head>`);
+  return html.replace("</main>", `<nav class="xl" aria-label="Related pages">${body}</nav></main>`);
+}
+
 function enhance(html, rel) {
   const route = routeOf(rel);
   // Footer address opens the map; a second link opens the Google Business Profile.
@@ -197,7 +266,7 @@ function enhance(html, rel) {
   if (html.includes('class="phero__meta"') && !html.includes('>How to book</a></li>') && !/^how-to-book|^how-it-works/.test(rel)) {
     html = html.replace(/(<ul class="phero__meta">.*?)(<\/ul>)/s, '$1<li><a href="/how-to-book" style="color:inherit;text-decoration:none">How to book</a></li>$2');
   }
-  if (!html.includes("/assets/js/app-banner.js") && html.includes("</body>")) html = html.replace("</body>", '<script src="/assets/js/app-banner.js?v=1" defer></script></body>');
+  if (!html.includes("/assets/js/app-banner.js") && html.includes("</body>")) html = html.replace("</body>", '<script src="/assets/js/app-banner.js?v=2" defer></script></body>');
   if (!/noindex/i.test(html)) html = fitDescription(html);
   const noindex = /<meta name="robots" content="[^"]*noindex/i.test(html);
   const date = (LASTMOD[route] && LASTMOD[route].d) || new Date().toISOString().slice(0, 10);
@@ -207,16 +276,20 @@ function enhance(html, rel) {
     head += `<link rel="alternate" hreflang="en-IN" href="${canon}"><link rel="alternate" hreflang="x-default" href="${canon}">`;
   }
   if (!/rel="dns-prefetch"/.test(html)) head += `<link rel="dns-prefetch" href="//camartes.com">`;
-  if (!/article:modified_time/.test(html)) head += `<meta property="article:modified_time" content="${date}"><meta property="og:updated_time" content="${date}">`;
+  // article:* tags make crawlers treat a page as an article, so only real articles (guides) get them
+  const isArticle = /"@type":\s*"(Article|BlogPosting|NewsArticle)"/.test(html) || /property="og:type" content="article"/.test(html);
+  if (!/og:updated_time/.test(html)) head += `<meta property="og:updated_time" content="${date}">`;
+  if (isArticle && !/article:modified_time/.test(html)) head += `<meta property="article:modified_time" content="${date}">`;
   html = html.replace("</head>", `${head}</head>`);
   html = patchLd(html, route, date);
+  html = addRelatedLinks(html, route);
   if (!/class="page-updated"/.test(html) && html.includes("</main>")) {
     html = html.replace(
       "</main>",
       `<p class="page-updated" style="max-width:1200px;margin:0 auto;padding:12px 20px 28px;font-size:13px;line-height:1.5;color:#4b5563">Last updated: <time datetime="${date}">${prettyDate(date)}</time></p></main>`,
     );
   }
-  return html;
+  return externalizeInlineStyles(html);
 }
 
 // Shrinks the site's own scripts and styles (vendor files are already minified). Sources stay readable in the repo.
@@ -273,6 +346,13 @@ function main() {
 
   const sources = [SRC, ...(fs.existsSync(GEN) ? [GEN] : [])];
   const jobs = sources.flatMap((dir) => listFiles(dir).map((rel) => [dir, rel]));
+  for (const [dir, rel] of jobs) {
+    if (!rel.endsWith(".html")) continue;
+    const r = routeOf(rel);
+    ROUTES.add(r);
+    const head = fs.readFileSync(path.join(dir, rel), "utf8").slice(0, 6000);
+    if (/<meta name="robots" content="[^"]*noindex/i.test(head)) NOINDEX_ROUTES.add(r);
+  }
   for (const [dir, rel] of jobs) {
     const top = rel.split("/")[0];
     if (APP_OWNED.has(rel) || APP_OWNED_DIRS.has(top)) {

@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { useId, useState } from "react";
+import { Eye, EyeOff } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, TextInput, View, ActivityIndicator, type TextInputProps, type StyleProp, type ViewStyle, type TextStyle } from "react-native";
 import { colors, elevation, fontWeights, radius, radiusSm, spacing, touchTarget } from "@/src/constants/theme";
 
@@ -114,6 +115,8 @@ export function Field({
   const generatedId = useId();
   const inputId = nativeID ?? generatedId;
   const labelId = `${inputId}-label`;
+  const isPassword = !!props.secureTextEntry;
+  const [reveal, setReveal] = useState(false);
 
   return (
     <View style={{ gap: 6 }}>
@@ -122,7 +125,29 @@ export function Field({
           {label}
         </Text>
       ) : null}
-      {rightElement ? (
+      {isPassword ? (
+        <View style={{ justifyContent: "center" }}>
+          <TextInput
+            nativeID={inputId}
+            accessibilityLabel={label || props.accessibilityLabel}
+            accessibilityLabelledBy={label ? labelId : undefined}
+            placeholderTextColor={colors.muted}
+            maxFontSizeMultiplier={1.35}
+            style={[styles.input, { paddingRight: 52 }, error && { borderColor: colors.danger }, props.style]}
+            {...props}
+            secureTextEntry={!reveal}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={reveal ? "Hide password" : "Show password"}
+            hitSlop={8}
+            onPress={() => setReveal((v) => !v)}
+            style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 48, alignItems: "center", justifyContent: "center" }}
+          >
+            {reveal ? <EyeOff size={20} color={colors.muted} /> : <Eye size={20} color={colors.muted} />}
+          </Pressable>
+        </View>
+      ) : rightElement ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <TextInput
             nativeID={inputId}

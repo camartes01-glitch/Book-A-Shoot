@@ -81,7 +81,7 @@ export function UniversalFooter({ showHqLocation = true }: UniversalFooterProps 
   const goToHome = () => router.push(LANDING_ROUTE as any);
   const goToServices = () => router.push("/services");
   const goToAbout = () => router.push("/about");
-  const goToBlogs = () => router.push("/blogs");
+  const goToBlogs = () => { if (Platform.OS !== "web") router.push("/blogs"); };
   const goToContact = () => router.push("/contact");
 
   return (
@@ -197,9 +197,7 @@ export function UniversalFooter({ showHqLocation = true }: UniversalFooterProps 
           <Pressable accessibilityRole="link"><Text style={styles.footerLinkText}>About Us</Text></Pressable>
         </Link>
         <Text style={styles.footerDot}>•</Text>
-        <Link href="/blogs" asChild>
-          <Pressable accessibilityRole="link"><Text style={styles.footerLinkText}>Blogs</Text></Pressable>
-        </Link>
+        <Pressable accessibilityRole="link" onPress={goToBlogs} {...({ href: "/guides" } as any)}><Text style={styles.footerLinkText}>Guides</Text></Pressable>
         <Text style={styles.footerDot}>•</Text>
         <Link href="/contact" asChild>
           <Pressable accessibilityRole="link"><Text style={styles.footerLinkText}>Contact Us</Text></Pressable>

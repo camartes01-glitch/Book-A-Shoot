@@ -198,7 +198,7 @@ export const SEO_CITIES: SeoCity[] = [
       },
       {
         title: "Plan around traffic",
-        body: "Venues in Shamshabad, Gandipet and Moinabad can be over an hour from the western IT corridor. Mention the venue so studios can plan crew travel and arrival times.",
+        body: "Venues in Shamshabad, Gandipet and Moinabad can be over an hour from the western IT corridor. Mention the venue so studios can plan team travel and arrival times.",
       },
       {
         title: "Heritage locations need planning",
@@ -206,7 +206,7 @@ export const SEO_CITIES: SeoCity[] = [
       },
     ],
     costGuide: [
-      "Photography costs in Hyderabad depend on the number of event days, crew size (traditional, candid, cinematography), hours of coverage, drone use, and deliverables such as albums, films and same-day reels.",
+      "Photography costs in Hyderabad depend on the number of event days, team size (traditional, candid, cinematography), hours of coverage, drone use, and deliverables such as albums, films and same-day reels.",
       "On Book A Shoot you set your own budget. Your request only goes to studios whose packages fit it, and each studio that accepts shares what it includes so you can compare like for like.",
     ],
     faqs: [
@@ -265,7 +265,7 @@ export const SEO_CITIES: SeoCity[] = [
       },
     ],
     costGuide: [
-      "Costs in Vijayawada depend on how many functions you want covered, the crew size, whether you add candid photography or a cinematic film, and album and video deliverables.",
+      "Costs in Vijayawada depend on how many functions you want covered, the team size, whether you add candid photography or a cinematic film, and album and video deliverables.",
       "Set the budget you're comfortable with and your request reaches only studios that work within it. Every studio that accepts shows you its details, so you can compare before you decide.",
     ],
     faqs: [
@@ -371,7 +371,7 @@ export const SEO_CITIES: SeoCity[] = [
       },
     ],
     costGuide: [
-      "Costs in Visakhapatnam depend on coverage hours and event days, crew size, travel to locations like Araku, drone coverage on beaches and hills, and deliverables such as films and albums.",
+      "Costs in Visakhapatnam depend on coverage hours and event days, team size, travel to locations like Araku, drone coverage on beaches and hills, and deliverables such as films and albums.",
       "Set your budget when you send the request; it only reaches studios that fit, and each one that accepts shares its details so you can compare.",
     ],
     faqs: [
@@ -437,14 +437,14 @@ export const SERVICE_CITY_PAGES: ServiceCityPage[] = [
       {
         name: "Multi-day wedding",
         range: "₹1,80,000 – ₹2,75,000+",
-        description: "Three to four days with a larger crew.",
-        includes: ["Crew of 4–6", "Reels and films", "Premium albums"],
+        description: "Three to four days with a larger team.",
+        includes: ["Team of 4–6", "Reels and films", "Premium albums"],
       },
     ],
     faqs: [
       {
         q: "How much does a wedding photographer cost in Hyderabad?",
-        a: "It depends on the number of functions, crew size, films, drone use and albums. The ranges on this page are indicative; you set your own budget in the request, and only studios that fit it respond.",
+        a: "It depends on the number of functions, team size, films, drone use and albums. The ranges on this page are indicative; you set your own budget in the request, and only studios that fit it respond.",
       },
       {
         q: "Do Hyderabad wedding photographers cover Nikah and Walima?",
@@ -482,7 +482,7 @@ export const SERVICE_CITY_PAGES: ServiceCityPage[] = [
     ],
     localTip: {
       title: "Plan for early muhurthams",
-      body: "Many Vijayawada muhurthams fall before sunrise. Confirm the crew's arrival time and lighting plan with your studio, especially for temple or open-air mandaps.",
+      body: "Many Vijayawada muhurthams fall before sunrise. Confirm the team's arrival time and lighting plan with your studio, especially for temple or open-air mandaps.",
     },
     faqs: [
       {

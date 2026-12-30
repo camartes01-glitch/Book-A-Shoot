@@ -305,47 +305,6 @@ export default function LoginScreen() {
         {isDemoAuthMode() ? <Muted style={styles.demoBadge}>Demo mode</Muted> : null}
       </View>
 
-      <View style={styles.consentCard}>
-        <Pressable
-          style={styles.agreeRow}
-          onPress={() => setAgreed((v) => !v)}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: agreed }}
-          accessibilityLabel="I agree to the Terms and Conditions and the Privacy Policy"
-        >
-          <View style={[styles.checkbox, agreed && styles.checkboxOn]}>
-            {agreed ? <Check size={14} color="#FFFFFF" strokeWidth={3} /> : null}
-          </View>
-          <Text style={styles.agreeText}>
-            I have read and agree to the{" "}
-            <Text style={styles.agreeLink} onPress={() => router.push("/terms" as any)}>
-              Terms and Conditions
-            </Text>{" "}
-            and the{" "}
-            <Text style={styles.agreeLink} onPress={() => router.push("/privacy" as any)}>
-              Privacy Policy
-            </Text>
-            , and I consent to Book A Shoot using my details to match me with photographers and to contact me about my
-            bookings. Abusive or objectionable behaviour is not tolerated.
-          </Text>
-        </Pressable>
-        <Pressable
-          style={styles.agreeRow}
-          onPress={() => setUpdatesOk((v) => !v)}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: updatesOk }}
-          accessibilityLabel="Send me offers and updates, optional"
-        >
-          <View style={[styles.checkbox, updatesOk && styles.checkboxOn]}>
-            {updatesOk ? <Check size={14} color="#FFFFFF" strokeWidth={3} /> : null}
-          </View>
-          <Text style={styles.agreeText}>
-            (Optional) Send me offers and updates by email. I can opt out at any time.
-          </Text>
-        </Pressable>
-        {!agreed ? <Muted style={styles.agreeHint}>Tick the first box to sign in or create an account.</Muted> : null}
-      </View>
-
       {mode === "signin" ? (
         <View style={{ gap: spacing.md }}>
           <Field
@@ -379,6 +338,46 @@ export default function LoginScreen() {
             <Text style={styles.forgotLinkText}>Forgot Password?</Text>
           </Pressable>
           {error ? <Muted style={{ color: colors.danger, fontWeight: "700" }}>{error}</Muted> : null}
+          <View style={styles.consentCard}>
+            <Pressable
+              style={styles.agreeRow}
+              onPress={() => setAgreed((v) => !v)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: agreed }}
+              accessibilityLabel="I agree to the Terms and Conditions and the Privacy Policy"
+            >
+              <View style={[styles.checkbox, agreed && styles.checkboxOn]}>
+                {agreed ? <Check size={14} color="#FFFFFF" strokeWidth={3} /> : null}
+              </View>
+              <Text style={styles.agreeText}>
+                I have read and agree to the{" "}
+                <Text style={styles.agreeLink} onPress={() => router.push("/terms" as any)}>
+                  Terms and Conditions
+                </Text>{" "}
+                and the{" "}
+                <Text style={styles.agreeLink} onPress={() => router.push("/privacy" as any)}>
+                  Privacy Policy
+                </Text>
+                , and I consent to Book A Shoot using my details to match me with photographers and to contact me about my
+                bookings. Abusive or objectionable behaviour is not tolerated.
+              </Text>
+            </Pressable>
+            <Pressable
+              style={styles.agreeRow}
+              onPress={() => setUpdatesOk((v) => !v)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: updatesOk }}
+              accessibilityLabel="Send me offers and updates, optional"
+            >
+              <View style={[styles.checkbox, updatesOk && styles.checkboxOn]}>
+                {updatesOk ? <Check size={14} color="#FFFFFF" strokeWidth={3} /> : null}
+              </View>
+              <Text style={styles.agreeText}>
+                (Optional) Send me offers and updates by email. I can opt out at any time.
+              </Text>
+            </Pressable>
+            {!agreed ? <Muted style={styles.agreeHint}>Tick the first box to sign in or create an account.</Muted> : null}
+          </View>
           <Button
             label="Sign in"
             onPress={onSignIn}
@@ -418,6 +417,46 @@ export default function LoginScreen() {
             onChangeText={setSignupPassword}
           />
           {error ? <Muted style={{ color: colors.danger, fontWeight: "700" }}>{error}</Muted> : null}
+          <View style={styles.consentCard}>
+            <Pressable
+              style={styles.agreeRow}
+              onPress={() => setAgreed((v) => !v)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: agreed }}
+              accessibilityLabel="I agree to the Terms and Conditions and the Privacy Policy"
+            >
+              <View style={[styles.checkbox, agreed && styles.checkboxOn]}>
+                {agreed ? <Check size={14} color="#FFFFFF" strokeWidth={3} /> : null}
+              </View>
+              <Text style={styles.agreeText}>
+                I have read and agree to the{" "}
+                <Text style={styles.agreeLink} onPress={() => router.push("/terms" as any)}>
+                  Terms and Conditions
+                </Text>{" "}
+                and the{" "}
+                <Text style={styles.agreeLink} onPress={() => router.push("/privacy" as any)}>
+                  Privacy Policy
+                </Text>
+                , and I consent to Book A Shoot using my details to match me with photographers and to contact me about my
+                bookings. Abusive or objectionable behaviour is not tolerated.
+              </Text>
+            </Pressable>
+            <Pressable
+              style={styles.agreeRow}
+              onPress={() => setUpdatesOk((v) => !v)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: updatesOk }}
+              accessibilityLabel="Send me offers and updates, optional"
+            >
+              <View style={[styles.checkbox, updatesOk && styles.checkboxOn]}>
+                {updatesOk ? <Check size={14} color="#FFFFFF" strokeWidth={3} /> : null}
+              </View>
+              <Text style={styles.agreeText}>
+                (Optional) Send me offers and updates by email. I can opt out at any time.
+              </Text>
+            </Pressable>
+            {!agreed ? <Muted style={styles.agreeHint}>Tick the first box to sign in or create an account.</Muted> : null}
+          </View>
           <Button
             label="Create account"
             onPress={onCreateAccount}

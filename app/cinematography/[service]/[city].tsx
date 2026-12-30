@@ -112,7 +112,7 @@ export default function CinematographyCityHubPage() {
               <View style={styles.badgeRow}>
                 <View style={styles.cityBadge}>
                   <MapPin size={13} color={colors.primaryDark} />
-                  <Text style={styles.cityBadgeText}>{data.cityName} Commercial Aerial Crew</Text>
+                  <Text style={styles.cityBadgeText}>{data.cityName} Commercial Aerial Team</Text>
                 </View>
               </View>
 
