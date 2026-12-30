@@ -10,6 +10,27 @@
   var API = "https://api.camartes.com/api/public/member-cities";
   var NS = "http://www.w3.org/2000/svg";
 
+  var STATES = null, stReq = null;
+  function drawStates(svg, tip) {
+    function paint() {
+      if (!STATES || svg.querySelector(".map__st")) return;
+      var first = svg.querySelector(".map__pin"), g = document.createElementNS(NS, "g");
+      STATES.forEach(function (st) {
+        var a = document.createElementNS(NS, st.s ? "a" : "g"); a.setAttribute("class", "map__st");
+        if (st.s) { a.setAttribute("href", "/photographers/state/" + st.s); a.setAttribute("aria-label", "Photographers in " + st.n); }
+        var p = document.createElementNS(NS, "path"); p.setAttribute("d", st.d); p.setAttribute("class", "map__state"); a.appendChild(p);
+        function show() { if (!tip) return; tip.textContent = st.n; tip.hidden = false; }
+        a.addEventListener("mousemove", function (ev) { if (!tip) return; var r = svg.getBoundingClientRect(); tip.style.left = (ev.clientX - r.left) + "px"; tip.style.top = (ev.clientY - r.top - 14) + "px"; show(); });
+        a.addEventListener("mouseleave", function () { if (tip) tip.hidden = true; });
+        g.appendChild(a);
+      });
+      var land = svg.querySelector(".map__land");
+      svg.insertBefore(g, land.nextSibling);
+    }
+    if (STATES) { paint(); return; }
+    if (!stReq && "fetch" in window) stReq = fetch("/assets/data/india-states.json").then(function (r) { return r.json(); }).then(function (d) { STATES = d; }).catch(function () {});
+    if (stReq) stReq.then(paint);
+  }
   function draw(root, cities) {
     var svg = root.querySelector("[data-map-svg]");
     var tip = root.querySelector("[data-map-tip]");
@@ -20,6 +41,7 @@
     var land = document.createElementNS(NS, "path");
     land.setAttribute("d", INDIA_PATH); land.setAttribute("class", "map__land");
     svg.appendChild(land);
+    drawStates(svg, tip);
     cities.forEach(function (c, i) {
       var p = place(c.lat, c.lon);
       var a = document.createElementNS(NS, "a");

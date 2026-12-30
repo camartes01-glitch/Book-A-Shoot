@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   ActivityIndicator,
   Alert,
@@ -141,6 +142,11 @@ export default function LoginScreen() {
   const [error, setError] = useState("");
   // Customers must accept the terms before they sign in or register (App Store guideline 1.2)
   const [agreed, setAgreed] = useState(false);
+  // Optional, never pre-ticked: permission for promotional email. Kept on the device and sent with the account when the API supports it.
+  const [updatesOk, setUpdatesOk] = useState(false);
+  useEffect(() => {
+    AsyncStorage.setItem("bas_marketing_consent", updatesOk ? "yes" : "no").catch(() => {});
+  }, [updatesOk]);
   const { width: screenWidth } = useWindowDimensions();
   const isWide = screenWidth >= 720;
   const signInInFlight = useRef(false);
@@ -299,6 +305,47 @@ export default function LoginScreen() {
         {isDemoAuthMode() ? <Muted style={styles.demoBadge}>Demo mode</Muted> : null}
       </View>
 
+      <View style={styles.consentCard}>
+        <Pressable
+          style={styles.agreeRow}
+          onPress={() => setAgreed((v) => !v)}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: agreed }}
+          accessibilityLabel="I agree to the Terms and Conditions and the Privacy Policy"
+        >
+          <View style={[styles.checkbox, agreed && styles.checkboxOn]}>
+            {agreed ? <Check size={14} color="#FFFFFF" strokeWidth={3} /> : null}
+          </View>
+          <Text style={styles.agreeText}>
+            I have read and agree to the{" "}
+            <Text style={styles.agreeLink} onPress={() => router.push("/terms" as any)}>
+              Terms and Conditions
+            </Text>{" "}
+            and the{" "}
+            <Text style={styles.agreeLink} onPress={() => router.push("/privacy" as any)}>
+              Privacy Policy
+            </Text>
+            , and I consent to Book A Shoot using my details to match me with photographers and to contact me about my
+            bookings. Abusive or objectionable behaviour is not tolerated.
+          </Text>
+        </Pressable>
+        <Pressable
+          style={styles.agreeRow}
+          onPress={() => setUpdatesOk((v) => !v)}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: updatesOk }}
+          accessibilityLabel="Send me offers and updates, optional"
+        >
+          <View style={[styles.checkbox, updatesOk && styles.checkboxOn]}>
+            {updatesOk ? <Check size={14} color="#FFFFFF" strokeWidth={3} /> : null}
+          </View>
+          <Text style={styles.agreeText}>
+            (Optional) Send me offers and updates by email. I can unsubscribe at any time with one tap.
+          </Text>
+        </Pressable>
+        {!agreed ? <Muted style={styles.agreeHint}>Tick the first box to sign in or create an account.</Muted> : null}
+      </View>
+
       {mode === "signin" ? (
         <View style={{ gap: spacing.md }}>
           <Field
@@ -408,30 +455,6 @@ export default function LoginScreen() {
         onPress={onGoogleSignIn}
       />
 
-      <Pressable
-        style={styles.agreeRow}
-        onPress={() => setAgreed((v) => !v)}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: agreed }}
-        accessibilityLabel="I agree to the Terms of Service and Privacy Policy"
-      >
-        <View style={[styles.checkbox, agreed && styles.checkboxOn]}>
-          {agreed ? <Check size={14} color="#FFFFFF" strokeWidth={3} /> : null}
-        </View>
-        <Text style={styles.agreeText}>
-          I agree to the{" "}
-          <Text style={styles.agreeLink} onPress={() => router.push("/terms" as any)}>
-            Terms of Service
-          </Text>{" "}
-          and{" "}
-          <Text style={styles.agreeLink} onPress={() => router.push("/privacy" as any)}>
-            Privacy Policy
-          </Text>
-          . Abusive, threatening or objectionable content and behaviour is not tolerated, and accounts that break
-          these rules are removed.
-        </Text>
-      </Pressable>
-      {!agreed ? <Muted style={styles.agreeHint}>Tick the box above to sign in or create an account.</Muted> : null}
       </View>
 
       {/* Orange loading animation overlay shown ONLY when login or Google sign-in is loading */}
@@ -490,6 +513,7 @@ const styles = StyleSheet.create({
   },
   forgotLinkText: { color: colors.primaryDark, fontSize: 14, fontWeight: "700" },
   agreeLocked: { opacity: 0.4 },
+  consentCard: { borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: spacing.md, gap: spacing.sm, backgroundColor: "#FFF7ED" },
   agreeRow: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginTop: spacing.sm },
   checkbox: {
     width: 22,

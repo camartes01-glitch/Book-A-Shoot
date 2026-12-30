@@ -33,7 +33,12 @@ const read = (p) => fs.readFileSync(p, "utf8");
 // Pages built entirely by the generator use a trimmed copy of site.css (scripts/build-lite-css.js)
 const LITE = path.join(SRC, "assets", "css", "site-lite.css");
 const liteVer = fs.existsSync(LITE) ? require("crypto").createHash("md5").update(fs.readFileSync(LITE)).digest("hex").slice(0, 8) : null;
+// Every generated hero gets the same two things: a "How to book" button and the one-line story.
+const STORY = "No endless scrolling through hundreds of profiles. Share your requirements and budget once, and we match your best six in minutes.";
+const withStory = (text) => text.replace(/<div class="ct-hero__row">(.*?)<\/div>/s, (m, inner) =>
+  `<div class="ct-hero__row">${inner}${inner.includes('href="/how-to-book"') ? "" : '<a class="ct-btn ct-btn--ghost" href="/how-to-book">How to book</a>'}</div><p class="ct-hero__story">${STORY}</p>`);
 const write = (rel, text) => {
+  if (text.includes('class="ct-hero__row"') && !text.includes("ct-hero__story")) text = withStory(text);
   if (liteVer && text.includes('<main id="main" class="ct">')) text = text.replace(/\/assets\/css\/site\.css\?v=[0-9a-f]+/, `/assets/css/site-lite.css?v=${liteVer}`);
   const full = path.join(OUT, rel);
   fs.mkdirSync(path.dirname(full), { recursive: true });
@@ -418,13 +423,15 @@ function versusBlock(c) {
 </div></section>`;
 }
 
+const searchBox = (target) => `<div class="ps" data-place-search${target ? ` data-filter-target="${target}"` : ""}></div><script src="/assets/js/place-search.js?v=1" defer></script>`;
+
 function linksBlock(c, pages, near) {
   const chips = pages.map((p) => `<a class="ct-chip" href="${p.href}">${esc(p.text)}</a>`).join("");
   const nearChips = near.map((n) => `<a class="ct-chip" href="/photographers/${n.slug}">${esc(n.name)} <small>photographers</small></a>`).join("");
   return `<section class="ct-sec ct-sec--white" aria-labelledby="ln-h"><div class="ct-wrap">
 <div class="ct-head"><span class="ct-hand">More in ${esc(c.name)}</span><h2 id="ln-h">Everything we shoot in ${esc(c.name)}</h2></div>
 <div class="ct-chips">${chips}</div>
-${near.length ? `<div class="ct-head" style="margin-top:44px"><h2 style="font-size:clamp(22px,3vw,30px)">Also live nearby</h2></div><div class="ct-chips">${nearChips}</div>` : ""}
+${near.length ? `<div class="ct-head" style="margin-top:44px"><h2 style="font-size:clamp(22px,3vw,30px)">Also live nearby</h2></div>${searchBox("#nearby-chips")}<div class="ct-chips" id="nearby-chips">${nearChips}</div>` : ""}
 </div></section>`;
 }
 
@@ -448,7 +455,7 @@ function mapBlock(list, opts = {}) {
 <div class="map" data-india-map data-cities='${esc(seed)}'><div class="map__stage"><div style="position:relative"><svg class="map__svg" data-map-svg role="img" aria-label="Map of India with a pin on every town our professionals are from"></svg><div class="map__tip" data-map-tip hidden></div></div>
 <div class="map__side"><span class="ct-hand">Find your people</span><h3>Pick a city, get its best</h3><p>Every pin is a real town where verified Camartes professionals live and work. Click one and see who is there for your shoot.</p>
 <button class="ct-btn map__find" type="button" data-near-me>${pinSvg} Find photographers near me</button>
-<div class="ct-chips map__chips" aria-label="All cities">${chips}</div></div></div></div>
+${searchBox(".map__chips")}<div class="ct-chips map__chips" aria-label="All cities">${chips}</div></div></div></div>
 </div></section>`;
 }
 
@@ -480,7 +487,7 @@ function setMeta(top, m) {
   rep(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${HOST}/assets/img/${m.og}">`);
   t = t.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
   t = t.replace(/<script type="application\/ld\+json">.*?<\/script>\n?/gs, "");
-  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=21">`);
+  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=22">`);
   t = t.replace("</head>", `<script type="application/ld+json">${JSON.stringify(m.schema).replace(/</g, "\\u003c")}</script>\n</head>`);
   t = t.replace(/<body class="[^"]*">/, '<body class="is-inner">');
   return t;
@@ -583,7 +590,7 @@ function fitDesc(d) {
 function placesBlock(type, c) {
   if (type !== "state") return "";
   const chips = (c.children || []).map((n) => `<a class="ct-chip" href="/photographers/${n.slug}">${esc(n.name)}${n.live ? " <small>verified pros live</small>" : ""}</a>`).join("");
-  return `<section class="ct-sec ct-sec--white" aria-labelledby="pl-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">Cities and towns</span><h2 id="pl-h">Find photographers in cities and towns across ${esc(c.name)}</h2><p>Pick your place to see photographers, videographers and the shoots you can book there.</p></div><div class="ct-chips">${chips}</div></div></section>`;
+  return `<section class="ct-sec ct-sec--white" aria-labelledby="pl-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">Cities and towns</span><h2 id="pl-h">Find photographers in cities and towns across ${esc(c.name)}</h2><p>Pick your place to see photographers, videographers and the shoots you can book there.</p></div>${searchBox("#state-chips")}<div class="ct-chips" id="state-chips">${chips}</div></div></section>`;
 }
 
 
@@ -652,7 +659,7 @@ function injectAfterHero(html, block) {
   const h = html.indexOf('<section class="phero');
   const e = h > 0 ? html.indexOf("</section>", h) : -1;
   if (e < 0) return injectInto(html, block);
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=21">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=22">';
   let out = html.slice(0, e + 10) + `<div class="ct">${block}</div>` + html.slice(e + 10);
   return css ? out.replace("</head>", `${css}\n</head>`) : out;
 }
@@ -663,7 +670,7 @@ function injectInto(html, block, marker = "handpicked") {
   const end = html.lastIndexOf("</main>");
   const at = cta > 0 ? cta : end;
   if (at < 0) return html;
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=21">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=22">';
   const withCss = css ? html.replace("</head>", `${css}\n</head>`) : html;
   const shift = withCss.length - html.length;
   return withCss.slice(0, at + shift) + `<div class="ct">${block}</div>` + withCss.slice(at + shift);
@@ -696,7 +703,7 @@ function writeLocationsIndex(shell, LOC, stateChildren, liveTowns) {
 <div class="ct-hero__row"><a class="ct-btn ct-btn--big" href="${LOGIN}">Start booking ${arrow}</a><a class="ct-btn ct-btn--ghost" href="#states">Browse by state</a></div></div></section>`;
   const main = `<main id="main" class="ct">${hero}${crumbs([["Home", "/"], ["Photographers", "/photographers"], ["All locations"]])}${promise({ name: "your city" })}
 <section class="ct-sec ct-sec--white" aria-labelledby="pc-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">Priority cities</span><h2 id="pc-h">Best photographers in our priority cities</h2></div><div class="ct-chips">${cityChips}</div></div></section>
-<section class="ct-sec" id="states" aria-labelledby="st-all"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">State by state</span><h2 id="st-all">Photographers near me, by state and union territory</h2></div><div class="ct-accs">${stateBlocks}</div></div></section>
+<section class="ct-sec" id="states" aria-labelledby="st-all"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">State by state</span><h2 id="st-all">Photographers near me, by state and union territory</h2></div>${searchBox()}<div class="ct-accs">${stateBlocks}</div></div></section>
 ${noFeeBlock()}${faqBlock(faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
   write("photographers/locations.html", setMeta(shell.top, meta) + main + shell.bottom);
   return 1;
@@ -765,7 +772,7 @@ function writeIntentPages(shell, list) {
     const cityRow = kind ? `<section class="ct-sec ct-sec--white"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">By city</span><h2>${kind === "video" ? "Videographers" : "Wedding photographers"} in these cities</h2></div><div class="ct-chips">${live(kind).sort((a, b) => a.name.localeCompare(b.name)).map((c) => `<a class="ct-chip" href="${kind === "video" ? `/videographers/${c.slug}` : `/photographers/wedding/${c.slug}`}">${esc(c.name)}</a>`).join("")}</div></div></section>` : "";
     const guide = `<section class="ct-sec" id="guide"><div class="ct-wrap ct-guide"><div class="ct-answer"><span class="ct-hand">The quick answer</span><p>${esc(P.answer)}</p></div>${secs}<p class="ct-searches"><strong>Related:</strong> ${links}</p></div></section>`;
     const main = `<main id="main" class="ct">${hero}${crumbs([["Home", "/"], [P.h1.replace(/<[^>]+>/g, "")]])}${guide}${P.map ? mapBlock(list, { h2: "Tap your city. Meet your crew." }) : ""}${cityRow}${noFeeBlock()}${faqBlock(P.faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
-    write(`${P.slug}.html`, setMeta(shell.top, meta) + main + (P.map ? shell.bottom.replace("</body>", '<script src="/assets/js/cities-map.js?v=1" defer></script></body>') : shell.bottom));
+    write(`${P.slug}.html`, setMeta(shell.top, meta) + main + (P.map ? shell.bottom.replace("</body>", '<script src="/assets/js/cities-map.js?v=2" defer></script></body>') : shell.bottom));
     n += 1;
   }
   return n;
@@ -1164,7 +1171,7 @@ function writeMapPage(shell, list) {
   const detail = `<section class="ct-sec" aria-labelledby="dt-h"><div class="ct-wrap ct-guide"><h2 id="vf-h">The checks every photographer passes</h2><ol class="ct-list"><li><b>Identity.</b> Aadhaar is verified securely through DigiLocker (KYC).</li><li><b>Profile, address and references.</b> The admin team checks that the profile, address proof and references agree with each other.</li><li><b>Portfolio and social links.</b> The team looks at their pictures, showreel and social pages, so borrowed or thin portfolios are not approved.</li><li><b>Services.</b> Each service, its city and what is offered is reviewed manually, so every listing is real.</li><li><b>Equipment.</b> Gear is listed against serial numbers, and one serial number cannot be registered by two members.</li><li><b>Site verification.</b> Studios and other business members are visited in person by a Camartes field executive.</li><li><b>Hand-picked approval.</b> Only when the checks pass does the admin team approve the profile. Accounts that do not pass are put on hold, asked for more information or not approved, and an approved member can lose approval after a report.</li></ol><p>Read the full process on <a href="https://www.camartes.com/how-we-verify-members" rel="noopener">how Camartes verifies members</a> and <a href="https://www.camartes.com/trust-and-verification" rel="noopener">trust and verification</a>.</p><h2 id="dt-h">What decides who gets your request</h2><ul class="ct-list"><li><b>Your budget.</b> You choose Essential, Signature or Elite, or enter your own amount. Photographers see it before accepting, so nobody bargains afterwards.</li><li><b>Your location choice.</b> Photographers from your event city, a specific area, or another city whose team travels to you.</li><li><b>Your requirements.</b> Event type, number of days, photography and videography needs, add-ons and deliverables, entered once.</li><li><b>Your date and their response.</b> Photographers who read your brief and are free accept within an hour (9 AM to 9 PM IST). The next best match replaces anyone who declines or does not reply, up to six.</li></ul><h2>Why your phone stays quiet</h2><p>Your contact details do not go to everyone. Only photographers who accept your request can reach you, and their name, portfolio and social links unlock for you at the same moment. You compare, chat in the app, confirm one, and pay them directly. Book A Shoot takes zero commission.</p><h2>What we do not do</h2><p>Approval cannot be bought. We do not sell rankings, publish a paid top 10 or promise availability before a photographer accepts. We also do not show names, photos or contacts on public pages. That is deliberate, to protect your privacy and theirs.</p><p class="ct-searches"><strong>Read next:</strong> <a href="/how-to-book">How to book</a> &middot; <a href="/how-it-works">How it works</a> &middot; <a href="/why-choose-us">Why choose us</a> &middot; <a href="/how-to-select-the-best-photographer">How to choose the best photographer</a> &middot; <a href="/photographers/locations">All states and cities</a></p></div></section>`;
   const cityList = `<section class="ct-sec ct-sec--white" aria-labelledby="cl-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">The full list</span><h2 id="cl-h">Cities with verified photographers right now</h2></div><div class="ct-chips">${live.map((c) => `<a class="ct-chip" href="/photographers/${c.slug}">Photographers in ${esc(c.name)}</a>`).join("")}</div></div></section>`;
   const main = `<main id="main" class="ct">${hero}${crumbs([["Home", "/"], ["Handpicked photographers"]])}${mapBlock(list, { h2: `Handpicked photographers from ${N} cities` })}${three}${detail}${cityList}${noFeeBlock()}${faqBlock(faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
-  write("handpicked-photographers.html", setMeta(shell.top, meta) + main + shell.bottom.replace("</body>", '<script src="/assets/js/cities-map.js?v=1" defer></script></body>'));
+  write("handpicked-photographers.html", setMeta(shell.top, meta) + main + shell.bottom.replace("</body>", '<script src="/assets/js/cities-map.js?v=2" defer></script></body>'));
   return 1;
 }
 
@@ -1214,7 +1221,7 @@ function writeBestOnlinePage(shell, list) {
   const regions = `<section class="ct-sec" aria-labelledby="rg-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">All over India</span><h2 id="rg-h">Best photographers in every part of India</h2></div>${regionBlocks}<p class="ct-searches"><strong>More:</strong> <a href="/photographers/locations">All states, cities and towns</a> &middot; <a href="/photographers-near-me">Photographers near me</a> &middot; <a href="/top-10-photographers">Top 10 photographers</a> &middot; <a href="/affordable-photographers-near-me">Affordable photographers</a> &middot; <a href="/wedding-photographers-near-me">Wedding photographers</a> &middot; <a href="/videographers-near-me">Videographers</a></p></div></section>`;
   const types = `<section class="ct-sec ct-sec--white" aria-labelledby="ty-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">Every kind of shoot</span><h2 id="ty-h">Types of photography you can book</h2><p>Whatever the occasion, one request reaches photographers who do exactly that work.</p></div><div class="ct-chips">${TYPES_LIST.map(([t, h]) => `<a class="ct-chip" href="${h}">${esc(t)}</a>`).join("")}</div>${cta("Book my shoot")}</div></section>`;
   const main = `<main id="main" class="ct">${hero}${crumbs([["Home", "/"], ["Best photographers online"]])}${intro}${profiles}${STEPS_STRIP}${mapBlock(list, { h2: "Best photographers from cities all over India" })}${regions}${types}${noFeeBlock()}${faqBlock(faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
-  write("best-photographers-online.html", setMeta(shell.top, meta) + main + shell.bottom.replace("</body>", '<script src="/assets/js/cities-map.js?v=1" defer></script></body>'));
+  write("best-photographers-online.html", setMeta(shell.top, meta) + main + shell.bottom.replace("</body>", '<script src="/assets/js/cities-map.js?v=2" defer></script></body>'));
   return 1;
 }
 
@@ -1257,6 +1264,21 @@ async function main() {
   made += writeRankPages(shell, list, stateChildren);
   const deep = require("./deep-pages.js")({ shell, list, write, setMeta, picture, esc, card, moreTile, STEPS_STRIP, noFeeBlock, crumbs, faqBlock, HOST, LOGIN, arrow, fitDesc, MC, andList, rot, exists });
   made += deep.made;
+  {
+    // search index for the place search box: states, cities and towns, localities
+    const items = [];
+    const seen = new Set();
+    const add = (n, t, u, s, l) => { const k = t + u; if (seen.has(k)) return; seen.add(k); items.push({ n, t, u, ...(s ? { s } : {}), ...(l ? { l: 1 } : {}) }); };
+    for (const st of LOC.states) add(st.name, "State", `/photographers/state/${st.slug}`, null, (stateChildren.get(st.name) || []).some((k) => k.live));
+    const cityState = (slug) => { const L = locBySlug.get(slug); return L ? L.state : null; };
+    for (const c of list) add(c.name, "City", `/photographers/${c.slug}`, c.state || cityState(c.slug), true);
+    for (const c of extras) add(c.name, "City", `/photographers/${c.slug}`, c.state, false);
+    for (const c of MAIN_ONLY.values()) add(c.name, "City", `/photographers/${c.slug}`, c.state, false);
+    for (const [slug, L] of locBySlug) add(L.name, "City", `/photographers/${slug}`, L.state, false);
+    const { CITY_SLUGS: DCS, LOCALITIES: DLOC } = require("./data/deep-places.js");
+    for (const cs of DCS) for (const l of DLOC[cs]) add(l.n, "Area", `/photographers/near-me/${cs}/${l.s}`, MC[cs].name, true);
+    write("assets/data/places.json", JSON.stringify(items));
+  }
   if (exists("guides.html")) {
     const chipsHtml = Object.entries(deep.guideList).flatMap(([cs, g]) => g.map(([h, t]) => `<a class="ct-chip" href="${h}">${esc(t)}</a>`)).join("");
     const block = `<section class="ct-sec ct-sec--white" id="city-guides" aria-labelledby="cg-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">City guides</span><h2 id="cg-h">Photography guides for Hyderabad, Bengaluru, Vijayawada and Visakhapatnam</h2></div><div class="ct-chips">${chipsHtml}</div></div></section>`;
@@ -1350,14 +1372,14 @@ async function main() {
   const mapHtml = mapBlock(list);
   for (const rel of ["index.html", "photographers.html"]) {
     const html = read(path.join(SRC, rel));
-    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=21">';
+    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=22">';
     let out = css ? html.replace("</head>", `${css}\n</head>`) : html;
     if (rel === "index.html") {
       const intro = out.indexOf('id="introduction"');
       const endIntro = intro > 0 ? out.indexOf("</section>", intro) : -1;
       if (endIntro > 0) {
         out = out.slice(0, endIntro + 10) + mapBlock(list, { h2: "All the cities our photographers are from" }) + out.slice(endIntro + 10);
-        out = out.replace("</body>", '<script src="/assets/js/cities-map.js?v=1" defer></script></body>');
+        out = out.replace("</body>", '<script src="/assets/js/cities-map.js?v=2" defer></script></body>');
         write(rel, out);
         continue;
       }
@@ -1365,7 +1387,7 @@ async function main() {
     const marker = '<section class="popular-searches"';
     const at = out.indexOf(marker);
     out = at > 0 ? out.slice(0, at) + mapHtml + out.slice(at) : out.replace("</main>", mapHtml + "</main>");
-    out = out.replace("</body>", '<script src="/assets/js/cities-map.js?v=1" defer></script></body>');
+    out = out.replace("</body>", '<script src="/assets/js/cities-map.js?v=2" defer></script></body>');
     write(rel, out);
   }
 
@@ -1390,7 +1412,7 @@ async function main() {
 <h1>Photographers <em>near me</em> in one tap</h1><p class="ct-hero__lede">Your city is probably on the map. Tap it and meet the verified photographers and videographers who work there. You tell us the shoot and your budget, and we handpick the best for you.</p>
 <div class="ct-hero__row"><a class="ct-btn ct-btn--big" href="${LOGIN}">Start booking ${arrow}</a><a class="ct-btn ct-btn--ghost" href="#cities">Open the map</a></div></div></section>`;
     const main = `<main id="main" class="ct">${hero}${crumbs([["Home", "/"], ["Photographers near me"]])}${promise({ name: "your city" })}${mapBlock(list, { h2: "Tap your city. Meet your crew." })}${STEPS_STRIP}<section class="ct-sec"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">Search your way</span><h2>Find photographers by what you need</h2></div><div class="ct-chips">${INTENTS.map((i) => `<a class="ct-chip" href="/${i.slug}">${esc(i.title.split(" | ")[0])}</a>`).join("")}</div></div></section>${noFeeBlock()}${faqBlock(faq)}${finalBlock("hub", { name: "your city" })}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">Start booking ${arrow}</a></div></main>`;
-    write("photographers-near-me.html", setMeta(shell.top, meta) + main + shell.bottom.replace("</body>", '<script src="/assets/js/cities-map.js?v=1" defer></script></body>'));
+    write("photographers-near-me.html", setMeta(shell.top, meta) + main + shell.bottom.replace("</body>", '<script src="/assets/js/cities-map.js?v=2" defer></script></body>'));
     made += 1;
   }
 
