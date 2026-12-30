@@ -96,6 +96,8 @@ function patchLd(html, route, date) {
     } catch {
       return all;
     }
+    const strip = (o) => { if (Array.isArray(o)) o.forEach(strip); else if (o && typeof o === "object") { delete o.email; Object.values(o).forEach(strip); } };
+    strip(data);
     const nodes = Array.isArray(data) ? data : data["@graph"] ? data["@graph"] : [data];
     for (const n of nodes) {
       if (!n || typeof n !== "object") continue;
@@ -195,17 +197,24 @@ function externalizeInlineStyles(html) {
   const decode = (t) => t.replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&");
   const out = html.replace(/<([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[^\s>"'=]+(?:="[^"]*"|='[^']*')?)*?)\s+style="([^"]*)"((?:\s+[^\s>"'=]+(?:="[^"]*"|='[^']*')?)*)\s*(\/?)>/g, (all, tag, pre, css, post, selfClose) => {
     const text = decode(css).trim().replace(/;$/, "");
-    if (!text || /url\(|--|display\s*:\s*none|opacity|transform|visibility|animation|transition|<|>/i.test(text)) return all;
+    if (!text || /url\(|display\s*:\s*none|opacity|transform|visibility|animation|transition|<|>/i.test(text)) return all;
+    const decls = text.split(";").map((d) => d.trim()).filter(Boolean);
+    const customOnly = decls.every((d) => d.startsWith("--"));
+    if (!customOnly && decls.some((d) => d.startsWith("--"))) return all;
     if (/^(script|style|html|head)$/i.test(tag)) return all;
-    let cls = rules.get(text);
-    if (!cls) { cls = "i" + rules.size.toString(36); rules.set(text, cls); }
+    const key = (customOnly ? "c|" : "n|") + text;
+    let cls = rules.get(key);
+    if (!cls) { cls = "i" + rules.size.toString(36); rules.set(key, cls); }
     let attrs = pre + post;
     if (/\sclass="/.test(attrs)) attrs = attrs.replace(/\sclass="([^"]*)"/, (m, c) => ` class="${c} ${cls}"`);
     else attrs += ` class="${cls}"`;
     return `<${tag}${attrs}${selfClose ? " /" : ""}>`;
   });
   if (!rules.size) return html;
-  const css = [...rules].map(([text, cls]) => `.${cls}{${text.replace(/;\s*/g, " !important;")} !important}`.replace(/ !important;\s*!important/g, " !important")).join("");
+  const css = [...rules].map(([key, cls]) => {
+    const text = key.slice(2);
+    return key.startsWith("c|") ? `.${cls}{${text}}` : `.${cls}{${text.split(";").map((d) => d.trim()).filter(Boolean).join(" !important;")} !important}`;
+  }).join("");
   return out.replace("</head>", `<style>${css}</style></head>`);
 }
 
@@ -289,6 +298,8 @@ function enhance(html, rel) {
       `<p class="page-updated" style="max-width:1200px;margin:0 auto;padding:12px 20px 28px;font-size:13px;line-height:1.5;color:#4b5563">Last updated: <time datetime="${date}">${prettyDate(date)}</time></p></main>`,
     );
   }
+  // plain-text email addresses invite scrapers; the entity renders the same for people
+  html = html.replace(/(<script[\s\S]*?<\/script>)|info@bookashoot\.online/g, (m, sc) => (sc ? sc : "info&#64;bookashoot.online"));
   return externalizeInlineStyles(html);
 }
 
