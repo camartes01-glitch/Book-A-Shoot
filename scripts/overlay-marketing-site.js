@@ -105,6 +105,12 @@ function patchLd(html, route, date) {
         if (!n.inLanguage) n.inLanguage = "en-IN";
       }
       // Homepage and contact page: describe the business as a nationwide service so it is understood as a local-style business.
+      if (types.includes("Organization")) {
+        if (!n.hasMap) n.hasMap = MAP_URL;
+        const same = [].concat(n.sameAs || []);
+        for (const u of [GBP_URL, MAP_URL]) if (!same.includes(u)) same.push(u);
+        n.sameAs = same;
+      }
       if (types.includes("Organization") && (route === "/" || route === "/contact") && !types.includes("ProfessionalService")) {
         n["@type"] = ["Organization", "ProfessionalService"];
         if (!n.areaServed) n.areaServed = { "@type": "Country", name: "India" };
@@ -166,8 +172,16 @@ function fitDescription(html) {
   return best ? html.split(`content="${m[1]}"`).join(`content="${best}"`) : html;
 }
 
+const MAP_URL = "https://maps.app.goo.gl/ZPViYtUftMEbeE4N9";
+const GBP_URL = "https://share.google/E8YhlW38TeZ34fMaQ";
+const ADDRESS = "Ratan Tata Innovation Hub, Vijayawada, Andhra Pradesh";
+
 function enhance(html, rel) {
   const route = routeOf(rel);
+  // Footer address opens the map; a second link opens the Google Business Profile.
+  html = html.split(`${ADDRESS}</p>`).join(
+    `<a href="${MAP_URL}" target="_blank" rel="noopener">${ADDRESS}</a><br><a href="${GBP_URL}" target="_blank" rel="noopener">Book A Shoot on Google</a></p>`,
+  );
   if (!/noindex/i.test(html)) html = fitDescription(html);
   const noindex = /<meta name="robots" content="[^"]*noindex/i.test(html);
   const date = (LASTMOD[route] && LASTMOD[route].d) || new Date().toISOString().slice(0, 10);
