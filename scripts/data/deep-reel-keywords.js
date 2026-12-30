@@ -1,0 +1,68 @@
+/* Keyword pages for CamReels: the phrases people type when they want reels or short videos shot properly.
+   Honest copy: DSLR + gimbal, edited reels, "starting from" price only where the site already states it. */
+const KEYWORDS = {
+  "reels-with-dslr-camera": {
+    name: "Reels with DSLR Camera", label: "DSLR reel videographers", one: "DSLR reel videographer", img: "camreels/hero-frame",
+    titles: ["Reels with DSLR Camera in {c}", "{c} DSLR Reels, Edited and Ready", "Book DSLR Reels in {c}, Low Budget", "DSLR Camera Reels, {c}"], national: "Reels with DSLR Camera | Book Edited Reels",
+    hand: "Not a phone. A real camera.",
+    lede: "A DSLR with a gimbal gives sharper detail, softer backgrounds and smoother movement than a phone. Book a verified videographer and get edited reels within a low budget.",
+    what: ["Most reels are shot on phones. A DSLR with a fast lens separates you from the background, handles low light better and keeps skin tones and food colours true. A gimbal keeps walking and turning shots smooth, so the reel feels like a short film, not a selfie.", "Every CamReels shoot uses a DSLR or mirrorless camera, a gimbal, lenses and proper audio when needed. The videographer also edits the reels, so you receive files that are ready to post."],
+    points: ["Shallow depth of field that makes you or your product stand out", "Stable gimbal shots for walks, reveals and transitions", "Better low-light results indoors and at night", "True colours for food, fashion and products", "Edited to a beat, with captions if you ask"],
+    faq: [["Why shoot reels on a DSLR instead of a phone?", "A DSLR with a fast lens and gimbal gives sharper images, smoother movement and a more professional look than most phones, especially in low light."], ["Are the reels edited?", "Yes. Your videographer edits the reels and delivers files ready to post. Share the style and music mood you like."], ["Is DSLR reel shooting expensive?", "CamReels start from ₹4,000, and you set your budget in the request. Only verified videographers who fit it respond."]],
+  },
+  "reels-videographers": {
+    name: "Reels Videographers", label: "reel videographers", one: "reel videographer", img: "camreels/h-hub",
+    titles: ["Reels Videographers in {c}", "Hire a Reel Videographer in {c}", "Book Reel Videographers in {c}", "{c} Reel Videographers, Low Budget"], national: "Reels Videographers | Book the Best, Low Budget",
+    hand: "Book the best reel videographers",
+    lede: "Book the best reel videographers and get edited reels in a low budget. Share your idea once and up to six verified videographers accept.",
+    what: ["A reel videographer plans, shoots and edits short vertical videos for Instagram Reels, YouTube Shorts and Facebook. The best ones start with your goal: more followers, more footfall or more enquiries.", "On Book A Shoot you do not scroll through profiles. You share the idea, the number of reels and your budget. Verified, KYC-checked videographers who fit it accept, and you compare and confirm one."],
+    points: ["Verified, admin-approved videographers only", "Up to six accept your request, so you can compare", "Reels are edited and ready to post", "You pay your videographer directly", "Zero commission and no platform fee from Book A Shoot"],
+    faq: [["How do I hire a reel videographer?", "Share the idea, the number of reels and your budget in one request. Up to six verified videographers who fit it accept, and you choose one."], ["What do I get in the end?", "Edited vertical reels ready to post, shot on a DSLR with a gimbal."], ["Can I book several reels in one shoot?", "Yes. A batch of reels in one shoot day is the most budget-friendly way to plan content."]],
+  },
+  "reels-photographers": {
+    name: "Reels Photographers", label: "reels photographers", one: "reels photographer", img: "camreels/h-influencers",
+    titles: ["Reels Photographers in {c}", "Photographers for Reels in {c}", "Book a Reels Photographer in {c}", "{c} Reels Photographers, Low Budget"], national: "Reels Photographers | Photos and Reels Together",
+    hand: "Photos and reels from one shoot",
+    lede: "Need photos and reels from the same shoot? Book a photographer who also shoots edited reels, within your budget.",
+    what: ["Many creators and brands want stills and reels from the same session. A reels photographer plans the set so you leave with edited reels and a gallery of photos, in the same look.", "Tell us what you need in your request: how many reels, how many photos, and where they will be used. Verified professionals who offer both accept."],
+    points: ["Reels and photos from one shoot day", "Matching look and colour across both", "Outfit and location changes planned in advance", "Edited reels ready to post", "A budget set by you"],
+    faq: [["Can one person shoot both photos and reels?", "Often yes. Mention both in your request, and professionals who cover both accept."], ["Is it cheaper to book photos and reels together?", "One shoot day often costs less than two separate bookings. You set the budget and only professionals who fit it respond."], ["Are the reels shot on a DSLR?", "Yes. CamReels are shot on a DSLR with a gimbal, never only on a phone."]],
+  },
+  "reels-shoot": {
+    name: "Reels Shoot", label: "reels shoot videographers", one: "reel videographer", img: "camreels/h-events",
+    titles: ["Reels Shoot in {c}", "Book a Reels Shoot in {c}", "{c} Reels Shoot, Edited Reels", "Reels Shoot Near Me in {c}"], national: "Reels Shoot | Book a Reel Videographer Online",
+    hand: "Plan it once, shoot it properly",
+    lede: "Book a reels shoot with a verified videographer. Plan the ideas, shoot a batch in one day and get edited reels, on a low budget.",
+    what: ["A reels shoot is a planned session where a videographer shoots several short vertical videos in one go. Good shoots start with a short list of ideas, the outfits or products and the locations.", "Plan the hooks, pick a place, and let the videographer handle framing, light and the edit. A batch shoot keeps your look consistent and your cost low."],
+    points: ["Share a list of reel ideas or let the videographer plan them", "Shoot a batch of reels in one day", "Outfit, product or location changes planned in advance", "Edited with a hook, a beat and captions if you want", "Delivered ready to post"],
+    faq: [["How long does a reels shoot take?", "Most batch shoots take two to four hours, depending on the number of reels and locations."], ["What should I prepare?", "A list of ideas, two or three outfits or products, and a location. Your videographer helps with the rest."], ["How do I keep the cost low?", "Plan a batch of reels in one shoot day. Only videographers who fit your budget respond."]],
+  },
+  "video-shoot": {
+    name: "Videos Shoot", label: "videographers", one: "videographer", img: "camreels/h-advertisements",
+    titles: ["Video Shoot in {c}", "Book a Video Shoot in {c}", "{c} Video Shoot, Edited Videos", "Videos Shoot Near Me in {c}"], national: "Videos Shoot | Book a Videographer, Low Budget",
+    hand: "Shoot, edit, post",
+    lede: "Book a video shoot for your brand, event or channel. Verified videographers shoot and edit, within your budget.",
+    what: ["A video shoot can be a product demo, a brand story, an event highlight or a talking-head video. The videographer plans shots, records clean audio and edits the final cut.", "Describe the video, the length and where it will be shown, and verified videographers who fit your budget accept."],
+    points: ["Brand, product and event videos", "Clean audio and steady shots", "Edited with music, captions and your logo", "Vertical and horizontal versions on request", "No platform fee, no commission"],
+    faq: [["What kinds of videos can I book?", "Brand films, product videos, event highlights, interviews and social videos. Share the brief in your request."], ["Can I get both vertical and horizontal versions?", "Yes. Mention both formats in your request."], ["How long before I get the video?", "Delivery depends on length and edits. Agree the timeline with your videographer before you confirm."]],
+  },
+  "short-video-shoot": {
+    name: "Short Videos Shoot", label: "short video videographers", one: "short video videographer", img: "camreels/h-vloggers",
+    titles: ["Short Video Shoot in {c}", "Book Short Videos Shoot in {c}", "{c} Short Video Shoot, Edited", "Short Videos for Instagram, {c}"], national: "Short Videos Shoot | Book a Videographer",
+    hand: "Short videos that hold attention",
+    lede: "Get short videos shot and edited for Instagram, YouTube Shorts and WhatsApp. Book verified videographers within your budget.",
+    what: ["Short videos work when the first two seconds grab attention and the message is clear. A videographer plans the hook, shoots on a DSLR with a gimbal and edits the cut.", "Tell us where the video will be posted and how long it should be, and verified videographers who fit your budget accept."],
+    points: ["Hook-first planning for the first two seconds", "Vertical framing for Reels and Shorts", "Captions and music added", "A batch of short videos in one shoot", "Edited, ready-to-post files"],
+    faq: [["How long can a short video be?", "Most short videos run fifteen to sixty seconds. Share the platform and the length in your request."], ["Can you edit videos I already have?", "Mention it in your request. Some videographers also edit existing footage."], ["Do I need a script?", "No. Share the idea and message, and the videographer plans shots and edits."]],
+  },
+  "low-budget-reels": {
+    name: "Low Budget Reels", label: "low budget reel videographers", one: "reel videographer", img: "camreels/h-product",
+    titles: ["Low Budget Reels in {c}", "Edited Reels in a Low Budget, {c}", "Book Low Budget Reels in {c}", "{c} Low Budget Reel Videographers"], national: "Low Budget Reels | Edited Reels, DSLR Shot",
+    hand: "Good reels, honest budget",
+    lede: "Book the best videographers and get edited reels in a low budget. CamReels start from ₹4,000, shot on a DSLR with a gimbal.",
+    what: ["A low budget does not have to mean a low-quality reel. The biggest savings come from planning: a batch of reels in one shoot, a clear list of ideas and one location.", "You set your budget in the request. Only verified videographers who fit it accept, so there is no bargaining. CamReels start from ₹4,000, and you pay your videographer directly."],
+    points: ["Batch several reels into one shoot day", "Plan ideas and outfits in advance", "Pick one or two locations", "Share your budget once", "Pay your videographer directly with zero commission"],
+    faq: [["How much do reels cost?", "CamReels start from ₹4,000. The final amount depends on the number of reels and the plan, and you set your budget in the request."], ["How do I get the best result on a small budget?", "Shoot a batch in one day, keep the ideas simple and share references you like."], ["Is a lower budget lower quality?", "Every CamReels shoot uses a DSLR with a gimbal and includes editing. A smaller plan means fewer reels, not a lower standard."]],
+  },
+};
+module.exports = { KEYWORDS };

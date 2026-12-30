@@ -5,6 +5,8 @@
 const { CITY_SLUGS, PLACES, LOCALITIES } = require("./data/deep-places.js");
 const { SERVICES, LOC_SERVICES, INTENTS } = require("./data/deep-services.js");
 const { AUDIENCES } = require("./data/deep-reels.js");
+const { KEYWORDS } = require("./data/deep-reel-keywords.js");
+const FOUNDER_PAGES = require("./data/founder-pages.json");
 
 module.exports = function writeDeepPages(ctx) {
   const { shell, list, write, setMeta, picture, esc, card, moreTile, STEPS_STRIP, noFeeBlock, crumbs, faqBlock, HOST, LOGIN, arrow, fitDesc, MC, andList, rot, exists } = ctx;
@@ -79,6 +81,13 @@ module.exports = function writeDeepPages(ctx) {
     write(rel, setMeta(shell.top, meta) + main + shell.bottom);
     return 1;
   };
+  // The founder's guide for candid wedding photography lives on as a support page; its story is shown here, where people land.
+  const founderNote = (key, c) => {
+    if (key !== "candid-wedding") return "";
+    const f = FOUNDER_PAGES.find((x) => x.path === `/photographers/${c.slug}/candid-wedding-photography`);
+    if (!f) return "";
+    return `<h2>A note from the founder</h2><blockquote class="ct-founder"><p>${esc(f.story)}</p><footer>&mdash; G Sai Amarnath, Founder &amp; CEO, Camartes Photography Ecosystem and Book A Shoot. <a href="${f.path}">Read the full founder&rsquo;s guide</a></footer></blockquote>`;
+  };
   let made = 0;
 
   /* ---------- 1. service pages in each city ---------- */
@@ -114,7 +123,7 @@ module.exports = function writeDeepPages(ctx) {
       const otherSvc = Object.entries(SERVICES).filter(([k]) => k !== key).map(([k, s]) => [svcPath(k, cs), `${s.name} in ${c.name}`]);
       const html = `<main id="main" class="ct">${hero({ img, alt: `${S.name} in ${c.name}`, live: `Book online in ${c.name}`, hand: S.hands[ci % S.hands.length], h1: emCity(pattern, c.name), lede: S.angle[cs], cta: `Find my ${S.one}` })}${cards(c, S.craft, si, S.label)}${STEPS_STRIP}${crumbs([["Home", "/"], ["Photographers", "/photographers"], [c.name, `/photographers/${cs}`], [S.name]])}
 ${body(`${answer(`To book ${S.label} in ${c.name}, share your event, date, locality and budget once. Verified ${S.label} who fit your budget accept, up to six respond, and you compare before you confirm. Book the best ${S.label} in ${c.name}, within your budget, with zero commission.`)}
-<h2>${esc(S.name)} in ${esc(c.name)}: what to expect</h2><p>${esc(S.what)}</p><p>${esc(M.style)}</p><p>${esc(`Typical requests in ${c.name} are in ${M.lang}, and you can name the language you want your ${S.one} to speak. ${seasonSentence}.`)}</p>
+${founderNote(key, c)}<h2>${esc(S.name)} in ${esc(c.name)}: what to expect</h2><p>${esc(S.what)}</p><p>${esc(M.style)}</p><p>${esc(`Typical requests in ${c.name} are in ${M.lang}, and you can name the language you want your ${S.one} to speak. ${seasonSentence}.`)}</p>
 <h2>What your ${esc(S.one)} will shoot</h2><ul class="ct-list">${S.shots.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
 ${spotsBlock}
 <h2>How booking works, step by step</h2><ol class="ct-tl">${S.steps.map(([h, p]) => `<li><b>${esc(h)}.</b> ${esc(p)}</li>`).join("")}</ol>
@@ -336,6 +345,71 @@ ${noFeeBlock()}${faqBlock(faq)}${final("photographers", c.name, `Find my ${c.nam
     made += out(`photographers/services/${cs}.html`, meta, html);
   });
 
+
+  /* ---------- 7. CamReels keyword pages: reels with DSLR, reels videographers, reels shoot, short videos ---------- */
+  const kwKeys = Object.keys(KEYWORDS);
+  const kwPath = (k, cs) => (cs ? `/camreels/${k}/${cs}` : `/camreels/${k}`);
+  const CITY_TEMPLATES = [
+    (c, M, PL) => `${c.name}'s light changes through the day. ${M.season.split(". ")[0]}. A DSLR copes with ${PL[0].n} in harsh sun and ${PL[3].n} at blue hour far better than a phone, and a gimbal keeps walking shots smooth on busy streets.`,
+    (c, M, PL) => `${c.name} runs on ${M.industry}, so reels here are often made for local businesses, creators and events. A videographer who works in ${c.name} knows which places film well, such as ${andList(PL.slice(0, 3).map((p) => p.n))}.`,
+    (c, M, PL) => `Photos and reels often come from the same session in ${c.name}. Popular backdrops include ${andList(PL.slice(0, 3).map((p) => p.n))}, and your photographer plans outfit changes so both sets match.`,
+    (c, M, PL) => `A reels shoot in ${c.name} works best when planned around place and hour. ${PL[1].n}: ${lc(PL[1].tip)} ${PL[2].n}: ${lc(PL[2].tip)}`,
+    (c, M, PL) => `Businesses and brands in ${c.name}, from ${M.industry.split(",")[0]} to local shops and events, book video shoots for launches, offers and stories. Share the brief and verified videographers who know ${c.name} accept.`,
+    (c, M, PL) => `Short videos shot in ${c.name} get attention when they show somewhere people recognise, such as ${andList(PL.slice(0, 3).map((p) => p.n))}. A hook in the first two seconds does the rest.`,
+    (c, M, PL) => `You can keep a reel budget low in ${c.name} by shooting a batch at one or two places, such as ${PL[0].n} and ${PL[4].n}, and planning outfits and ideas before the day.`,
+  ];
+  const NAT_CARDS = () => {
+    const cities = list.filter((c) => c.video && c.video.count > 0).sort((a, b) => b.video.count - a.video.count).slice(0, 5);
+    return cities.map((c) => card("video", c.name, (c.video.taglines || [])[0])).join("") + moreTile("verified reel videographers across India");
+  };
+  kwKeys.forEach((key, ki) => {
+    const K = KEYWORDS[key];
+    const steps = [["Share the idea", "Tell us what you are promoting, how many reels you want and where they will be posted."], ["Set your budget", "Pick a tier or your own amount. Only videographers who fit it respond."], ["Compare verified videographers", "Up to six accept. Chat and confirm one."], ["Shoot and receive edited reels", "Your videographer shoots on a DSLR with a gimbal and delivers edited files."]];
+    // national page
+    {
+      const pathName = kwPath(key);
+      const title = K.national.length > 60 ? K.national.slice(0, 60).replace(/\s+\S*$/, "") : K.national;
+      usedTitles.add(title);
+      const desc = fitDesc(`${K.name}: ${lc(K.lede.split(". ")[0])}. CamReels start from ₹4,000. Zero commission.`);
+      const faq = [...K.faq, ["Does Book A Shoot charge a commission?", "No. Zero commission, no platform fee and no GST from Book A Shoot. You pay your videographer directly."]];
+      const meta = { title, desc, path: pathName, og: "heroes/camreels.jpg", schema: schema({ pathName, title, desc, faq, serviceName: K.name, serviceType: "Reel videography", area: { "@type": "Country", name: "India" }, crumbItems: [["Home", "/"], ["CamReels", "/camreels"], [K.name, pathName]] }) };
+      const html = `<main id="main" class="ct">${hero({ img: K.img, alt: `${K.name} shot with a DSLR and gimbal`, live: "CamReels", hand: K.hand, h1: esc(K.name === "Low Budget Reels" ? "Low Budget Reels, Edited and Ready" : K.name), lede: K.lede, cta: "Start my reel request" })}<section class="ct-sec ct-sec--white ct-sec--tight" id="handpicked"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">A few of the videographers on CamReels</span><h2>Book the best videographers, get edited reels</h2></div><div class="ct-cards">${NAT_CARDS()}</div></div></section>${STEPS_STRIP}${crumbs([["Home", "/"], ["CamReels", "/camreels"], [K.name]])}
+${body(`${answer(`${K.lede} Share your idea and budget once, and up to six verified videographers accept. Every CamReels shoot uses a DSLR with a gimbal and includes editing.`)}<h2>${esc(K.name)}: how it works</h2>${K.what.map((t) => `<p>${esc(t)}</p>`).join("")}<h2>What you get</h2><ul class="ct-list">${K.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><h2>How to book, step by step</h2><ol class="ct-tl">${steps.map(([h, p2]) => `<li><b>${esc(h)}.</b> ${esc(p2)}</li>`).join("")}</ol><p>CamReels start from ₹4,000, and you pay your videographer directly.</p>`)}
+${linkSection("By city", `${K.name} in your city`, CITY_SLUGS.map((x) => [kwPath(key, x), `${K.name} in ${cityObj(x) ? cityObj(x).name : x}`]).concat([["/camreels", "CamReels home"]]))}
+${linkSection("By audience", "Reels for every audience", Object.entries(AUDIENCES).map(([k, x]) => [`/camreels/${REEL_AUD_PAGE[k]}`, `Reels for ${x.label}`]))}
+${linkSection("Related searches", "More ways to book reels", kwKeys.filter((x) => x !== key).map((x) => [kwPath(x), KEYWORDS[x].name]))}
+${noFeeBlock()}${faqBlock(faq)}<section class="ct-final"><div class="ct-wrap"><span class="ct-hand">Ready when you are</span><h2>Book the best videographers and get edited reels in a low budget.</h2><p>Takes about two minutes. Share your idea and budget, and verified videographers come to you.</p><a class="ct-btn ct-btn--big" href="${LOGIN}">Start my reel request ${arrow}</a></div></section></main>`;
+      made += out(`camreels/${key}.html`, meta, html);
+    }
+    // the same keyword in each primary city
+    CITY_SLUGS.forEach((cs, ci) => {
+      const c = cityObj(cs);
+      if (!c) return;
+      const M = MC[cs];
+      const PL = PLACES[cs];
+      const pathName = kwPath(key, cs);
+      const title = titleFor(K.titles, ci, { c: c.name });
+      const pattern = fill(K.titles[ci % K.titles.length], { c: c.name });
+      const desc = fitDesc(`${K.name} in ${c.name}: ${lc(K.lede.split(". ")[0])}. CamReels start from ₹4,000. Zero commission.`);
+      const ideas = rot(M.reels, ki).slice(0, 3);
+      const faq = [...K.faq, [`Which places in ${c.name} work for reels?`, `${andList(rot(PL, ki).slice(0, 3).map((p) => p.n))} are popular. Your videographer plans the shots, light and timing with you.`], ["Does Book A Shoot charge a commission?", "No. Zero commission, no platform fee and no GST from Book A Shoot. You pay your videographer directly."]];
+      const meta = { title, desc, path: pathName, og: "heroes/camreels.jpg", schema: schema({ pathName, title, desc, faq, serviceName: `${K.name} in ${c.name}`, serviceType: "Reel videography", area: cityArea(c, { state: STATE[cs] }), crumbItems: [["Home", "/"], ["CamReels", "/camreels"], [K.name, kwPath(key)], [c.name, pathName]] }) };
+      const html = `<main id="main" class="ct">${hero({ img: K.img, alt: `${K.name} in ${c.name}`, live: `CamReels in ${c.name}`, hand: K.hand, h1: emCity(pattern, c.name), lede: K.lede, cta: "Start my reel request" })}${cards(c, "video", ki, "reel videographers")}${STEPS_STRIP}${crumbs([["Home", "/"], ["CamReels", "/camreels"], [K.name, kwPath(key)], [c.name]])}
+${body(`${answer(`To book ${K.label} in ${c.name}, share your idea, the number of reels and your budget once. Verified videographers who fit it accept, up to six, and you choose. Book the best videographers in ${c.name} and get edited reels in a low budget.`)}<h2>${esc(K.name)} in ${esc(c.name)}</h2>${K.what.map((t) => `<p>${esc(t)}</p>`).join("")}<p>${esc(CITY_TEMPLATES[(ki + ci) % CITY_TEMPLATES.length](c, M, PL))}</p><h2>What you get</h2><ul class="ct-list">${K.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+<h2>Reel ideas that suit ${esc(c.name)}</h2><div class="ct-grid2">${ideas.map((r) => `<div class="ct-tile"><h3>${esc(uc(r))}</h3><p>${esc(`Shot on location in ${c.name} with a DSLR and gimbal, edited with a hook and a beat.`)}</p></div>`).join("")}</div>
+<h2>How to book, step by step</h2><ol class="ct-tl">${steps.map(([h, p2]) => `<li><b>${esc(h)}.</b> ${esc(p2)}</li>`).join("")}</ol><p>${esc(`CamReels start from ₹4,000. Tell us what you are shooting in ${c.name}, and a verified videographer plans the shots.`)}</p>`)}
+${linkSection(`More in ${c.name}`, `CamReels pages for ${c.name}`, kwKeys.filter((x) => x !== key).map((x) => [kwPath(x, cs), `${KEYWORDS[x].name} in ${c.name}`]).concat([[`/camreels/${cs}`, `CamReels in ${c.name}`], [kwPath(key), `${K.name} across India`]]))}
+${linkSection(`${K.name}, other cities`, `${K.name} in other cities`, CITY_SLUGS.filter((x) => x !== cs).map((x) => [kwPath(key, x), `${K.name} in ${cityObj(x) ? cityObj(x).name : x}`]))}
+${linkSection("By audience", `Reels for every audience in ${c.name}`, Object.entries(AUDIENCES).map(([k, x]) => [audPath(k, cs), `Reels for ${x.label} in ${c.name}`]))}
+${noFeeBlock()}${faqBlock(faq)}<section class="ct-final"><div class="ct-wrap"><span class="ct-hand">Ready when you are</span><h2>Book the best videographers in ${esc(c.name)} and get edited reels in a low budget.</h2><p>Takes about two minutes. Share your idea and budget, and verified videographers come to you.</p><a class="ct-btn ct-btn--big" href="${LOGIN}">Start my reel request ${arrow}</a></div></section></main>`;
+      made += out(`camreels/${key}/${cs}.html`, meta, html);
+    });
+  });
+  const keywordLinksHtml = (cs) => {
+    const arr = cs ? kwKeys.map((k) => [kwPath(k, cs), `${KEYWORDS[k].name} in ${cityObj(cs) ? cityObj(cs).name : cs}`]) : kwKeys.map((k) => [kwPath(k), KEYWORDS[k].name]);
+    return `<section class="ct-sec ct-sec--white" id="reel-keywords" aria-labelledby="rk-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">Popular searches</span><h2 id="rk-h">Book the best videographers. Get edited reels in a low budget.</h2></div>${chips(arr)}</div></section>`;
+  };
+
   // A compact block of chips for the existing city hub page, so every new page is one click from the hub.
   const linksHtml = (cs) => {
     const c = cityObj(cs);
@@ -343,5 +417,5 @@ ${noFeeBlock()}${faqBlock(faq)}${final("photographers", c.name, `Find my ${c.nam
     const arr = [[`/photographers/services/${cs}`, `All ${c.name} services`], ...Object.entries(SERVICES).map(([k, s]) => [svcPath(k, cs), `${s.name} in ${c.name}`]), ...Object.entries(INTENTS).map(([k, x]) => [intentPath(k, cs), `${x.name} in ${c.name}`]), ...LOCALITIES[cs].map((l) => [hubPath(cs, l.s), `Photographers in ${l.n}`]), ...Object.entries(AUDIENCES).map(([k, x]) => [audPath(k, cs), `Reels for ${x.label} in ${c.name}`]), ...(guideList[cs] || [])];
     return `<section class="ct-sec ct-sec--white" id="deep-links" aria-labelledby="dl-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">Everything in ${esc(c.name)}</span><h2 id="dl-h">Book the best ${esc(c.name)} photographers for every shoot, within your budget</h2></div>${chips(arr)}</div></section>`;
   };
-  return { made, guideList, linksHtml, cities: CITY_SLUGS, guideCards: guideList };
+  return { made, guideList, linksHtml, keywordLinksHtml, cities: CITY_SLUGS, guideCards: guideList };
 };

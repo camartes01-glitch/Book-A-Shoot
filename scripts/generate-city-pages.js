@@ -796,7 +796,7 @@ function writeFounderPages(shell, list) {
     const [kind, heroType, svcLink] = F_SVC[f.service];
     const live = Boolean(c.photo && c.photo.count > 0);
     // the wedding, pre-wedding and maternity topics already have a service page per city: keep these as support pages, not search results
-    const duplicatesExisting = ["wedding", "prewedding", "maternity"].includes(kind);
+    const duplicatesExisting = ["wedding", "prewedding", "maternity"].includes(kind) || (kind === "candid" && ["hyderabad", "bengaluru", "vijayawada", "visakhapatnam"].includes(slug));
     const noindex = !(live && !duplicatesExisting) && !process.env.INDEX_ALL_LOCATIONS;
     if (!noindex) indexed += 1;
     let title = `${f.service} in ${f.city} | Book A Shoot`;
@@ -1399,6 +1399,17 @@ async function main() {
   made += writeBestOnlinePage(shell, list);
   made += writeFounderPages(shell, list);
   made += writeAudiencePages(shell, list);
+  {
+    // CamReels home and the four primary-city CamReels pages link to the keyword pages
+    const camHome = path.join(OUT, "camreels.html");
+    if (fs.existsSync(camHome)) write("camreels.html", injectInto(read(camHome), deep.keywordLinksHtml(), "reel-keywords"));
+    for (const cs of deep.cities) {
+      const f = path.join(OUT, "camreels", `${cs}.html`);
+      const src = path.join(SRC, "camreels", `${cs}.html`);
+      const file = fs.existsSync(f) ? f : fs.existsSync(src) ? src : null;
+      if (file) write(`camreels/${cs}.html`, injectInto(read(file), deep.keywordLinksHtml(cs), "reel-keywords"));
+    }
+  }
   console.log(`generate-city-pages: ${list.length} towns, ${made} pages written, ${injected} existing pages given the handpicked block${haveCounts ? "" : " (professional counts not live yet)"}.`);
 }
 
