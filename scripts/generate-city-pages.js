@@ -211,14 +211,28 @@ const personSvg = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" c
 function moreTile(text) {
   return `<div class="ct-card ct-card--more"><strong>+ many more</strong><span>${text}</span><a class="ct-btn ct-btn--sm" href="${LOGIN}">Book them now</a></div>`;
 }
-function card(craft, city, tagline) {
+function card(craft, city, tagline, who) {
   const line = tagline
     ? `<p class="ct-tag">&ldquo;${esc(tagline)}&rdquo;</p>`
     : `<p class="ct-tag ct-tag--plain">Handpicked for ${esc(city)} shoots. Say what you need and budget, and we line them up.</p>`;
-  return `<article class="ct-card"><div class="ct-card__top"><div class="ct-avatar">${personSvg}</div><div class="ct-who" aria-hidden="true"><span class="ct-blur"></span><span class="ct-blur"></span></div></div>
-<span class="ct-badge">${lockSvg}${CRAFT_LABEL[craft]}</span>
+  // `who` is a masked label from the Camartes API (first and last letters only) and whether it is a studio or a freelancer
+  const kind = who && who.type === "studio" ? "studio" : who && who.type === "freelancer" ? "freelancer" : null;
+  const badge = kind ? `Verified ${craft === "video" ? "videographer" : "photographer"} &middot; ${kind}` : CRAFT_LABEL[craft];
+  const nameBlock = who && who.name
+    ? `<div class="ct-who"><span class="ct-mask">${esc(who.name)}</span><span class="ct-kind">${kind === "studio" ? "Studio" : "Freelancer"}</span></div>`
+    : '<div class="ct-who" aria-hidden="true"><span class="ct-blur"></span><span class="ct-blur"></span></div>';
+  return `<article class="ct-card"><div class="ct-card__top"><div class="ct-avatar">${personSvg}</div>${nameBlock}</div>
+<span class="ct-badge">${lockSvg}${badge}</span>
 <div class="ct-pin">${pinSvg}${esc(city)}</div>${line}
-<div class="ct-lock">${lockSvg}<span>Name and portfolio unlock when they accept your request.</span></div></article>`;
+<div class="ct-lock">${lockSvg}<span>Full name and portfolio unlock when they accept your request.</span></div></article>`;
+}
+
+// studios and freelancers alternate so both kinds show; the start point rotates by page so pages differ
+function mixKinds(list, off) {
+  const st = list.filter((x) => x.type === "studio"), fr = list.filter((x) => x.type !== "studio");
+  const out = [];
+  for (let i = 0; out.length < list.length; i += 1) { if (st.length) out.push(st[(i + off) % st.length]); if (fr.length && out.length < list.length) out.push(fr[(i + off) % fr.length]); if (out.length > 12) break; }
+  return out.filter((x, i, a) => a.findIndex((y) => y.name === x.name) === i);
 }
 
 function cardsBlock(type, c, data, kindKey) {
@@ -227,7 +241,8 @@ function cardsBlock(type, c, data, kindKey) {
   const lines = rot(data ? data.taglines || [] : [], OFF[kindKey || type] || 0);
   let cards = "";
   const shown = count > 0 ? Math.min(count, 5) : 3;
-  for (let i = 0; i < shown; i += 1) cards += card(T.craft, c.name, lines[i]);
+  const profs = data && Array.isArray(data.profiles) ? mixKinds(data.profiles, OFF[kindKey || type] || 0) : [];
+  for (let i = 0; i < shown; i += 1) cards += card(T.craft, c.name, lines[i], profs[i]);
   cards += moreTile(`verified ${esc(T.label)} in and around ${esc(c.name)}`);
   return `<section class="ct-sec ct-sec--white ct-sec--tight" id="handpicked" aria-labelledby="hp-h"><div class="ct-wrap">
 <div class="ct-head"><span class="ct-hand">A few of the pros in ${esc(c.name)}</span><h2 id="hp-h">Meet your <span class="ct-squiggle">${esc(c.name)} crew</span></h2>
@@ -487,7 +502,7 @@ function setMeta(top, m) {
   rep(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${HOST}/assets/img/${m.og}">`);
   t = t.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
   t = t.replace(/<script type="application\/ld\+json">.*?<\/script>\n?/gs, "");
-  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=22">`);
+  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=23">`);
   t = t.replace("</head>", `<script type="application/ld+json">${JSON.stringify(m.schema).replace(/</g, "\\u003c")}</script>\n</head>`);
   t = t.replace(/<body class="[^"]*">/, '<body class="is-inner">');
   return t;
@@ -659,7 +674,7 @@ function injectAfterHero(html, block) {
   const h = html.indexOf('<section class="phero');
   const e = h > 0 ? html.indexOf("</section>", h) : -1;
   if (e < 0) return injectInto(html, block);
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=22">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=23">';
   let out = html.slice(0, e + 10) + `<div class="ct">${block}</div>` + html.slice(e + 10);
   return css ? out.replace("</head>", `${css}\n</head>`) : out;
 }
@@ -670,7 +685,7 @@ function injectInto(html, block, marker = "handpicked") {
   const end = html.lastIndexOf("</main>");
   const at = cta > 0 ? cta : end;
   if (at < 0) return html;
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=22">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=23">';
   const withCss = css ? html.replace("</head>", `${css}\n</head>`) : html;
   const shift = withCss.length - html.length;
   return withCss.slice(0, at + shift) + `<div class="ct">${block}</div>` + withCss.slice(at + shift);
@@ -852,7 +867,12 @@ const audienceLinks = (cur) => `<div class="ct"><section class="ct-sec ct-sec--w
 function reelCards(list, who) {
   const cities = list.filter((c) => c.video && c.video.count > 0).sort((a, b) => b.video.count - a.video.count).slice(0, 5);
   if (!cities.length) return "";
-  const cards = cities.map((c) => card("video", c.name, (c.video.taglines || [])[0])).join("") + moreTile("verified reel videographers across India");
+  // CamReels shows freelancers and studios side by side
+  const pool = cities.flatMap((c) => (c.video.profiles || []).map((p) => ({ ...p, city: c.name })));
+  const studios = pool.filter((p) => p.type === "studio"), free = pool.filter((p) => p.type !== "studio");
+  const mixed = [];
+  for (let i = 0; mixed.length < cities.length && (i < studios.length || i < free.length); i += 1) { if (free[i]) mixed.push(free[i]); if (studios[i] && mixed.length < cities.length) mixed.push(studios[i]); }
+  const cards = cities.map((c, i) => card("video", mixed[i] ? mixed[i].city : c.name, (c.video.taglines || [])[0], mixed[i])).join("") + moreTile("verified reel videographers across India");
   return `<section class="ct-sec ct-sec--white ct-sec--tight" id="handpicked" aria-labelledby="hp-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">A few of the videographers on CamReels</span><h2 id="hp-h">Meet the crew behind your ${esc(who)} reels</h2><p>Verified videographers from cities across India are on ${camartesLink}. Their names, faces and work stay private until one of them accepts <em>your</em> request, so your phone never rings with strangers.</p></div><div class="ct-cards">${cards}</div><div class="ct-reassure"><p><strong>You don&rsquo;t have to worry.</strong> Share your reel idea and budget only once, and we give you the best handpicked reel videographers for it. No searching, no bargaining, no spam calls.</p><a class="ct-btn ct-btn--big" href="${LOGIN}">Get my handpicked videographers ${arrow}</a></div></div></section>`;
 }
 
@@ -1372,7 +1392,7 @@ async function main() {
   const mapHtml = mapBlock(list);
   for (const rel of ["index.html", "photographers.html"]) {
     const html = read(path.join(SRC, rel));
-    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=22">';
+    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=23">';
     let out = css ? html.replace("</head>", `${css}\n</head>`) : html;
     if (rel === "index.html") {
       const intro = out.indexOf('id="introduction"');

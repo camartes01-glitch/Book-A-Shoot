@@ -340,7 +340,7 @@ export default function LoginScreen() {
             {updatesOk ? <Check size={14} color="#FFFFFF" strokeWidth={3} /> : null}
           </View>
           <Text style={styles.agreeText}>
-            (Optional) Send me offers and updates by email. I can unsubscribe at any time with one tap.
+            (Optional) Send me offers and updates by email. I can opt out at any time.
           </Text>
         </Pressable>
         {!agreed ? <Muted style={styles.agreeHint}>Tick the first box to sign in or create an account.</Muted> : null}

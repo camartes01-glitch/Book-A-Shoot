@@ -193,7 +193,6 @@ function enhance(html, rel) {
   html = html.split(`${ADDRESS}</p>`).join(
     `<a href="${MAP_URL}" target="_blank" rel="noopener">${ADDRESS}</a><br><a href="${GBP_URL}" target="_blank" rel="noopener">Book A Shoot on Google</a></p>`,
   );
-  html = html.split('<a href="/privacy">Privacy</a>').join('<a href="/privacy">Privacy</a>\n        <a href="/unsubscribe">Unsubscribe</a>');
   // Hero story line + "How to book" button on every inner-page hero that does not already have one
   if (html.includes('class="phero ') && !html.includes("ct-hero__story") && !/^how-to-book|^how-it-works/.test(rel)) {
     const story = '<p class="ct-hero__story" style="margin:14px 0 0;max-width:560px;font-size:15px;line-height:1.55;font-weight:600;color:#fff;background:rgba(17,24,39,.55);border-left:4px solid #FF6B35;padding:10px 14px;border-radius:0 12px 12px 0">No endless scrolling through hundreds of profiles. Share your requirements and budget once, and we match your best six in minutes.</p>';

@@ -362,3 +362,5 @@ body.is-inner .phero__meta li{white-space:normal!important}
 .map__st{outline:none;cursor:pointer}
 .ct-chip[hidden]{display:none}
 .ct-hero__story{margin:16px 0 0;max-width:620px;font-size:15px;line-height:1.55;font-weight:600;color:#fff!important;background:rgba(17,24,39,.55);border-left:4px solid var(--ct-orange);padding:10px 14px;border-radius:0 12px 12px 0}
+.ct-mask{display:block;font-weight:800;font-size:17px;letter-spacing:.02em;color:var(--ct-ink)}
+.ct-kind{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:var(--ct-orange-d);background:var(--ct-peach);border-radius:999px;padding:2px 10px}
