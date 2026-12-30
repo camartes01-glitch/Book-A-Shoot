@@ -217,7 +217,7 @@ function card(craft, city, tagline, who) {
     : `<p class="ct-tag ct-tag--plain">Handpicked for ${esc(city)} shoots. Say what you need and budget, and we line them up.</p>`;
   // `who` is a masked label from the Camartes API (first and last letters only) and whether it is a studio or a freelancer
   const kind = who && who.type === "studio" ? "studio" : who && who.type === "freelancer" ? "freelancer" : null;
-  const badge = kind ? `Verified ${craft === "video" ? "videographer" : "photographer"} &middot; ${kind}` : CRAFT_LABEL[craft];
+  const badge = CRAFT_LABEL[craft];
   const nameBlock = who && who.name
     ? `<div class="ct-who"><span class="ct-mask">${esc(who.name)}</span><span class="ct-kind">${kind === "studio" ? "Studio" : "Freelancer"}</span></div>`
     : '<div class="ct-who" aria-hidden="true"><span class="ct-blur"></span><span class="ct-blur"></span></div>';
@@ -242,7 +242,8 @@ function cardsBlock(type, c, data, kindKey) {
   let cards = "";
   const shown = count > 0 ? Math.min(count, 5) : 3;
   const profs = data && Array.isArray(data.profiles) ? mixKinds(data.profiles, OFF[kindKey || type] || 0) : [];
-  for (let i = 0; i < shown; i += 1) cards += card(T.craft, c.name, lines[i], profs[i]);
+  const shownN = profs.length && count > 0 ? Math.min(shown, profs.length) : shown;
+  for (let i = 0; i < shownN; i += 1) cards += card(T.craft, c.name, lines[i], profs[i]);
   cards += moreTile(`verified ${esc(T.label)} in and around ${esc(c.name)}`);
   return `<section class="ct-sec ct-sec--white ct-sec--tight" id="handpicked" aria-labelledby="hp-h"><div class="ct-wrap">
 <div class="ct-head"><span class="ct-hand">A few of the pros in ${esc(c.name)}</span><h2 id="hp-h">Meet your <span class="ct-squiggle">${esc(c.name)} crew</span></h2>
@@ -502,7 +503,7 @@ function setMeta(top, m) {
   rep(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${HOST}/assets/img/${m.og}">`);
   t = t.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
   t = t.replace(/<script type="application\/ld\+json">.*?<\/script>\n?/gs, "");
-  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=23">`);
+  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=24">`);
   t = t.replace("</head>", `<script type="application/ld+json">${JSON.stringify(m.schema).replace(/</g, "\\u003c")}</script>\n</head>`);
   t = t.replace(/<body class="[^"]*">/, '<body class="is-inner">');
   return t;
@@ -674,7 +675,7 @@ function injectAfterHero(html, block) {
   const h = html.indexOf('<section class="phero');
   const e = h > 0 ? html.indexOf("</section>", h) : -1;
   if (e < 0) return injectInto(html, block);
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=23">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=24">';
   let out = html.slice(0, e + 10) + `<div class="ct">${block}</div>` + html.slice(e + 10);
   return css ? out.replace("</head>", `${css}\n</head>`) : out;
 }
@@ -685,7 +686,7 @@ function injectInto(html, block, marker = "handpicked") {
   const end = html.lastIndexOf("</main>");
   const at = cta > 0 ? cta : end;
   if (at < 0) return html;
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=23">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=24">';
   const withCss = css ? html.replace("</head>", `${css}\n</head>`) : html;
   const shift = withCss.length - html.length;
   return withCss.slice(0, at + shift) + `<div class="ct">${block}</div>` + withCss.slice(at + shift);
@@ -1392,7 +1393,7 @@ async function main() {
   const mapHtml = mapBlock(list);
   for (const rel of ["index.html", "photographers.html"]) {
     const html = read(path.join(SRC, rel));
-    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=23">';
+    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=24">';
     let out = css ? html.replace("</head>", `${css}\n</head>`) : html;
     if (rel === "index.html") {
       const intro = out.indexOf('id="introduction"');
