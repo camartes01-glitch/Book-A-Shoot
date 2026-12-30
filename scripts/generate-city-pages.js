@@ -435,7 +435,7 @@ function faqBlock(items) {
 
 function finalBlock(type, c) {
   const T = TYPES[type];
-  return `<section class="ct-final"><div class="ct-wrap"><span class="ct-hand">Ready when you are</span><h2>Tell us the shoot. We&rsquo;ll bring the best of ${esc(c.name)}.</h2><p>Takes about two minutes. Pick your requirements and budget, and verified ${esc(T.label)} come to you.</p><a class="ct-btn ct-btn--big" href="${LOGIN}">${esc(T.cta)} ${arrow}</a></div></section>`;
+  return `<section class="ct-final"><div class="ct-wrap"><span class="ct-hand">Ready when you are</span><h2>Book the best ${esc(T.label)} in ${esc(c.name)}, within your budget.</h2><p>Takes about two minutes. Share your requirements and budget, and verified ${esc(T.label)} come to you.</p><a class="ct-btn ct-btn--big" href="${LOGIN}">${esc(T.cta)} ${arrow}</a></div></section>`;
 }
 
 /* ---------- map ---------- */
@@ -1255,6 +1255,13 @@ async function main() {
   for (let i = extras.length - 1; i >= 0; i -= 1) if (MAIN_ONLY.has(extras[i].slug)) extras.splice(i, 1);
   let injected = 0;
   made += writeRankPages(shell, list, stateChildren);
+  const deep = require("./deep-pages.js")({ shell, list, write, setMeta, picture, esc, card, moreTile, STEPS_STRIP, noFeeBlock, crumbs, faqBlock, HOST, LOGIN, arrow, fitDesc, MC, andList, rot, exists });
+  made += deep.made;
+  if (exists("guides.html")) {
+    const chipsHtml = Object.entries(deep.guideList).flatMap(([cs, g]) => g.map(([h, t]) => `<a class="ct-chip" href="${h}">${esc(t)}</a>`)).join("");
+    const block = `<section class="ct-sec ct-sec--white" id="city-guides" aria-labelledby="cg-h"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">City guides</span><h2 id="cg-h">Photography guides for Hyderabad, Bengaluru, Vijayawada and Visakhapatnam</h2></div><div class="ct-chips">${chipsHtml}</div></div></section>`;
+    write("guides.html", injectInto(read(path.join(SRC, "guides.html")), block, "city-guides"));
+  }
 
   const plan = (c) => {
     const photo = c.photo && c.photo.count > 0;
@@ -1316,6 +1323,7 @@ async function main() {
         if (data && data.count > 0) html = injectAfterHero(html, cardsBlock(type, c, data));
         if (type === "hub" && c.state) html = injectInto(html, kwBlock(c, hasPage[c.slug], c.stateInfo), "kw-guide");
         if (["hub", "wedding", "video", "reels"].includes(type) && isMain(c.slug)) html = injectInto(html, cityPack(type, c), "city-pack");
+        if (type === "hub" && deep.cities.includes(c.slug)) html = injectInto(html, deep.linksHtml(c.slug), "deep-links");
         if (type === "video") html = html.replace(/Top Videographers in/g, "Best Videographers in").replace(/Top videographers in/g, "Best videographers in");
         if (html !== before) {
           write(rel, html);

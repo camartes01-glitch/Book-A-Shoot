@@ -149,7 +149,18 @@ const DESC_TAILS = [
 ];
 function fitDescription(html) {
   const m = html.match(/<meta name="description" content="([^"]*)"/i);
-  if (!m || m[1].length >= 150) return html;
+  if (!m) return html;
+  if (m[1].length > 160) {
+    // Too long: keep whole sentences that fit, else cut at a word boundary.
+    const sentences = m[1].split(/(?<=[.!?])\s+/);
+    let cut = "";
+    for (const sn of sentences) if ((cut ? cut + " " + sn : sn).length <= 160) cut = cut ? cut + " " + sn : sn;
+    if (cut.length < 120) cut = m[1].slice(0, 157).replace(/\s+\S*$/, "").replace(/[,;:]$/, "") + ".";
+    const old = m[1];
+    html = html.split(`content="${old}"`).join(`content="${cut}"`);
+    return fitDescription(html);
+  }
+  if (m[1].length >= 150) return html;
   let d = m[1].replace(/\s+$/, "");
   if (!/[.!?]$/.test(d)) d += ".";
   const low = d.toLowerCase();
