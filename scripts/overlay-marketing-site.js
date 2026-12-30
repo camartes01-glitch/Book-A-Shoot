@@ -60,15 +60,171 @@ function toNewHost(text) {
   return text.split(OLD_HOST).join(NEW_HOST);
 }
 
+// The tracking code lives in one cached file instead of being repeated inside every page.
+const TRACKING_FILE = TRACKING.replace(/^<script>/, "").replace(/<\/script>\s*$/, "");
+const TRACKING_TAG = '<script src="/assets/js/tracking.js?v=1" defer></script>';
 function withTracking(html) {
-  if (html.includes("GTM-MGHZHHLM")) return html;
-  return html.includes("</head>") ? html.replace("</head>", `${TRACKING}</head>`) : html;
+  if (html.includes("GTM-MGHZHHLM") || html.includes("/assets/js/tracking.js")) return html;
+  return html.includes("</head>") ? html.replace("</head>", `${TRACKING_TAG}</head>`) : html;
 }
 
 function listFiles(dir, base = dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
     return entry.isDirectory() ? listFiles(full, base) : [path.relative(base, full).split(path.sep).join("/")];
+  });
+}
+
+// ---- Page-level extras added to every marketing page at build time -------------------------------------------------
+let LASTMOD = {};
+try {
+  LASTMOD = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "lastmod.json"), "utf8"));
+} catch {}
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const prettyDate = (iso) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+const PAGE_TYPES = new Set(["WebPage", "AboutPage", "CollectionPage", "ContactPage", "Article", "BlogPosting", "FAQPage", "ItemList"]);
+
+function routeOf(rel) {
+  return ("/" + rel.replace(/\.html$/, "")).replace(/\/index$/, "") || "/";
+}
+
+function patchLd(html, route, date) {
+  return html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (all, json) => {
+    let data;
+    try {
+      data = JSON.parse(json);
+    } catch {
+      return all;
+    }
+    const nodes = Array.isArray(data) ? data : data["@graph"] ? data["@graph"] : [data];
+    for (const n of nodes) {
+      if (!n || typeof n !== "object") continue;
+      const types = [].concat(n["@type"] || []);
+      if (types.some((t) => PAGE_TYPES.has(t) && t !== "FAQPage" && t !== "ItemList") && !n.dateModified) {
+        n.dateModified = date;
+        if (!n.inLanguage) n.inLanguage = "en-IN";
+      }
+      // Homepage and contact page: describe the business as a nationwide service so it is understood as a local-style business.
+      if (types.includes("Organization") && (route === "/" || route === "/contact") && !types.includes("ProfessionalService")) {
+        n["@type"] = ["Organization", "ProfessionalService"];
+        if (!n.areaServed) n.areaServed = { "@type": "Country", name: "India" };
+        if (!n.openingHoursSpecification) {
+          n.openingHoursSpecification = {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            opens: "09:00",
+            closes: "21:00",
+          };
+        }
+      }
+    }
+    return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
+  });
+}
+
+// Descriptions between 150 and 160 characters read best in search results. Short ones get a plain closing line.
+const DESC_TAILS = [
+  [" Verified photographers, zero commission.", "commission"],
+  [" Book online in minutes.", "minutes"],
+  [" No platform fee.", "platform fee"],
+  [" Verified pros.", "verified"],
+  [" Zero commission.", "commission"],
+  [" Pay directly.", "pay "],
+  [" Book online.", "book online"],
+  [" Free to request.", "free"],
+  [" Get started today.", "get started"],
+  [" Simple and quick.", "quick"],
+  [" Start today.", "start"],
+  [" Try it now.", "try it"],
+  [" Takes minutes.", "minutes"],
+  [" Easy.", "easy"],
+  [" Fast.", "fast"],
+  [" Simple.", "simple"],
+];
+function fitDescription(html) {
+  const m = html.match(/<meta name="description" content="([^"]*)"/i);
+  if (!m || m[1].length >= 150) return html;
+  let d = m[1].replace(/\s+$/, "");
+  if (!/[.!?]$/.test(d)) d += ".";
+  const low = d.toLowerCase();
+  const usable = DESC_TAILS.filter(([t, k]) => !low.includes(k));
+  let best = null;
+  const tryAdd = (cur, from, depth, used) => {
+    if (best) return;
+    if (cur.length >= 150 && cur.length <= 160) {
+      best = cur;
+      return;
+    }
+    if (depth === 0 || cur.length > 160) return;
+    for (let i = from; i < usable.length; i++) {
+      const [t, k] = usable[i];
+      if (used.some((u) => u.includes(k) || k.includes(u))) continue;
+      tryAdd(cur + t, i + 1, depth - 1, used.concat(k));
+    }
+  };
+  tryAdd(d, 0, 5, []);
+  return best ? html.split(`content="${m[1]}"`).join(`content="${best}"`) : html;
+}
+
+function enhance(html, rel) {
+  const route = routeOf(rel);
+  if (!/noindex/i.test(html)) html = fitDescription(html);
+  const noindex = /<meta name="robots" content="[^"]*noindex/i.test(html);
+  const date = (LASTMOD[route] && LASTMOD[route].d) || new Date().toISOString().slice(0, 10);
+  let head = "";
+  const canon = (html.match(/<link rel="canonical" href="([^"]+)"/i) || [])[1];
+  if (canon && !noindex && !/hreflang=/.test(html)) {
+    head += `<link rel="alternate" hreflang="en-IN" href="${canon}"><link rel="alternate" hreflang="x-default" href="${canon}">`;
+  }
+  if (!/rel="dns-prefetch"/.test(html)) head += `<link rel="dns-prefetch" href="//camartes.com">`;
+  if (!/article:modified_time/.test(html)) head += `<meta property="article:modified_time" content="${date}"><meta property="og:updated_time" content="${date}">`;
+  html = html.replace("</head>", `${head}</head>`);
+  html = patchLd(html, route, date);
+  if (!/class="page-updated"/.test(html) && html.includes("</main>")) {
+    html = html.replace(
+      "</main>",
+      `<p class="page-updated" style="max-width:1200px;margin:0 auto;padding:12px 20px 28px;font-size:13px;line-height:1.5;color:#4b5563">Last updated: <time datetime="${date}">${prettyDate(date)}</time></p></main>`,
+    );
+  }
+  return html;
+}
+
+// Shrinks the site's own scripts and styles (vendor files are already minified). Sources stay readable in the repo.
+function minifyAssets() {
+  let minify, css;
+  try {
+    ({ minify } = require("terser"));
+    css = require("lightningcss");
+  } catch (e) {
+    console.warn("overlay-marketing-site: minifier not available, assets left as they are.", e.message);
+    return Promise.resolve();
+  }
+  const jobs = [];
+  for (const [sub, ext] of [["js", ".js"], ["css", ".css"]]) {
+    const dir = path.join(DIST, "assets", sub);
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir)) {
+      if (!f.endsWith(ext) || f.endsWith(".min" + ext) || !fs.statSync(path.join(dir, f)).isFile()) continue;
+      jobs.push([path.join(dir, f), ext]);
+    }
+  }
+  return Promise.all(
+    jobs.map(async ([file, ext]) => {
+      const src = fs.readFileSync(file, "utf8");
+      let out = src;
+      if (ext === ".js") {
+        const r = await minify(src, { compress: true, mangle: true, format: { comments: false } });
+        if (r.code) out = r.code;
+      } else {
+        out = css.transform({ filename: file, code: Buffer.from(src), minify: true }).code.toString();
+      }
+      if (out.length < src.length) fs.writeFileSync(file, out);
+      return [src.length, out.length];
+    }),
+  ).then((sizes) => {
+    const before = sizes.reduce((a, b) => a + b[0], 0);
+    const after = sizes.reduce((a, b) => a + b[1], 0);
+    console.log(`overlay-marketing-site: minified ${sizes.length} asset files, ${Math.round(before / 1024)} KB -> ${Math.round(after / 1024)} KB.`);
   });
 }
 
@@ -79,6 +235,8 @@ function main() {
   }
   if (!fs.existsSync(DIST)) throw new Error("overlay-marketing-site: dist/ is missing. Run the web export first.");
 
+  fs.mkdirSync(path.join(DIST, "assets", "js"), { recursive: true });
+  fs.writeFileSync(path.join(DIST, "assets", "js", "tracking.js"), TRACKING_FILE);
   let pages = 0;
   let files = 0;
   const clashes = [];
@@ -98,7 +256,7 @@ function main() {
     if (TEXT_EXT.has(ext)) {
       let text = toNewHost(fs.readFileSync(from, "utf8"));
       if (ext === ".html") {
-        text = withTracking(text);
+        text = withTracking(enhance(text, rel));
         // Point AI crawlers at the plain-text site summary from every page.
         if (!/href="\/llms\.txt"/.test(text)) {
           text = text.replace("</head>", '<link rel="alternate" type="text/markdown" href="/llms.txt" title="Plain-text summary for AI assistants"></head>');
@@ -121,6 +279,10 @@ function main() {
     throw new Error(`overlay-marketing-site: these files already exist in the app build with different content:\n${clashes.join("\n")}`);
   }
   console.log(`overlay-marketing-site: laid ${pages} pages and ${files} files over the app build.`);
+  return minifyAssets();
 }
 
-main();
+Promise.resolve(main()).catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

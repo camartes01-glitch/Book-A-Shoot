@@ -93,6 +93,7 @@ function main() {
 
   const routes = new Set();
   const lastmods = new Map();
+  const imageMap = new Map();
   for (const file of walk(DIST)) {
     const route = routeOf(file);
     if (route.includes("[") || route.includes("(") || route.startsWith("/+") || route.startsWith("/_")) continue;
@@ -101,6 +102,16 @@ function main() {
     if (isNoindex(html)) continue;
     if (canonicalPath(html) !== route) continue;
     routes.add(route);
+    const imgs = [];
+    for (const tag of html.match(/<img\b[^>]*>/gi) || []) {
+      const src = (tag.match(/\ssrc="([^"]+)"/i) || [])[1] || (tag.match(/data-late-src="([^"]+)"/i) || [])[1];
+      if (!src || src.startsWith("data:") || /\.(svg|ico)(\?|$)/i.test(src)) continue;
+      const abs = src.startsWith("/") ? SITE + src.replace(/\?.*$/, "") : src.startsWith(SITE) ? src.replace(/\?.*$/, "") : null;
+      if (!abs || imgs.some((i) => i.loc === abs)) continue;
+      imgs.push({ loc: abs, title: ((tag.match(/\salt="([^"]*)"/i) || [])[1] || "").trim() });
+      if (imgs.length >= 50) break;
+    }
+    if (imgs.length) imageMap.set(route, imgs);
     const lm = (STORE[route] && STORE[route].d) || lastmodOf(html);
     if (lm) lastmods.set(route, lm);
   }
@@ -119,6 +130,23 @@ function main() {
     .join("\n");
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
   fs.writeFileSync(path.join(DIST, "sitemap.xml"), xml);
+
+  // Image sitemap: every real picture shown on an indexable page, so Google Images can find them.
+  const decode = (t) => t.replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;/g, "'");
+  const imgBody = sorted
+    .filter((r) => imageMap.has(r))
+    .map(
+      (r) =>
+        `  <url>\n    <loc>${escapeXml(SITE + (r === "/" ? "/" : r))}</loc>\n${imageMap
+          .get(r)
+          .map((i) => `    <image:image>\n      <image:loc>${escapeXml(i.loc)}</image:loc>${i.title ? `\n      <image:title>${escapeXml(decode(i.title))}</image:title>` : ""}\n    </image:image>`)
+          .join("\n")}\n  </url>`,
+    )
+    .join("\n");
+  fs.writeFileSync(
+    path.join(DIST, "image-sitemap.xml"),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${imgBody}\n</urlset>\n`,
+  );
 
   const notFound = path.join(DIST, "+not-found.html");
   if (fs.existsSync(notFound)) fs.copyFileSync(notFound, path.join(DIST, "404.html"));

@@ -36,3 +36,4 @@ Disallow: /_sitemap
 Disallow: /(
 
 Sitemap: https://www.bookashoot.online/sitemap.xml
+Sitemap: https://www.bookashoot.online/image-sitemap.xml
