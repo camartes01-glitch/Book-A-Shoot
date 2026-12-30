@@ -30,7 +30,11 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const slugOf = (name) =>
   String(name).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const read = (p) => fs.readFileSync(p, "utf8");
+// Pages built entirely by the generator use a trimmed copy of site.css (scripts/build-lite-css.js)
+const LITE = path.join(SRC, "assets", "css", "site-lite.css");
+const liteVer = fs.existsSync(LITE) ? require("crypto").createHash("md5").update(fs.readFileSync(LITE)).digest("hex").slice(0, 8) : null;
 const write = (rel, text) => {
+  if (liteVer && text.includes('<main id="main" class="ct">')) text = text.replace(/\/assets\/css\/site\.css\?v=[0-9a-f]+/, `/assets/css/site-lite.css?v=${liteVer}`);
   const full = path.join(OUT, rel);
   fs.mkdirSync(path.dirname(full), { recursive: true });
   fs.writeFileSync(full, text);
@@ -318,7 +322,7 @@ const camartesLink = '<a href="https://camartes.com/" rel="noopener">Camartes</a
 function noFeeBlock() {
   return `<section class="ct-nofee" aria-labelledby="nf-h"><div class="ct-wrap"><div class="ct-nofee__box">
 <div><span class="ct-hand">Our biggest promise</span><h2 id="nf-h">Zero commission. Your full budget goes to your photographer.</h2>
-<p>Book A Shoot charges you nothing: no commission, no platform fee, no GST from us. You pay your photographer their full amount directly, outside the app. We only help you search, and we hand you the best verified photographers from ${camartesLink}.</p></div>
+<p>No platform fee and no GST from us. You pay your photographer directly. Verified pros from ${camartesLink}.</p></div>
 <ul><li><span class="ct-ok">&#10003;</span>0% commission to Book A Shoot</li><li><span class="ct-ok">&#10003;</span>100% of your budget reaches the photographer</li><li><span class="ct-ok">&#10003;</span>You pay them directly, not in the app</li><li><span class="ct-ok">&#10003;</span>Your number goes only to photographers who accept</li></ul>
 <a class="ct-btn" href="/why-choose-us">Why choose us</a></div></div></section>`;
 }
@@ -476,7 +480,7 @@ function setMeta(top, m) {
   rep(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${HOST}/assets/img/${m.og}">`);
   t = t.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
   t = t.replace(/<script type="application\/ld\+json">.*?<\/script>\n?/gs, "");
-  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=19">`);
+  t = t.replace(/(<link rel="stylesheet" href="\/assets\/css\/site\.css[^>]*>)/, `$1\n<link rel="stylesheet" href="/assets/css/cities.css?v=21">`);
   t = t.replace("</head>", `<script type="application/ld+json">${JSON.stringify(m.schema).replace(/</g, "\\u003c")}</script>\n</head>`);
   t = t.replace(/<body class="[^"]*">/, '<body class="is-inner">');
   return t;
@@ -631,8 +635,9 @@ function renderPage(shell, type, c, data, near, has) {
   let desc = fitDesc(c.state && type === "hub" ? `Book a verified photographer in ${c.name}, ${c.state}. Weddings, pre-wedding, maternity, baby shoots and videography. One request, zero commission.` : T.desc(c.name));
   const ed = type === "hub" ? ED[c.slug] : null;
   if (ed) { title = ed.title; desc = fitDesc(ed.desc); }
-  const faq = ed ? [...ed.faqs, ...faqItems(type, c, data, near).filter((_, i) => [3, 4].includes(i))] : faqItems(type, c, data, near);
-  const meta = { noindex: Boolean(c.extra) && !c.mainIndex && !ed && !process.env.INDEX_ALL_LOCATIONS, title, desc, path: p, og: type === "reels" ? `${spareFor(c.slug)}.jpg` : shootHero(type, c.slug) ? shootHero(type, c.slug).og : T.og, schema: pageSchema(type, c, p, title, desc, faq, data ? data.count : 0) };
+  const faq0 = ed ? [...ed.faqs, ...faqItems(type, c, data, near).filter((_, i) => [3, 4].includes(i))] : faqItems(type, c, data, near);
+  const faq = isMain(c.slug) && ["hub", "wedding", "video", "reels"].includes(type) ? [...cityFaqs(type, c), ...faq0.slice(0, ed ? 6 : 3)] : faq0;
+  const meta = { noindex: ((Boolean(c.extra) && !c.mainIndex && !ed) || thin(type, c, data)) && !process.env.INDEX_ALL_LOCATIONS, title, desc, path: p, og: type === "reels" ? `${spareFor(c.slug)}.jpg` : shootHero(type, c.slug) ? shootHero(type, c.slug).og : T.og, schema: pageSchema(type, c, p, title, desc, faq, data ? data.count : 0) };
   const links = relatedLinks(c, has);
   const parents = type === "state" ? [["Home", "/"], ["Photographers", "/photographers"], ["All locations", "/photographers/locations"], [c.name]] : type === "hub" && c.state ? [["Home", "/"], ["Photographers", "/photographers"], [c.state, `/photographers/state/${stateSlugOf(c.state)}`], [c.name]] : type === "hub" ? [["Home", "/"], ["Photographers", "/photographers"], [c.name]] : [["Home", "/"], ["Photographers", "/photographers"], [c.name, `/photographers/${c.slug}`], [T.label[0].toUpperCase() + T.label.slice(1)]];
   const main = `<main id="main" class="ct">${heroBlock(type, c, data, near)}${(c.extra && !c.mainIndex) || c.stateLevel ? "" : cardsBlock(type, c, data)}${STEPS_STRIP}${crumbs(parents)}${promise(c)}${type === "hub" ? editorialBlock(c) + founderLinksBlock(c.name) + rankLinksBlock(c) : ""}${guideBlock(type, c)}${["hub", "wedding", "video", "reels"].includes(type) ? cityPack(type, c) : ""}${type === "state" ? placesBlock(type, c) + rankLinksBlock(c) : ""}${type === "state" || (type === "hub" && c.state) ? kwBlock(c, has, c.stateInfo) : ""}${type === "hub" || type === "state" ? "" : versusBlock(c)}${noFeeBlock()}${linksBlock(c, links, near)}${faqBlock(faq)}${finalBlock(type, c)}<div class="ct-sticky"><a class="ct-btn" href="${LOGIN}">${esc(T.cta)} ${arrow}</a></div></main>`;
@@ -647,7 +652,7 @@ function injectAfterHero(html, block) {
   const h = html.indexOf('<section class="phero');
   const e = h > 0 ? html.indexOf("</section>", h) : -1;
   if (e < 0) return injectInto(html, block);
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=19">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=21">';
   let out = html.slice(0, e + 10) + `<div class="ct">${block}</div>` + html.slice(e + 10);
   return css ? out.replace("</head>", `${css}\n</head>`) : out;
 }
@@ -658,7 +663,7 @@ function injectInto(html, block, marker = "handpicked") {
   const end = html.lastIndexOf("</main>");
   const at = cta > 0 ? cta : end;
   if (at < 0) return html;
-  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=19">';
+  const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=21">';
   const withCss = css ? html.replace("</head>", `${css}\n</head>`) : html;
   const shift = withCss.length - html.length;
   return withCss.slice(0, at + shift) + `<div class="ct">${block}</div>` + withCss.slice(at + shift);
@@ -888,6 +893,10 @@ const RANK = { cities: new Map(), states: new Map() };
 /* ---------- main-city packs: local, kind-specific content so every page in a city says something different ---------- */
 const MC = require("./data/main-cities.js");
 const isMain = (slug) => Boolean(MC[slug]);
+// Indexing tiers: a generated page is indexable only when it has enough substance to stand alone:
+// the main cities (full local content) or a town with at least MIN_VERIFIED verified professionals of that kind.
+const MIN_VERIFIED = 2;
+const thin = (type, c, data) => type !== "state" && !c.stateLevel && !isMain(c.slug) && !(data && data.count >= MIN_VERIFIED);
 const MAIN_ONLY = new Map(); // main cities with no verified member yet: still get every page, written honestly
 const COORD = { chandigarh: [30.7333, 76.7794], indore: [22.7196, 75.8577], surat: [21.1702, 72.8311], guntur: [16.3067, 80.4365], udaipur: [24.5854, 73.7125], warangal: [17.9689, 79.5941], mysuru: [12.2958, 76.6394], thiruvananthapuram: [8.5241, 76.9366], rajahmundry: [17.0005, 81.804], madurai: [9.9252, 78.1198], goa: [15.4909, 73.8278], tirupati: [13.6288, 79.4192], coimbatore: [11.0168, 76.9558] };
 const andList = (a) => (a.length <= 1 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
@@ -910,6 +919,34 @@ function kindHero(kind, slug) {
 const cta = (t = "Start booking") => `<p class="ct-cta-row"><a class="ct-btn ct-btn--big" href="${LOGIN}">${t} ${arrow}</a></p>`;
 const head = (hand, h2, p) => `<div class="ct-head"><span class="ct-hand">${esc(hand)}</span><h2>${h2}</h2>${p ? `<p>${p}</p>` : ""}</div>`;
 
+const NOTES = require("./data/city-notes.js");
+const NOTE_KEYS = { hub: ["plan", "pick"], wedding: ["plan", "travel"], video: ["film", "travel"], reels: ["social", "film"], top10: ["pick", "plan"], affordable: ["money", "travel"], budget: ["money", "pick"] };
+const NOTE_HEADS = {
+  plan: (n) => `Planning your event in ${n}`, pick: (n) => `Choosing a professional in ${n}`, travel: (n) => `Travel and timing in ${n}`,
+  film: (n) => `Filming in ${n}`, social: (n) => `Content ideas for ${n}`, money: (n) => `Budget advice for ${n}`,
+};
+function localNotes(kind, c) {
+  const N = NOTES[c.slug];
+  if (!N) return "";
+  return `<div class="ct-notes">${NOTE_KEYS[kind].map((k) => `<div class="ct-note"><h3>${esc(NOTE_HEADS[k](c.name))}</h3><p>${esc(N[k])}</p></div>`).join("")}</div>`;
+}
+const first = (s) => s.split(/(?<=[.!?])\s/)[0];
+function cityFaqs(kind, c) {
+  const f = MC[c.slug];
+  if (!f) return [];
+  const n = c.name, N = NOTES[c.slug] || {};
+  const L = (a) => andList(a);
+  const Q = {
+    hub: [[`Where are the best places for a photo shoot in ${n}?`, `Popular choices are ${L(f.spots)}. Your photographer will suggest the best hour for each, since light and crowds change through the day.`], [`Can I get a photographer in ${n} who speaks my language?`, `Yes. Most requests in ${n} are in ${f.lang}, and you can name the language you prefer in your request so it is matched.`], [`How early should I book in ${n}?`, `${first(f.season)} Booking as soon as your date is fixed gives you the widest choice.`]],
+    wedding: [[`When is the best season for a wedding photographer in ${n}?`, f.season], [`Which wedding venues in ${n} do photographers usually cover?`, `Teams regularly work at ${L(f.venues)}. Share yours so a photographer who knows the place is matched.`], [`Which rituals should I tell my ${n} wedding photographer about?`, `Share the order of ${L(f.customs.map((x) => x.split(",")[0].toLowerCase()))}, so each moment is covered.`]],
+    video: [[`Which locations in ${n} work best for a wedding or event film?`, `${L(f.spots.slice(0, 4))} give strong backdrops. Ask your videographer about permissions, drone rules and the best hour to film.`], [`Do ${n} videographers also make corporate and brand films?`, `Yes. ${n} is a centre for ${f.industry}, and many videographers shoot company profiles, launches and product videos as well as weddings.`], [`What should I ask a ${n} videographer before accepting?`, N.film || `Ask about camera, audio, a backup plan and delivery time.`]],
+    reels: [[`What reel ideas work well in ${n}?`, `Popular ideas include ${L(f.reels)}. Your videographer will plan the shots and the edit.`], [`Which businesses in ${n} use CamReels?`, `${n} is known for ${f.industry}, so creators, brands, cafes, clinics and boutiques all use reels to reach local customers.`], [`When is the best time to shoot reels in ${n}?`, `${first(f.season)} Golden hour at ${f.spots[0]} is a popular slot for light and mood.`]],
+    top10: [[`How do I shortlist the best photographers in ${n}?`, N.pick || `Review full event galleries and ask how they handle your kind of event.`], [`What should I check for a ${n} wedding?`, `Check that they know ${f.customs[0].toLowerCase()} and venues such as ${f.venues[0]}.`]],
+    affordable: [[`How can I keep a ${n} shoot affordable?`, N.money || `Choose the events you need and a simple team.`], [`Does the season change what I should plan in ${n}?`, `${first(f.season)} An off-peak date often gives you more choice for the same budget.`]],
+    budget: [[`What changes the budget for a ${n} shoot?`, `The number of events, the venue area (${L(f.venues.slice(0, 2))}), whether you add videography or a drone, and how close your date is to the peak season.`], [`Which tier suits a ${n} event?`, `${N.money || "Match the tier to the real length of your events."} ${N.pick || ""}`.trim()]],
+  };
+  return Q[kind] || [];
+}
 const CITY_KINDS = [
   ["hub", "Best photographers", (s) => `/photographers/${s}`],
   ["wedding", "Best wedding photographers", (s) => `/photographers/wedding/${s}`],
@@ -977,9 +1014,20 @@ function packBody(kind, c) {
 <div class="ct-tiers"><div class="ct-tier"><span>Essential</span><h3>Simple and focused</h3><p>One key event, one lead photographer, edited photos delivered digitally.</p></div><div class="ct-tier ct-tier--mid"><span>Signature</span><h3>The balanced choice</h3><p>More hours, more events, a second shooter or videography where needed.</p></div><div class="ct-tier"><span>Elite</span><h3>Everything covered</h3><p>Multi-day coverage, cinematic film, drone and premium albums.</p></div></div>
 <div class="ct-guide"><h3>What changes the budget in ${esc(n)}</h3><ul class="ct-list"><li>${esc(`The number of events and how many days they run, for example ${f.customs[0].split(",")[0].toLowerCase()} on one day and the wedding on another.`)}</li><li>${esc(`Where you are: ${andList(f.venues.slice(0, 2))} can mean very different travel and timing.`)}</li><li>${esc(`Whether you add videography, a drone or an album.`)}</li><li>${esc(`Whether your date falls in peak season. ${f.season.split(".")[0]}.`)}</li></ul></div>${cta(`Set my ${n} budget`)}`;
 }
+// Neighbourhood wedding pages that exist as static pages for a city; linked from that city's wedding page.
+function areaChips(kind, c) {
+  if (kind !== "wedding") return "";
+  const dir = path.join(SRC, "photographers", "wedding", c.slug);
+  if (!fs.existsSync(dir)) return "";
+  const items = fs.readdirSync(dir).filter((f) => f.endsWith(".html")).map((f) => f.replace(/\.html$/, "")).sort();
+  if (!items.length) return "";
+  const chips = items.map((a) => `<a class="ct-chip" href="/photographers/wedding/${c.slug}/${a}">${esc(a.replace(/-/g, " ").replace(/\b\w/g, (m) => m.toUpperCase()))}</a>`).join("");
+  return `<section class="ct-sec ct-sec--white ct-sec--tight"><div class="ct-wrap"><div class="ct-head"><span class="ct-hand">By area</span><h2>Wedding photographers by area in ${esc(c.name)}</h2><p>Pick the part of ${esc(c.name)} where your wedding is.</p></div><div class="ct-chips">${chips}</div></div></section>`;
+}
+
 function cityPack(kind, c) {
   if (!isMain(c.slug)) return "";
-  return `<section class="ct-sec ct-pack ct-pack--${kind}" id="city-pack"><div class="ct-wrap">${packBody(kind, c)}</div></section>${cityLinks(c, kind)}`;
+  return `<section class="ct-sec ct-pack ct-pack--${kind}" id="city-pack"><div class="ct-wrap">${packBody(kind, c)}${localNotes(kind, c)}</div></section>${areaChips(kind, c)}${cityLinks(c, kind)}`;
 }
 
 const RANK_KINDS = {
@@ -999,6 +1047,15 @@ function localContext(X) {
 }
 function rankSections(kind, X, nearby) {
   const n = X.name;
+  if (isMain(X.slug) && !X.stateLevel) {
+    const f = MC[X.slug];
+    const lead = {
+      top10: `Book A Shoot does not publish a ranked top 10 for ${n}. Share your shoot, date and budget once, and up to six verified, admin-approved photographers who are free and interested accept. You compare them and choose.`,
+      affordable: `To find affordable photographers in ${n}, add your requirements once and pick a tier or your own amount. Photographers see it before accepting, so nobody bargains afterwards.`,
+      budget: `To book a budget friendly photographer in ${n}, choose Essential, Signature or Elite, or enter your own amount. Only photographers comfortable with it accept.`,
+    }[kind];
+    return `<div class="ct-answer"><span class="ct-hand">The quick answer</span><p>${esc(lead)}</p></div><h2>${esc(n)}: what to know before you book</h2><p>${esc(localContext(X))}</p><p>${esc(f.style)}</p>${nearby.length ? `<h2>Hiring from nearby cities</h2><p>If you want more choice than ${esc(n)} alone offers, you can hire a team that travels from ${nearby.slice(0, 3).map((o) => `<a href="/photographers/${o.slug}">${esc(o.name)}</a>`).join(", ")}.</p>` : ""}`;
+  }
   const nb = nearby.length ? `<h2>Hiring from nearby ${X.stateLevel ? "cities" : "cities"}</h2><p>${X.stateLevel ? `Verified photographers from these cities in ${esc(n)} are registered on ${camartesLink}` : `If you want more choice than ${esc(n)} alone offers, you can hire a team that travels from a nearby city`}. Pick one:</p><div class="ct-chips">${nearby.map((o) => `<a class="ct-chip" href="/photographers/${o.slug}">Photographers in ${esc(o.name)}</a>`).join("")}</div>` : "";
   if (kind === "top10") {
     const crit = ["Complete wedding or event galleries, not only a highlight reel", "Experience with your kind of event and your community's rituals", "A clear plan for team size, coverage hours and travel", "Honest talk about deliverables: edited photos, albums, delivery date", "Good light and sharp storytelling in both candid and traditional work", "Reviews and social media that match the portfolio", "Calm, courteous communication from the first message", "A fair scope for your budget, with nothing hidden"];
@@ -1022,6 +1079,8 @@ function rankSections(kind, X, nearby) {
 <h2>${esc(n)}: what to know before you book</h2><p>${esc(localContext(X))}</p>${nb}
 <p class="ct-searches"><strong>Read next:</strong> <a href="/affordable-photographers-near-me">Affordable photographers near me</a> &middot; <a href="/photographers-under-budget">Photographer under budget</a> &middot; <a href="/why-choose-us">Why choose us</a></p>`;
 }
+// a state-level ranking page is indexable when the state contains at least one main city
+const stateHasMain = (X) => (X.kids || []).some((k) => isMain(k.slug)) || LOC.cities.some((c) => c.state === X.name && isMain(c.slug)) || Object.keys(MC).some((slug) => (locBySlug.get(slug) || {}).state === X.name);
 function writeRankPages(shell, list, stateChildren) {
   const byS = new Map([...list, ...MAIN_ONLY.values()].map((c) => [c.slug, c]));
   const liveC = (c) => Boolean(c && c.photo && c.photo.count > 0);
@@ -1044,12 +1103,13 @@ function writeRankPages(shell, list, stateChildren) {
       const baseT = X.stateLevel ? `${K.title(X.name)}, India` : K.title(X.name);
       let title = `${baseT} | Book A Shoot`;
       if (title.length > 60) title = baseT.length <= 60 ? baseT : K.title(X.name);
-      const noindex = !X.live && !isMain(X.slug) && !process.env.INDEX_ALL_LOCATIONS;
+      const noindex = !(isMain(X.slug)) && !process.env.INDEX_ALL_LOCATIONS;
       if (!noindex) indexed += 1;
       const nearby = X.stateLevel ? X.kids.slice(0, 12) : (X.c ? list.filter((o) => o.slug !== X.slug && liveC(o)).map((o) => ({ ...o, d: km(X.c, o) })).sort((a, b) => a.d - b.d).slice(0, 6) : (stateChildren.get(X.state) || []).filter((k) => k.live && k.slug !== X.slug).slice(0, 6));
-      const faq = kind === "top10"
+      const faqBase = kind === "top10"
         ? [[`Who are the top 10 photographers in ${X.name}?`, `Book A Shoot does not rank photographers. You receive up to six verified photographers who read your request and accepted it, and you choose one.`], [`How do I choose the best photographer in ${X.name}?`, `Compare complete galleries, social media and reviews, check they have handled events like yours, and agree scope and deliverables in chat before confirming.`], [`Are the photographers verified?`, `Yes. Every photographer is KYC-verified on Camartes.`], [`Does Book A Shoot charge a commission?`, `No. Zero commission, no platform fee and no GST. You pay your photographer directly.`]]
         : [[`How do I find an affordable photographer in ${X.name}?`, `Add your requirements, then choose Essential, Signature or Elite, or enter your own budget. Photographers see it before accepting.`], [`Is cheap the same as affordable?`, `No. Affordable means the best photographer your budget can reach with no surprise charges. Compare scope, hours and deliverables, not the headline amount.`], [`Does Book A Shoot add fees to my budget?`, `No. There is no commission, platform fee or GST from us. Your full budget goes to the photographer.`], [`Can I negotiate the price?`, `You do not need to. Photographers see your requirements and budget before they accept, and only accept if they are comfortable.`]];
+      const faq = !X.stateLevel && isMain(X.slug) ? [...cityFaqs(kind, X), ...faqBase.slice(0, 2)] : faqBase;
       const meta = { noindex, title, desc: fitDesc(K.desc(X.name)), path: path_, og: "heroes/photographers.jpg", schema: { "@context": "https://schema.org", "@graph": [
         { "@type": "WebPage", "@id": `${HOST}${path_}#webpage`, url: `${HOST}${path_}`, name: title, description: K.desc(X.name), inLanguage: "en-IN", isPartOf: { "@id": "https://bookashoot.online/#website" }, publisher: { "@id": "https://bookashoot.online/#organization" } },
         { "@type": "BreadcrumbList", itemListElement: [["Home", "/"], ["Photographers", "/photographers"], [X.name, X.stateLevel ? `/photographers/state/${X.slug}` : `/photographers/${X.slug}`], [K.label, path_]].map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b[0], item: `${HOST}${b[1]}` })) },
@@ -1282,7 +1342,7 @@ async function main() {
   const mapHtml = mapBlock(list);
   for (const rel of ["index.html", "photographers.html"]) {
     const html = read(path.join(SRC, rel));
-    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=19">';
+    const css = html.includes("cities.css") ? "" : '<link rel="stylesheet" href="/assets/css/cities.css?v=21">';
     let out = css ? html.replace("</head>", `${css}\n</head>`) : html;
     if (rel === "index.html") {
       const intro = out.indexOf('id="introduction"');

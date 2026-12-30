@@ -108,8 +108,9 @@
       });
       if (counter) counter.innerHTML = "<b>0" + (index + 1) + "</b> / 0" + slides.length;
       slides.forEach(function (s, n) {
-        if (n === index) { s.removeAttribute("aria-hidden"); }
-        else { s.setAttribute("aria-hidden", "true"); }
+        s.removeAttribute("aria-hidden");
+        if (n === index) { s.removeAttribute("inert"); }
+        else { s.setAttribute("inert", ""); }
       });
     }
 

@@ -81,6 +81,12 @@ function redirectMatchers() {
   }
 }
 
+// Real per-page dates recorded by scripts/update-lastmod.js (a date moves only when the page text changes).
+let STORE = {};
+try {
+  STORE = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "lastmod.json"), "utf8"));
+} catch {}
+
 function main() {
   const redirected = redirectMatchers();
   if (!fs.existsSync(DIST)) throw new Error("dist/ not found: run expo export first.");
@@ -95,7 +101,7 @@ function main() {
     if (isNoindex(html)) continue;
     if (canonicalPath(html) !== route) continue;
     routes.add(route);
-    const lm = lastmodOf(html);
+    const lm = (STORE[route] && STORE[route].d) || lastmodOf(html);
     if (lm) lastmods.set(route, lm);
   }
 

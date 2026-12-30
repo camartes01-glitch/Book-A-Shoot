@@ -96,7 +96,7 @@
   --beige: #fff7ed;
   --beige-2: #fff7ed;
   --beige-3: #ffedd5;
-  --orange: #ea580c;
+  --orange: #c2410c;
   --orange-deep: #c2410c;
   --cream: #fff7ed;
   --peach: #fed7aa;
@@ -138,7 +138,7 @@ body {
   --beige: #fff7ed;
   --beige-2: #fff7ed;
   --beige-3: #ffedd5;
-  --orange: #ea580c;
+  --orange: #c2410c;
   --orange-deep: #c2410c;
   --sand: #fdba74;
   --line: rgba(23, 23, 23, 0.14);
@@ -1143,8 +1143,8 @@ body.is-home .hdr:not(.is-stuck) .hdr__login {
   backdrop-filter: blur(6px);
 }
 .svc-card:hover .svc-card__plus {
-  background: #ea580c !important;
-  border-color: #ea580c !important;
+  background: #c2410c !important;
+  border-color: #c2410c !important;
   color: #fff7ed !important;
 }
 .filter-btn {
@@ -1436,7 +1436,7 @@ body.is-home .hdr:not(.is-stuck) .hdr__login {
 .about-thesis-word.is-accent.is-active,
 .about-thesis.is-complete .about-thesis-word.is-accent,
 .about-thesis.is-static .about-thesis-word.is-accent {
-  color: #ea580c !important;
+  color: #c2410c !important;
 }
 .about-thesis__foot {
   opacity: 1 !important;

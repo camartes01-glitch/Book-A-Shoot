@@ -99,6 +99,10 @@ function main() {
       let text = toNewHost(fs.readFileSync(from, "utf8"));
       if (ext === ".html") {
         text = withTracking(text);
+        // Point AI crawlers at the plain-text site summary from every page.
+        if (!/href="\/llms\.txt"/.test(text)) {
+          text = text.replace("</head>", '<link rel="alternate" type="text/markdown" href="/llms.txt" title="Plain-text summary for AI assistants"></head>');
+        }
         pages += 1;
       }
       fs.writeFileSync(to, text);

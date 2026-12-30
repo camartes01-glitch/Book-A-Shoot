@@ -321,7 +321,7 @@ body:has(article.editorial-guide) h1{font-family:'Inter',Arial,sans-serif;color:
 .editorial-guide aside.guide-cta h2{color:#2b1d14;font-size:27px;line-height:1.25;letter-spacing:-.4px;margin:0 0 12px}
 .editorial-guide aside.guide-cta p{color:#5b4636;font-size:17px;margin:0 0 22px}
 .editorial-guide aside.guide-cta .guide-buttons{gap:12px}
-.editorial-guide aside.guide-cta .guide-buttons a{background:#ea580c;color:#fff;border:0;border-radius:999px;min-height:52px;padding:14px 30px;gap:10px;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;transition:background .15s}
+.editorial-guide aside.guide-cta .guide-buttons a{background:#c2410c;color:#fff;border:0;border-radius:999px;min-height:52px;padding:14px 30px;gap:10px;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;transition:background .15s}
 .editorial-guide aside.guide-cta .guide-buttons a::after{content:"\2197";font-size:18px;line-height:1.2;font-weight:700}
 .editorial-guide aside.guide-cta .guide-buttons a:hover{background:#c2410c}
 .editorial-guide aside.guide-cta .guide-buttons a:focus-visible{outline:3px solid #2b1d14;outline-offset:3px}
