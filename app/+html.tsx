@@ -39,7 +39,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <ScrollViewStyleReset />
 
         {/* Google tag (gtag.js) */}
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-GXE7WDJD9N" />
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-4MFVGDRDBG" />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -47,7 +47,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
               function gtag(){dataLayer.push(arguments);}
               gtag('js', new Date());
 
-              gtag('config', 'G-GXE7WDJD9N');
+              gtag('config', 'G-4MFVGDRDBG');
             `,
           }}
         />
