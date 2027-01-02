@@ -379,3 +379,14 @@ body.is-inner .phero__meta li{white-space:normal!important}
 .ct-head h2+p{margin-top:14px}
 
 .ct-card--link{display:block;color:inherit;text-decoration:none;cursor:pointer}.ct-card--link:focus-visible{outline:3px solid var(--ct-orange);outline-offset:3px}
+
+/* phones: app QR centred in the phone art; hero text fits under the header; smaller hero buttons */
+@media(max-width:767px){
+.app-banner .app-banner__qr{left:50%;transform:translateX(-50%)}
+.hero .hero__viewport{align-items:flex-end;padding:104px 16px 70px}
+.hero__content h1{font-size:clamp(25px,7.4vw,31px);line-height:1.1}
+.hero__sub{font-size:15px;line-height:1.5;margin-top:10px}
+.hero__actions{gap:8px;margin-top:14px}
+.hero .hero__actions .btn{padding:11px 18px;font-size:12px;letter-spacing:.08em;min-height:0}
+.hero__actions .btn svg{width:15px;height:15px}
+}
