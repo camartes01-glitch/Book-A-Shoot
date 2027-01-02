@@ -289,7 +289,7 @@ function enhance(html, rel) {
     html = html.replace(/(<ul class="phero__meta">.*?)(<\/ul>)/s, '$1<li><a href="/how-to-book" style="color:inherit;text-decoration:none">How to book</a></li>$2');
   }
   if ((route === "/guides" || route.startsWith("/guides/")) && !html.includes("blog-font.css") && html.includes("</head>")) html = html.replace("</head>", '<link rel="stylesheet" href="/assets/css/blog-font.css?v=2"></head>');
-  if (!html.includes("/assets/js/app-banner.js") && html.includes("</body>")) html = html.replace("</body>", '<script src="/assets/js/app-banner.js?v=4" defer></script></body>');
+  if (!html.includes("/assets/js/app-banner.js") && html.includes("</body>")) html = html.replace("</body>", '<script src="/assets/js/app-banner.js?v=5" defer></script></body>');
   if (!/noindex/i.test(html)) html = fitDescription(html);
   const noindex = /<meta name="robots" content="[^"]*noindex/i.test(html);
   const date = (LASTMOD[route] && LASTMOD[route].d) || new Date().toISOString().slice(0, 10);

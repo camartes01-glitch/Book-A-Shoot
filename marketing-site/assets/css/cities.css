@@ -390,3 +390,32 @@ body.is-inner .phero__meta li{white-space:normal!important}
 .hero .hero__actions .btn{padding:11px 18px;font-size:12px;letter-spacing:.08em;min-height:0}
 .hero__actions .btn svg{width:15px;height:15px}
 }
+
+/* smooth scrolling through the map sections: no blend modes, blurs or endless animations on the scroll path */
+.loc__grain{mix-blend-mode:normal!important;opacity:.05!important}
+.loc__map{contain:layout paint;transform:translateZ(0)}
+.loc__land{filter:none!important}
+.map__halo{animation:none!important}
+.map__svg,.map__st,.map__pin,.loc__map svg{touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent}
+.map__stage{contain:layout paint}
+@media(max-width:860px),(hover:none){
+ .loc__grain{display:none!important}
+ .loc__glow{filter:none!important;transition:none!important}
+ .loc__map{box-shadow:none!important}
+ .loc-pin i:before{animation:none!important;opacity:0}
+ .map__chips{max-height:none!important;overflow:visible!important}
+ .map__pin{animation:none!important;opacity:1}
+ .map__dot{transition:none}
+}
+
+/* compact hero buttons on phones (all city, service, guide and how-to pages) */
+@media(max-width:760px){
+ .ct-hero__row{gap:10px;margin-top:20px}
+ .ct-hero .ct-btn,.ct-hero .ct-btn--big{width:auto;flex:0 0 auto;max-width:100%;min-height:44px;padding:10px 18px;font-size:14px;gap:8px;box-shadow:3px 3px 0 var(--ct-orange)}
+ .ct-hero .ct-btn svg{width:16px;height:16px;flex:none}
+}
+/* bottom "Start booking" bar stays hidden while the hero is on screen */
+.ct-sticky{transform:translateY(115%);visibility:hidden;transition:transform .3s ease,visibility 0s linear .3s}
+.ct-sticky.is-on{transform:none;visibility:visible;transition:transform .3s ease}
+@media(prefers-reduced-motion:reduce){.ct-sticky{transition:none}}
+@media(max-width:760px){.ct-sticky{padding:8px 14px calc(8px + env(safe-area-inset-bottom))}.ct-sticky .ct-btn{min-height:44px;padding:9px 18px;font-size:15px;box-shadow:3px 3px 0 var(--ct-ink)}}

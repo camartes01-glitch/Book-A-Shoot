@@ -1,3 +1,14 @@
+/* Bottom "Start booking" bar: hidden while the page hero is on screen, shown once the visitor scrolls past it. */
+(function () {
+  function init() {
+    var bar = document.querySelector(".ct-sticky");
+    if (!bar) return;
+    var hero = document.querySelector(".ct-hero, .hero, .phero, .ar-hero");
+    if (!hero || !("IntersectionObserver" in window)) { bar.classList.add("is-on"); return; }
+    new IntersectionObserver(function (es) { bar.classList.toggle("is-on", !es[0].isIntersecting); }, { threshold: 0 }).observe(hero);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
 /* "Get the app" bar: Android (Google Play) only. Dismissible, remembered for 30 days. */
 (function () {
   var KEY = "bas_app_bar", URL = "https://play.google.com/store/apps/details?id=com.camartes.customer&utm_source=website&utm_medium=app_bar";
