@@ -27,7 +27,7 @@ const HOST = "https://bookashoot.online";
 const LOGIN = "https://www.bookashoot.online/login";
 const PUBLISHED = "2027-01-02";
 const MODIFIED = "2027-01-02";
-const AV = "v=8"; // articles.css / articles.js version
+const AV = "v=9"; // articles.css / articles.js version
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const clean = (s) => s.replace(/\bcrews\b/g, "teams").replace(/\bcrew\b/gi, (m) => (m[0] === "C" ? "Team" : "team")).replace(/--/g, "\u2013").replace(/\s+/g, " ").trim();
@@ -74,6 +74,21 @@ const bodyStart = TPL.indexOf("<body");
 const chromeTop = TPL.slice(bodyStart, TPL.indexOf("<main")).replace(/<body[^>]*>/, '<body class="is-inner ar-page">');
 const chromeBottom = TPL.slice(TPL.indexOf("<footer class=\"ftr\">"));
 
+const LONG_DIR = path.join(__dirname, "data", "articles-long");
+const LONG = {};
+fs.readdirSync(LONG_DIR).filter((f) => f.endsWith(".js")).sort().forEach((f) => {
+  const m = require(path.join(LONG_DIR, f));
+  for (const [k, v] of Object.entries(m)) { const c = LONG[k] || (LONG[k] = { sections: [], faqs: [] }); c.sections.push(...(v.sections || [])); c.faqs.push(...(v.faqs || [])); }
+});
+const longOf = (slug) => LONG[slug] || { sections: [], faqs: [] };
+// [[label|/internal-path]] and [[label|https://external]] markup inside long-form copy
+const mark = (t, slug) => esc(t).replace(/\[\[(.+?)\|(.+?)\]\]/g, (m, label, href) => {
+  href = href.replace(/&amp;/g, "&");
+  if (/^https?:/.test(href)) return `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
+  if (!exists(href)) throw new Error(`long copy ${slug}: internal link does not exist: ${href}`);
+  return `<a href="${href}">${label}</a>`;
+});
+const slugId = (h) => h.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48);
 const exists = (r) => r === "/photographers/locations" || fs.existsSync(path.join(SITE, r.replace(/^\//, "") + ".html"));
 const LABELS = {
   "/wedding-photography": "Wedding photography", "/photographers/wedding/hyderabad": "Wedding photographers in Hyderabad", "/photographers/wedding/bengaluru": "Wedding photographers in Bengaluru",
@@ -96,7 +111,7 @@ const ARTS = SRC.map((a, i) => {
   const title = clean(a.title);
   const direct = clean(a.direct);
   const secs = { practical: clean(a.practical), check: clean(a.check), expert: clean(a.expert) };
-  const wc = words(direct) + words(secs.practical) + words(secs.check) + words(secs.expert) + 160;
+  const wc = words(direct) + words(secs.practical) + words(secs.check) + words(secs.expert) + 160 + (() => { const L = longOf(m.slug); return words((L.sections || []).map((x) => (x.p || []).concat(x.ul || [], x.p2 || []).join(" ")).join(" ") + " " + (L.faqs || []).map((f) => f.join(" ")).join(" ")); })();
   const heroKey = (m.cover.match(/^weddings\/([a-z]\d\d)$/) || [])[1];
   let alt = m.coverAlt;
   if (heroKey) {
@@ -143,9 +158,12 @@ function page(a) {
   const sec = a.secs;
   const first = (t) => sentences(t)[0];
   const glance = [first(sec.practical), first(sec.check), first(sec.expert)].filter(Boolean);
-  const faq = [[`${a.title.replace(/\?$/, "")}? The short answer`, a.direct]].concat(FAQ_STD);
+  const LG = longOf(a.slug);
+  const faq = [[`${a.title.replace(/\?$/, "")}? The short answer`, a.direct]].concat(LG.faqs || [], FAQ_STD);
+  const lgHtml = (LG.sections || []).map((x) => `<h2 id="${slugId(x.h)}">${esc(x.h)}</h2>\n        ${(x.p || []).map((t) => `<p>${mark(t, a.slug)}</p>`).join("\n        ")}${x.ul ? `\n        <ul>${x.ul.map((t) => `<li>${mark(t, a.slug)}</li>`).join("")}</ul>` : ""}${(x.p2 || []).map((t) => `\n        <p>${mark(t, a.slug)}</p>`).join("")}`).join("\n        ");
+  const lgText = (LG.sections || []).map((x) => (x.p || []).concat(x.ul || [], x.p2 || []).join(" ")).join(" ").replace(/\[\[(.+?)\|.+?\]\]/g, "$1");
   const links = a.links.filter(exists);
-  const toc = [["quick", "Quick answer"], ["decision", "The practical decision"], ["check", "What to check before you commit"], ["expert", "The expert perspective and next steps"], ["faq", "Questions readers commonly ask"], ["next", "Next step"]];
+  const toc = [["quick", "Quick answer"], ["decision", "The practical decision"], ["check", "What to check before you commit"], ["expert", "The expert perspective and next steps"]].concat((LG.sections || []).map((x) => [slugId(x.h), x.h]), [["faq", "Questions readers commonly ask"], ["next", "Next step"]]);
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -153,7 +171,7 @@ function page(a) {
         "@type": "BlogPosting", "@id": `${url}#article`, headline: a.title, description: a.desc, mainEntityOfPage: { "@id": `${url}#webpage` }, url,
         image: { "@type": "ImageObject", url: ogImg, width: 1200, height: 630 }, datePublished: PUBLISHED, dateModified: MODIFIED, inLanguage: "en-IN",
         author: { "@type": "Organization", "@id": `${HOST}/#organization`, name: "Book A Shoot" }, publisher: { "@id": `${HOST}/#organization` },
-        articleSection: cat.label, keywords: [a.kw, a.short].join(", "), wordCount: words(a.direct + " " + sec.practical + " " + sec.check + " " + sec.expert),
+        articleSection: cat.label, keywords: [a.kw, a.short].join(", "), wordCount: words(a.direct + " " + sec.practical + " " + sec.check + " " + sec.expert + " " + lgText),
         about: { "@type": "Thing", name: a.kw }, isPartOf: { "@id": `${HOST}/guides#webpage` },
         speakable: { "@type": "SpeakableSpecification", cssSelector: [".ar-quick__text", ".ar-hero h1"] },
       },
@@ -230,6 +248,7 @@ ${chromeTop}<div class="ar-progress" aria-hidden="true"><span></span></div>
         ${paras(sec.check)}
         <h2 id="expert">The expert perspective and next steps</h2>
         ${paras(sec.expert)}
+        ${lgHtml}
       </div>
 
       <section id="faq" class="ar-faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions readers commonly ask</h2>
