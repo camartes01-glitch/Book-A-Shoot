@@ -1,0 +1,2 @@
+/* All blog pages (/guides and /guides/*) use Geist only */
+html body :not(#_):not(#__),html body :not(#_):not(#__)::before,html body :not(#_):not(#__)::after{font-family:Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important}
