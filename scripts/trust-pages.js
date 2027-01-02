@@ -13,7 +13,7 @@ module.exports = function writeTrustPages(ctx) {
   const page = ({ path_, title, desc, og, hero, body, faq, crumb, extraSchema = [] }) => {
     if (title.length > 60) console.warn(`trust-pages: title ${title.length} chars: ${path_}`);
     if (desc.length < 140 || desc.length > 160) console.warn(`trust-pages: description ${desc.length} chars: ${path_}`);
-    const meta = { title, desc, path: path_, og, schema: { "@context": "https://schema.org", "@graph": [
+    const meta = { title, desc, path: path_, og: og.endsWith(".jpg") ? og : og + ".jpg", schema: { "@context": "https://schema.org", "@graph": [
       { "@type": "WebPage", "@id": `${HOST}${path_}#webpage`, url: `${HOST}${path_}`, name: title, description: desc, inLanguage: "en-IN", isPartOf: { "@id": "https://bookashoot.online/#website" }, publisher: { "@id": "https://bookashoot.online/#organization" } },
       { "@type": "BreadcrumbList", itemListElement: [["Home", "/"], [crumb, path_]].map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b[0], item: `${HOST}${b[1]}` })) },
       { "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: plain(a) } })) },

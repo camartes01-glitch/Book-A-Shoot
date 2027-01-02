@@ -264,6 +264,9 @@ function relatedLinks(route) {
   if (/^\/(about|contact|services|how-it-works|how-to-book|why-choose-us|guides|careers|compare|why-you-can-trust-us|how-professionals-are-verified|join-as-a-photographer)?$/.test(route)) {
     groups.push(["Trust and verification", [["/why-you-can-trust-us", "Why you can trust Book A Shoot"], ["/how-professionals-are-verified", "How professionals are verified"], ["/compare", "Book A Shoot vs other ways to book"], ["/join-as-a-photographer", "Join as a photography professional"]].filter(([r]) => okTarget(r) && r !== route)]);
   }
+  if (/^\/(about|services|guides|how-to-book|why-choose-us|wedding-photography|pre-wedding-photography|photographers)?$/.test(route)) {
+    groups.push(["India's wedding stories 2027", [["/wedding-stories", "All state wedding stories"], ...["andhra-pradesh", "telangana", "karnataka", "tamil-nadu", "kerala", "maharashtra", "rajasthan", "punjab"].map((s) => [`/wedding-stories/${s}`, `${title(s)} wedding traditions and photography`])].filter(([r]) => okTarget(r))]);
+  }
   return groups.filter(([, items]) => items.length);
 }
 
@@ -289,7 +292,7 @@ function enhance(html, rel) {
   );
   // Footer links to the trust pages.
   if (html.includes('<a href="/why-choose-us">Why Choose Us</a>') && !html.includes('href="/why-you-can-trust-us"')) {
-    html = html.replace('<a href="/why-choose-us">Why Choose Us</a>', '<a href="/why-choose-us">Why Choose Us</a><a href="/why-you-can-trust-us">Why You Can Trust Us</a><a href="/how-professionals-are-verified">How We Verify</a><a href="/compare">Compare</a>');
+    html = html.replace('<a href="/why-choose-us">Why Choose Us</a>', '<a href="/why-choose-us">Why Choose Us</a><a href="/why-you-can-trust-us">Why You Can Trust Us</a><a href="/how-professionals-are-verified">How We Verify</a><a href="/compare">Compare</a><a href="/wedding-stories">Wedding Stories 2027</a>');
     html = html.replace('<a href="/careers">Careers</a>', '<a href="/careers">Careers</a><a href="/join-as-a-photographer">Join as a Photographer</a>');
   }
   // "How to book" as a small chip in the hero's chip row. Anything taller would push the hero text under the header.
