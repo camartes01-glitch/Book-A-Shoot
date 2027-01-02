@@ -284,6 +284,11 @@ function enhance(html, rel) {
   html = html.split(`${ADDRESS}</p>`).join(
     `<a href="${MAP_URL}" target="_blank" rel="noopener">${ADDRESS}</a><br><a href="${GBP_URL}" target="_blank" rel="noopener">Book A Shoot on Google</a></p>`,
   );
+  // Footer links to the trust pages.
+  if (html.includes('<a href="/why-choose-us">Why Choose Us</a>') && !html.includes('href="/why-you-can-trust-us"')) {
+    html = html.replace('<a href="/why-choose-us">Why Choose Us</a>', '<a href="/why-choose-us">Why Choose Us</a><a href="/why-you-can-trust-us">Why You Can Trust Us</a><a href="/how-professionals-are-verified">How We Verify</a><a href="/compare">Compare</a>');
+    html = html.replace('<a href="/careers">Careers</a>', '<a href="/careers">Careers</a><a href="/join-as-a-photographer">Join as a Photographer</a>');
+  }
   // "How to book" as a small chip in the hero's chip row. Anything taller would push the hero text under the header.
   if (html.includes('class="phero__meta"') && !html.includes('>How to book</a></li>') && !/^how-to-book|^how-it-works/.test(rel)) {
     html = html.replace(/(<ul class="phero__meta">.*?)(<\/ul>)/s, '$1<li><a href="/how-to-book" style="color:inherit;text-decoration:none">How to book</a></li>$2');
