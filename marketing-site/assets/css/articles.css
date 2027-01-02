@@ -134,3 +134,18 @@
 .ar-hub{padding-top:40px;padding-bottom:40px}
 .ar-card[hidden]{display:none}
 .ar-new{display:inline-block;margin-right:4px;padding:2px 8px;border-radius:999px;background:var(--ar-orange);color:#fff;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+
+/* hub layout: one spacing scale (8/16/24/32/64), centred header like the older guides */
+.ar-hub{padding:64px 0 0;border-top:0;background:#fff}
+.ar-hub .ar-wrap{max-width:1200px;padding:0 16px}
+.ar-hub__head{max-width:none;margin:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px}
+.ar-hub__head>*{margin:0}
+.ar-hub__head h2{font-size:clamp(30px,5vw,48px);line-height:1.1;font-weight:700;max-width:24ch;text-wrap:balance}
+.ar-hub__head p{max-width:60ch}
+.ar-hub__nav{justify-content:center;margin:8px 0 0;gap:8px}
+.ar-cards--hub{margin-top:32px;gap:24px}
+.ar-hub + script + .gl, .ar-hub ~ .gl{margin-top:0}
+@media(min-width:600px){.ar-hub .ar-wrap{padding:0 24px}}
+@media(min-width:900px){.ar-hub{padding-top:80px}.ar-hub .ar-wrap{padding:0 32px}}
+.ar-card__body{gap:8px;padding:16px 20px 20px}
+.ar-card__meta{margin-top:4px}

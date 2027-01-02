@@ -27,7 +27,7 @@ const HOST = "https://bookashoot.online";
 const LOGIN = "https://www.bookashoot.online/login";
 const PUBLISHED = "2027-01-02";
 const MODIFIED = "2027-01-02";
-const AV = "v=6"; // articles.css / articles.js version
+const AV = "v=8"; // articles.css / articles.js version
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const clean = (s) => s.replace(/\bcrews\b/g, "teams").replace(/\bcrew\b/gi, (m) => (m[0] === "C" ? "Team" : "team")).replace(/--/g, "\u2013").replace(/\s+/g, " ").trim();
@@ -111,7 +111,7 @@ const ARTS = SRC.map((a, i) => {
 // each article has a designed cover tile (scripts/data/article-tiles.json); cut from the supplied 30-image guide sheet
 const tile = (a, eager) => {
   const d = TILES[a.slug];
-  return `<img src="/assets/img/opt/articles/${a.slug}.webp" width="${d.w}" height="${d.h}" alt="${esc(a.alt)}"${eager ? ' fetchpriority="high" decoding="async"' : ' loading="lazy" decoding="async"'}>`;
+  return `<img src="/assets/img/opt/articles/${a.slug}.webp?v=2" width="${d.w}" height="${d.h}" alt="${esc(a.alt)}"${eager ? ' fetchpriority="high" decoding="async"' : ' loading="lazy" decoding="async"'}>`;
 };
 const imgTag = (cover, sizes, alt, eager, cls = "") => {
   const d = IMG[cover];
@@ -139,7 +139,7 @@ const card = (a, lazy = true) => `<a class="ar-card" href="/guides/${a.slug}"><s
 function page(a) {
   const url = `${HOST}/guides/${a.slug}`;
   const cat = CATS[a.cat];
-  const ogImg = `${HOST}/assets/img/og/articles/${a.slug}.jpg`;
+  const ogImg = `${HOST}/assets/img/og/articles/${a.slug}.jpg?v=2`;
   const sec = a.secs;
   const first = (t) => sentences(t)[0];
   const glance = [first(sec.practical), first(sec.check), first(sec.expert)].filter(Boolean);
@@ -268,7 +268,7 @@ let hub = fs.readFileSync(hubPath, "utf8");
 const hubCard = (x) => card(x).replace('<a class="ar-card"', `<a data-cat="${x.cat}" class="ar-card"`).replace('<span class="ar-card__meta">', '<span class="ar-card__meta"><span class="ar-new">New</span> 2 Jan 2027 &middot; ');
 const block = `<!--ARTICLES-START-->
 <section class="ar-hub" aria-labelledby="ar-hub-h"><div class="ar-wrap">
-  <div class="ar-hub__head"><p class="ar-chip">Latest guides</p><h2 id="ar-hub-h">Choose, compare and book the right professional</h2><p>${ARTS.length} new practical guides for weddings, family milestones, business shoots, CamReels and booking within your budget.</p>
+  <div class="ar-hub__head"><h2 id="ar-hub-h">Choose, compare and book the right professional</h2><p>${ARTS.length} new practical guides for weddings, family milestones, business shoots, CamReels and booking within your budget.</p>
   <div class="ar-hub__nav" role="group" aria-label="Filter guides by topic"><button type="button" data-filter="all" aria-pressed="true">All ${ARTS.length}</button>${Object.entries(CATS).map(([k, c]) => `<button type="button" data-filter="${k}" aria-pressed="false">${esc(c.label)}</button>`).join("")}</div></div>
   <div class="ar-cards ar-cards--hub" data-hub-grid>${ARTS.map(hubCard).join("")}</div>
 </div></section>
