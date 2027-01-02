@@ -9,13 +9,25 @@ const SRC = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "articles-so
 const META = require("./data/articles-meta.js");
 const CATS = META.CATS;
 const IMG = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "article-images.json"), "utf8"));
+const TILE_ALTS = [
+  "A bride and groom smiling close together in traditional wedding outfits", "A couple laughing together at their wedding in traditional outfits", "A videographer filming with a camera rig and monitor",
+  "An open photo album with couple portraits", "A calculator, coins, a notebook and a pen on a desk", "A couple posing by a lake with mountains behind them",
+  "A woman smiling with turmeric on her face and hands at a haldi ceremony", "A checklist on a clipboard with a pen", "An expectant mother in a soft gown holding her belly",
+  "A sleeping newborn in a knitted bear hat with a teddy bear", "A laughing baby in a straw hat", "A girl in a princess outfit with a birthday cake and balloons",
+  "A family of four hugging outdoors", "A couple embracing at sunset", "A speaker on stage in front of an audience at a corporate event",
+  "Headphones on an orange backdrop for a product shoot", "A woman in an orange blazer and sunglasses for a fashion shoot", "A plated salmon dish with greens",
+  "A modern house with a swimming pool at dusk", "A smiling man in a suit for a professional headshot", "A smartphone on a gimbal filming a sunset reel",
+  "A professional DSLR camera", "Video editing on a monitor in a studio", "A phone showing map pins for photographers nearby",
+  "A close-up of a professional camera lens", "A notepad with a tick-box checklist and a pen", "A laptop showing a photographer's portfolio gallery",
+  "Three wooden blocks with one, two and three stars", "Hands typing on a laptop showing a photo gallery", "A photographer shooting an event under colourful lights",
+];
 const TILES = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "article-tiles.json"), "utf8"));
 const HERO = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "hero-images.json"), "utf8"));
 const HOST = "https://bookashoot.online";
 const LOGIN = "https://www.bookashoot.online/login";
 const PUBLISHED = "2027-01-02";
 const MODIFIED = "2027-01-02";
-const AV = "v=4"; // articles.css / articles.js version
+const AV = "v=5"; // articles.css / articles.js version
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const clean = (s) => s.replace(/\bcrews\b/g, "teams").replace(/\bcrew\b/gi, (m) => (m[0] === "C" ? "Team" : "team")).replace(/--/g, "\u2013").replace(/\s+/g, " ").trim();
@@ -92,7 +104,7 @@ const ARTS = SRC.map((a, i) => {
     const hit = (HERO[set] || []).find((x) => x.k === heroKey);
     alt = hit ? hit.alt : `Cover image for ${title}`;
   }
-  alt = `Cover graphic for the guide: ${title}`;
+  alt = TILE_ALTS[i];
   return { ...m, i, title, kw: a.kw, direct, secs, next: clean(a.next), alt, seoTitle: m.seoTitle || fitTitle(title), desc: m.desc || fitMeta(sentences(direct).concat(sentences(secs.practical), sentences(secs.check))), mins: Math.max(3, Math.round(wc / 210)) };
 });
 
@@ -250,20 +262,25 @@ const outDir = path.join(SITE, "guides");
 let n = 0;
 for (const a of ARTS) { fs.writeFileSync(path.join(outDir, a.slug + ".html"), page(a)); n += 1; }
 
-// ---- hub block on /guides ---------------------------------------------------------------------------------------
+// ---- hub block on /guides: newest first, above the older guides ------------------------------------------------------
 const hubPath = path.join(SITE, "guides.html");
 let hub = fs.readFileSync(hubPath, "utf8");
+const hubCard = (x) => card(x).replace('<a class="ar-card"', `<a data-cat="${x.cat}" class="ar-card"`).replace('<span class="ar-card__meta">', '<span class="ar-card__meta"><span class="ar-new">New</span> 2 Jan 2027 &middot; ');
 const block = `<!--ARTICLES-START-->
 <section class="ar-hub" aria-labelledby="ar-hub-h"><div class="ar-wrap">
-  <div class="ar-hub__head"><p class="ar-chip">Customer guides</p><h2 id="ar-hub-h">Choose, compare and book the right professional</h2><p>${ARTS.length} practical guides for weddings, family milestones, business shoots, CamReels and booking within your budget.</p>
-  <nav class="ar-hub__nav" aria-label="Guide topics">${Object.entries(CATS).map(([k, c]) => `<a href="#${k}">${esc(c.label)}</a>`).join("")}</nav></div>
-  ${Object.entries(CATS).map(([k, c]) => `<section class="ar-hub__sec" id="${k}" aria-labelledby="${k}-h"><h3 id="${k}-h">${esc(c.label)}</h3><p>${esc(c.blurb)}</p><div class="ar-cards">${ARTS.filter((x) => x.cat === k).map((x) => card(x)).join("")}</div></section>`).join("\n  ")}
+  <div class="ar-hub__head"><p class="ar-chip">Latest guides</p><h2 id="ar-hub-h">Choose, compare and book the right professional</h2><p>${ARTS.length} new practical guides for weddings, family milestones, business shoots, CamReels and booking within your budget.</p>
+  <div class="ar-hub__nav" role="group" aria-label="Filter guides by topic"><button type="button" data-filter="all" aria-pressed="true">All ${ARTS.length}</button>${Object.entries(CATS).map(([k, c]) => `<button type="button" data-filter="${k}" aria-pressed="false">${esc(c.label)}</button>`).join("")}</div></div>
+  <div class="ar-cards ar-cards--hub" data-hub-grid>${ARTS.map(hubCard).join("")}</div>
 </div></section>
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "ItemList", name: "Book A Shoot customer guides", numberOfItems: ARTS.length, itemListElement: ARTS.map((x, n) => ({ "@type": "ListItem", position: n + 1, url: `${HOST}/guides/${x.slug}`, name: x.title })) }).replace(/</g, "\\u003c")}</script>
 <!--ARTICLES-END-->`;
-if (hub.includes("<!--ARTICLES-START-->")) hub = hub.replace(/<!--ARTICLES-START-->[\s\S]*<!--ARTICLES-END-->/, block);
-else hub = hub.replace('<footer class="ftr">', block + '\n<footer class="ftr">');
-if (!hub.includes("/assets/css/articles.css")) hub = hub.replace("</head>", `<link rel="stylesheet" href="/assets/css/articles.css?${AV}">\n</head>`);
+hub = hub.replace(/<!--ARTICLES-START-->[\s\S]*<!--ARTICLES-END-->\s*/, "");
+hub = hub.replace('<section class="gl">', () => block + '\n<section class="gl">');
+hub = hub.replace('<h2 class="gl__title">Guides</h2>', '<h2 class="gl__title">Earlier guides</h2>');
+hub = hub.replace(/<link rel="stylesheet" href="\/assets\/css\/articles\.css[^>]*>\n?/, "");
+hub = hub.replace("</head>", () => `<link rel="stylesheet" href="/assets/css/articles.css?${AV}">\n</head>`);
+hub = hub.replace(/<script src="\/assets\/js\/articles\.js[^>]*><\/script>/, "");
+hub = hub.replace("</body>", () => `<script src="/assets/js/articles.js?${AV}" defer></script></body>`);
 fs.writeFileSync(hubPath, hub);
 console.log(`generate-articles: ${n} articles written, hub updated.`);
 module.exports = { ARTS };

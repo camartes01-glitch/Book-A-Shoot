@@ -30,4 +30,12 @@
   document.querySelectorAll(".ar-toc--m a").forEach(function (a) {
     a.addEventListener("click", function () { var d = a.closest("details"); if (d) d.removeAttribute("open"); });
   });
+  var fb = document.querySelectorAll("[data-filter]");
+  if (fb.length) fb.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var f = b.getAttribute("data-filter");
+      fb.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      document.querySelectorAll("[data-hub-grid] .ar-card").forEach(function (c) { c.hidden = !(f === "all" || c.getAttribute("data-cat") === f); });
+    });
+  });
 })();
