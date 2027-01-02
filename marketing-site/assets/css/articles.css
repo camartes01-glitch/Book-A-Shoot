@@ -115,3 +115,15 @@
 .ar-glance li{list-style:disc;color:var(--ar-ink)}
 .ar-box p:not(.ar-aside__h){color:#1f2937}
 @media(max-width:480px){.ar-quick__text{font-size:16.5px;line-height:1.6}.ar-quick{padding:16px}}
+
+/* cover tile layout: text beside the cover on desktop, cover below the title on phones */
+.ar-cover img{aspect-ratio:63/50;object-fit:cover}
+.ar-card__media{aspect-ratio:63/50}
+.ar-cover{max-width:520px}
+.ar-hero__grid{display:block}
+@media(min-width:900px){
+ .ar-hero{padding-bottom:40px}
+ .ar-hero__grid{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:44px;align-items:center}
+ .ar-cover{max-width:none}
+}
+@media(max-width:899px){.ar-cover{margin:0 auto}}

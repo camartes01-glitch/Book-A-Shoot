@@ -9,12 +9,13 @@ const SRC = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "articles-so
 const META = require("./data/articles-meta.js");
 const CATS = META.CATS;
 const IMG = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "article-images.json"), "utf8"));
+const TILES = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "article-tiles.json"), "utf8"));
 const HERO = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "hero-images.json"), "utf8"));
 const HOST = "https://bookashoot.online";
 const LOGIN = "https://www.bookashoot.online/login";
 const PUBLISHED = "2027-01-02";
 const MODIFIED = "2027-01-02";
-const AV = "v=3"; // articles.css / articles.js version
+const AV = "v=4"; // articles.css / articles.js version
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const clean = (s) => s.replace(/\bcrews\b/g, "teams").replace(/\bcrew\b/gi, (m) => (m[0] === "C" ? "Team" : "team")).replace(/--/g, "\u2013").replace(/\s+/g, " ").trim();
@@ -91,9 +92,15 @@ const ARTS = SRC.map((a, i) => {
     const hit = (HERO[set] || []).find((x) => x.k === heroKey);
     alt = hit ? hit.alt : `Cover image for ${title}`;
   }
+  alt = `Cover graphic for the guide: ${title}`;
   return { ...m, i, title, kw: a.kw, direct, secs, next: clean(a.next), alt, seoTitle: m.seoTitle || fitTitle(title), desc: m.desc || fitMeta(sentences(direct).concat(sentences(secs.practical), sentences(secs.check))), mins: Math.max(3, Math.round(wc / 210)) };
 });
 
+// each article has a designed cover tile (scripts/data/article-tiles.json); cut from the supplied 30-image guide sheet
+const tile = (a, eager) => {
+  const d = TILES[a.slug];
+  return `<img src="/assets/img/opt/articles/${a.slug}.webp" width="${d.w}" height="${d.h}" alt="${esc(a.alt)}"${eager ? ' fetchpriority="high" decoding="async"' : ' loading="lazy" decoding="async"'}>`;
+};
 const imgTag = (cover, sizes, alt, eager, cls = "") => {
   const d = IMG[cover];
   const set = d.v.map((n) => `/assets/img/opt/${cover}-${n}w.webp ${n}w`).concat([`/assets/img/opt/${cover}.webp ${d.w}w`]).join(", ");
@@ -115,7 +122,7 @@ function related(a) {
   return pick.filter(Boolean).slice(0, 3);
 }
 
-const card = (a, lazy = true) => `<a class="ar-card" href="/guides/${a.slug}"><span class="ar-card__media">${imgTag(a.cover, "(max-width: 700px) 92vw, 340px", a.alt, false)}</span><span class="ar-card__body"><span class="ar-card__cat">${esc(CATS[a.cat].label)}</span><span class="ar-card__title">${esc(a.title)}</span><span class="ar-card__meta">${a.mins} min read</span></span></a>`;
+const card = (a, lazy = true) => `<a class="ar-card" href="/guides/${a.slug}"><span class="ar-card__media">${tile(a, false)}</span><span class="ar-card__body"><span class="ar-card__cat">${esc(CATS[a.cat].label)}</span><span class="ar-card__title">${esc(a.title)}</span><span class="ar-card__meta">${a.mins} min read</span></span></a>`;
 
 function page(a) {
   const url = `${HOST}/guides/${a.slug}`;
@@ -184,12 +191,14 @@ ${headLinks}
 ${chromeTop}<div class="ar-progress" aria-hidden="true"><span></span></div>
 <main id="main"><article class="ar" itemscope itemtype="https://schema.org/BlogPosting">
   <header class="ar-hero">
-    <div class="ar-wrap">
+    <div class="ar-wrap ar-hero__grid">
+      <div class="ar-hero__text">
       <nav class="ar-crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides">Guides</a><span aria-hidden="true">/</span><a href="/guides#${a.cat}">${esc(cat.label)}</a></nav>
       <p class="ar-chip">${esc(cat.label)}</p>
       <h1 itemprop="headline">${esc(a.title)}</h1>
       <ul class="ar-meta"><li>By <b>Book A Shoot Editorial Team</b></li><li>${a.mins} min read</li><li>Updated <time datetime="${MODIFIED}" itemprop="dateModified">2 January 2027</time></li></ul>
-      <figure class="ar-cover">${imgTag(a.cover, "(max-width: 1100px) 100vw, 1080px", a.alt, true)}</figure>
+      </div>
+      <figure class="ar-cover">${tile(a, true)}</figure>
     </div>
   </header>
 
