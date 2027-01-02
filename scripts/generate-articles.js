@@ -1,0 +1,260 @@
+/* Builds the 30 guide articles (marketing-site/guides/<slug>.html) and the article section of the Guides hub.
+   Source copy: scripts/data/articles-source.json (from the editorial pack). Metadata: scripts/data/articles-meta.js.
+   Run: node scripts/generate-articles.js  (then the usual generate-city-pages / update-lastmod steps). */
+const fs = require("fs");
+const path = require("path");
+const ROOT = path.join(__dirname, "..");
+const SITE = path.join(ROOT, "marketing-site");
+const SRC = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "articles-source.json"), "utf8"));
+const META = require("./data/articles-meta.js");
+const CATS = META.CATS;
+const IMG = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "article-images.json"), "utf8"));
+const HERO = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "hero-images.json"), "utf8"));
+const HOST = "https://bookashoot.online";
+const LOGIN = "https://www.bookashoot.online/login";
+const PUBLISHED = "2027-01-02";
+const MODIFIED = "2027-01-02";
+const AV = "v=3"; // articles.css / articles.js version
+
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const clean = (s) => s.replace(/\bcrews\b/g, "teams").replace(/\bcrew\b/gi, (m) => (m[0] === "C" ? "Team" : "team")).replace(/--/g, "\u2013").replace(/\s+/g, " ").trim();
+const sentences = (t) => t.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g).map((x) => x.trim()).filter(Boolean);
+const words = (t) => t.split(/\s+/).filter(Boolean).length;
+
+// split long paragraphs at sentence boundaries so phones get short blocks
+function paras(text) {
+  const ss = sentences(clean(text));
+  const out = [];
+  let cur = "";
+  for (const s of ss) {
+    if (cur && (cur + " " + s).length > 330) { out.push(cur); cur = s; } else cur = cur ? cur + " " + s : s;
+  }
+  if (cur) out.push(cur);
+  return out.map((p) => `<p>${esc(p)}</p>`).join("\n");
+}
+
+function fitMeta(pool) {
+  // whole sentences only: take them in order, skipping any that would overflow, until the text sits in the 150-158 range
+  let m = "";
+  for (const s of pool) {
+    const t = (m + " " + s).trim();
+    if (t.length <= 158) m = t;
+    if (m.length >= 150) break;
+  }
+  if (m.length < 150) { // last resort: cut the next sentence at a word boundary
+    const rest = pool.find((s) => !m.includes(s));
+    if (rest) { let t = (m + " " + rest).trim().slice(0, 157); t = t.slice(0, t.lastIndexOf(" ")).replace(/[,;:\-]+$/, ""); m = t + "."; }
+  }
+  return m;
+}
+function fitTitle(h1) {
+  const withBrand = `${h1} | Book A Shoot`;
+  if (withBrand.length <= 60) return withBrand;
+  if (h1.length <= 60) return h1;
+  return h1.slice(0, 59).replace(/\s+\S*$/, "");
+}
+
+// site chrome is taken from an existing guide so header, footer and scripts always match the rest of the site
+const TPL = fs.readFileSync(path.join(SITE, "guides", "dslr-reels-guide.html"), "utf8");
+const headLinks = (TPL.match(/<link rel="(?:icon|apple-touch-icon|preload)"[^>]*>/g) || []).join("\n");
+const bodyStart = TPL.indexOf("<body");
+const chromeTop = TPL.slice(bodyStart, TPL.indexOf("<main")).replace(/<body[^>]*>/, '<body class="is-inner ar-page">');
+const chromeBottom = TPL.slice(TPL.indexOf("<footer class=\"ftr\">"));
+
+const exists = (r) => r === "/photographers/locations" || fs.existsSync(path.join(SITE, r.replace(/^\//, "") + ".html"));
+const LABELS = {
+  "/wedding-photography": "Wedding photography", "/photographers/wedding/hyderabad": "Wedding photographers in Hyderabad", "/photographers/wedding/bengaluru": "Wedding photographers in Bengaluru",
+  "/photographers/wedding/vijayawada": "Wedding photographers in Vijayawada", "/services/wedding-ceremony": "Wedding ceremony coverage", "/candid-photography": "Candid photography", "/wedding-cinematography": "Wedding cinematography",
+  "/event-videography": "Event videography", "/how-it-works": "How it works", "/why-choose-us": "Why choose Book A Shoot", "/how-to-book": "How to book", "/pre-wedding-photography": "Pre-wedding photography",
+  "/photographers/pre-wedding/hyderabad": "Pre-wedding photographers in Hyderabad", "/photographers/pre-wedding/bengaluru": "Pre-wedding photographers in Bengaluru", "/services/engagement": "Engagement photography",
+  "/services/haldi": "Haldi photography", "/services/mehendi": "Mehendi photography", "/services/sangeet": "Sangeet photography", "/services/reception": "Reception photography",
+  "/maternity-photography": "Maternity photography", "/photographers/maternity/hyderabad": "Maternity photographers in Hyderabad", "/newborn-photography": "Newborn photography", "/photographers/baby/hyderabad": "Baby photographers in Hyderabad",
+  "/services/naming-ceremony": "Naming ceremony photography", "/birthday-photography": "Birthday photography", "/photographers/birthday/hyderabad": "Birthday photographers in Hyderabad", "/services/get-together": "Get-together photography",
+  "/services/housewarming": "Housewarming photography", "/corporate-event-photography": "Corporate event photography", "/photographers/corporate/hyderabad": "Corporate photographers in Hyderabad", "/photographers/corporate/bengaluru": "Corporate photographers in Bengaluru",
+  "/product-photography": "Product photography", "/photographers/product/hyderabad": "Product photographers in Hyderabad", "/photographers/product/bengaluru": "Product photographers in Bengaluru", "/camreels/product": "CamReels for products",
+  "/fashion-photography": "Fashion photography", "/camreels/brand": "CamReels for brands", "/services/food-photography": "Food photography", "/services/real-estate": "Real estate photography", "/camreels/content-creators": "CamReels for content creators",
+  "/camreels": "CamReels", "/camreels/hyderabad": "CamReels in Hyderabad", "/guides/dslr-reels-guide": "DSLR reels explained", "/guides/how-to-plan-a-month-of-reels-for-one-shoot": "Plan a month of reels from one shoot",
+  "/guides/what-to-confirm-before-booking-a-monthly-reel-package": "What to confirm before booking a monthly reel package", "/photographers": "Photographers by city", "/photographers/locations": "All locations", "/photographers/hyderabad": "Photographers in Hyderabad",
+  "/services": "All services", "/contact": "Contact us", "/about": "About Book A Shoot", "/how-to-select-the-best-photographer": "How to select the best photographer", "/custom-event-photography": "Custom event photography", "/services/custom-event": "Custom event coverage",
+};
+
+const ARTS = SRC.map((a, i) => {
+  const m = META[i];
+  const title = clean(a.title);
+  const direct = clean(a.direct);
+  const secs = { practical: clean(a.practical), check: clean(a.check), expert: clean(a.expert) };
+  const wc = words(direct) + words(secs.practical) + words(secs.check) + words(secs.expert) + 160;
+  const heroKey = (m.cover.match(/^weddings\/([a-z]\d\d)$/) || [])[1];
+  let alt = m.coverAlt;
+  if (heroKey) {
+    const set = { w: "wedding", p: "prewedding", h: "haldi", m: "maternity", b: "baby" }[heroKey[0]];
+    const hit = (HERO[set] || []).find((x) => x.k === heroKey);
+    alt = hit ? hit.alt : `Cover image for ${title}`;
+  }
+  return { ...m, i, title, kw: a.kw, direct, secs, next: clean(a.next), alt, seoTitle: m.seoTitle || fitTitle(title), desc: m.desc || fitMeta(sentences(direct).concat(sentences(secs.practical), sentences(secs.check))), mins: Math.max(3, Math.round(wc / 210)) };
+});
+
+const imgTag = (cover, sizes, alt, eager, cls = "") => {
+  const d = IMG[cover];
+  const set = d.v.map((n) => `/assets/img/opt/${cover}-${n}w.webp ${n}w`).concat([`/assets/img/opt/${cover}.webp ${d.w}w`]).join(", ");
+  return `<img${cls ? ` class="${cls}"` : ""} src="/assets/img/opt/${cover}${d.v.includes(960) ? "-960w" : ""}.webp" srcset="${set}" sizes="${sizes}" width="${d.w}" height="${d.h}" alt="${esc(alt)}"${eager ? ' fetchpriority="high" decoding="async"' : ' loading="lazy" decoding="async"'}>`;
+};
+
+const FAQ_STD = [
+  ["What should I compare first?", "Start with the actual requirement, relevant work samples, availability and written deliverables. Avoid choosing from a headline price or a single highlight image."],
+  ["What information should I confirm in writing?", "Confirm the scope, schedule, people responsible, total price, exclusions, payment terms, cancellation or change process and delivery expectations."],
+  ["How does this relate to Book A Shoot?", "Book A Shoot helps customers describe a shoot requirement and connect with relevant professionals. The customer should verify the final scope and terms directly."],
+];
+
+function related(a) {
+  const same = ARTS.filter((x) => x.cat === a.cat && x.slug !== a.slug);
+  const idx = same.findIndex((x) => x.i > a.i);
+  const rot = idx < 0 ? same : [...same.slice(idx), ...same.slice(0, idx)];
+  const others = ARTS.filter((x) => x.cat !== a.cat);
+  const pick = rot.slice(0, 2).concat(others[(a.i * 7) % others.length]);
+  return pick.filter(Boolean).slice(0, 3);
+}
+
+const card = (a, lazy = true) => `<a class="ar-card" href="/guides/${a.slug}"><span class="ar-card__media">${imgTag(a.cover, "(max-width: 700px) 92vw, 340px", a.alt, false)}</span><span class="ar-card__body"><span class="ar-card__cat">${esc(CATS[a.cat].label)}</span><span class="ar-card__title">${esc(a.title)}</span><span class="ar-card__meta">${a.mins} min read</span></span></a>`;
+
+function page(a) {
+  const url = `${HOST}/guides/${a.slug}`;
+  const cat = CATS[a.cat];
+  const ogImg = `${HOST}/assets/img/og/articles/${a.slug}.jpg`;
+  const sec = a.secs;
+  const first = (t) => sentences(t)[0];
+  const glance = [first(sec.practical), first(sec.check), first(sec.expert)].filter(Boolean);
+  const faq = [[`${a.title.replace(/\?$/, "")}? The short answer`, a.direct]].concat(FAQ_STD);
+  const links = a.links.filter(exists);
+  const toc = [["quick", "Quick answer"], ["decision", "The practical decision"], ["check", "What to check before you commit"], ["expert", "The expert perspective and next steps"], ["faq", "Questions readers commonly ask"], ["next", "Next step"]];
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting", "@id": `${url}#article`, headline: a.title, description: a.desc, mainEntityOfPage: { "@id": `${url}#webpage` }, url,
+        image: { "@type": "ImageObject", url: ogImg, width: 1200, height: 630 }, datePublished: PUBLISHED, dateModified: MODIFIED, inLanguage: "en-IN",
+        author: { "@type": "Organization", "@id": `${HOST}/#organization`, name: "Book A Shoot" }, publisher: { "@id": `${HOST}/#organization` },
+        articleSection: cat.label, keywords: [a.kw, a.short].join(", "), wordCount: words(a.direct + " " + sec.practical + " " + sec.check + " " + sec.expert),
+        about: { "@type": "Thing", name: a.kw }, isPartOf: { "@id": `${HOST}/guides#webpage` },
+        speakable: { "@type": "SpeakableSpecification", cssSelector: [".ar-quick__text", ".ar-hero h1"] },
+      },
+      { "@type": "WebPage", "@id": `${url}#webpage`, url, name: a.seoTitle, description: a.desc, inLanguage: "en-IN", isPartOf: { "@id": `${HOST}/#website` }, primaryImageOfPage: { "@type": "ImageObject", url: ogImg }, breadcrumb: { "@id": `${url}#breadcrumb` } },
+      { "@type": "BreadcrumbList", "@id": `${url}#breadcrumb`, itemListElement: [["Home", "/"], ["Guides", "/guides"], [cat.label, null], [a.title, `/guides/${a.slug}`]].map((b, n) => { const o = { "@type": "ListItem", position: n + 1, name: b[0] }; if (b[1]) o.item = HOST + b[1]; return o; }) },
+      { "@type": "FAQPage", "@id": `${url}#faq`, mainEntity: faq.map(([q, ans]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: ans } })) },
+    ],
+  };
+  // the breadcrumb item without a URL (category) is not allowed by Google for the last items only; keep item for the category hub anchor
+  ld["@graph"][2].itemListElement[2].item = `${HOST}/guides#${a.cat}`;
+  const midCta = `<aside class="ar-cta" aria-label="Start your booking"><div><strong>Have your brief ready?</strong><p>Add your requirements, see your budget before you send, and customise it. Up to six verified professionals can respond. No platform fee.</p></div><div class="ar-cta__btns"><a class="btn" href="${LOGIN}">Book now</a><a class="btn btn--ghost" href="/how-to-book">How to book</a></div></aside>`;
+  const chips = links.map((l) => `<a href="${l}">${esc(LABELS[l] || l)}</a>`).join("");
+  return `<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(a.seoTitle)}</title>
+<meta name="description" content="${esc(a.desc)}">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#c2410c">
+<meta name="author" content="Book A Shoot">
+<link rel="canonical" href="${url}">
+<meta property="og:site_name" content="Book A Shoot">
+<meta property="og:type" content="article">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="${esc(a.seoTitle)}">
+<meta property="og:description" content="${esc(a.desc)}">
+<meta property="og:image" content="${ogImg}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(a.alt)}">
+<meta property="og:locale" content="en_IN">
+<meta property="article:published_time" content="${PUBLISHED}">
+<meta property="article:modified_time" content="${MODIFIED}">
+<meta property="article:section" content="${esc(cat.label)}">
+<meta property="article:tag" content="${esc(a.kw)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(a.seoTitle)}">
+<meta name="twitter:description" content="${esc(a.desc)}">
+<meta name="twitter:image" content="${ogImg}">
+${headLinks}
+<link rel="stylesheet" href="/assets/css/site.css?v=4c8f1d26">
+<link rel="stylesheet" href="/assets/css/articles.css?${AV}">
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
+</head>
+${chromeTop}<div class="ar-progress" aria-hidden="true"><span></span></div>
+<main id="main"><article class="ar" itemscope itemtype="https://schema.org/BlogPosting">
+  <header class="ar-hero">
+    <div class="ar-wrap">
+      <nav class="ar-crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides">Guides</a><span aria-hidden="true">/</span><a href="/guides#${a.cat}">${esc(cat.label)}</a></nav>
+      <p class="ar-chip">${esc(cat.label)}</p>
+      <h1 itemprop="headline">${esc(a.title)}</h1>
+      <ul class="ar-meta"><li>By <b>Book A Shoot Editorial Team</b></li><li>${a.mins} min read</li><li>Updated <time datetime="${MODIFIED}" itemprop="dateModified">2 January 2027</time></li></ul>
+      <figure class="ar-cover">${imgTag(a.cover, "(max-width: 1100px) 100vw, 1080px", a.alt, true)}</figure>
+    </div>
+  </header>
+
+  <div class="ar-wrap ar-layout">
+    <div class="ar-main">
+      <details class="ar-toc ar-toc--m"><summary>In this article</summary><ol>${toc.map(([id, l]) => `<li><a href="#${id}">${l}</a></li>`).join("")}</ol></details>
+
+      <section id="quick" class="ar-quick" aria-labelledby="quick-h"><p class="ar-quick__label" id="quick-h">Quick answer</p><p class="ar-quick__text">${esc(a.direct)}</p></section>
+
+      ${glance.length ? `<section class="ar-glance" aria-label="At a glance"><p class="ar-glance__label">At a glance</p><ul>${glance.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></section>` : ""}
+
+      <div class="ar-prose">
+        <h2 id="decision">The practical decision</h2>
+        ${paras(sec.practical)}
+        ${midCta}
+        <h2 id="check">What to check before you commit</h2>
+        ${paras(sec.check)}
+        <h2 id="expert">The expert perspective and next steps</h2>
+        ${paras(sec.expert)}
+      </div>
+
+      <section id="faq" class="ar-faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions readers commonly ask</h2>
+        ${faq.map(([q, ans], n) => `<details${n === 0 ? " open" : ""}><summary>${esc(q)}</summary><p>${esc(ans)}</p></details>`).join("\n")}
+      </section>
+
+      <section id="next" class="ar-next" aria-labelledby="next-h"><h2 id="next-h">Next step</h2><p>${esc(a.next)}</p>
+        <div class="ar-next__btns"><a class="btn" href="${LOGIN}">Start my request</a><a class="btn btn--ghost" href="/how-it-works">See how it works</a></div>
+        <p class="ar-note">Zero commission and no platform fee. You pay the professional directly. Confirm the final scope, price and terms in writing with the professional before you pay.</p>
+      </section>
+
+      ${chips ? `<section class="ar-links" aria-labelledby="ar-links-h"><h2 id="ar-links-h">Related pages on Book A Shoot</h2><div class="ar-chips">${chips}</div></section>` : ""}
+
+      <section class="ar-about" aria-label="About this guide"><p><b>About this guide.</b> Written by the Book A Shoot editorial team for customers choosing photography and videography services. It explains what to ask and compare; it does not promise a price, an outcome or availability, which vary by professional, date and city. Last reviewed on 2 January 2027.</p></section>
+    </div>
+
+    <aside class="ar-aside" aria-label="Article tools">
+      <nav class="ar-toc ar-toc--d" aria-label="On this page"><p class="ar-aside__h">On this page</p><ol>${toc.map(([id, l]) => `<li><a href="#${id}">${l}</a></li>`).join("")}</ol></nav>
+      <div class="ar-box"><p class="ar-aside__h">Book within your budget</p><p>Any range works. Add your requirements, see the budget before you send, customise it, and we match your best six.</p><a class="btn btn--sm" href="${LOGIN}">Book now</a></div>
+      <div class="ar-share"><p class="ar-aside__h">Share</p><a href="https://wa.me/?text=${encodeURIComponent(a.title + " " + url)}" target="_blank" rel="noopener">WhatsApp</a><button type="button" data-copy="${url}">Copy link</button></div>
+    </aside>
+  </div>
+
+  <section class="ar-more" aria-labelledby="more-h"><div class="ar-wrap"><div class="ar-more__head"><h2 id="more-h">Keep reading</h2><a class="link-arrow" href="/guides">All guides</a></div><div class="ar-cards">${related(a).map((x) => card(x)).join("")}</div></div></section>
+</article></main>
+${chromeBottom.replace("</body>", `<script src="/assets/js/articles.js?${AV}" defer></script></body>`)}`;
+}
+
+const outDir = path.join(SITE, "guides");
+let n = 0;
+for (const a of ARTS) { fs.writeFileSync(path.join(outDir, a.slug + ".html"), page(a)); n += 1; }
+
+// ---- hub block on /guides ---------------------------------------------------------------------------------------
+const hubPath = path.join(SITE, "guides.html");
+let hub = fs.readFileSync(hubPath, "utf8");
+const block = `<!--ARTICLES-START-->
+<section class="ar-hub" aria-labelledby="ar-hub-h"><div class="ar-wrap">
+  <div class="ar-hub__head"><p class="ar-chip">Customer guides</p><h2 id="ar-hub-h">Choose, compare and book the right professional</h2><p>${ARTS.length} practical guides for weddings, family milestones, business shoots, CamReels and booking within your budget.</p>
+  <nav class="ar-hub__nav" aria-label="Guide topics">${Object.entries(CATS).map(([k, c]) => `<a href="#${k}">${esc(c.label)}</a>`).join("")}</nav></div>
+  ${Object.entries(CATS).map(([k, c]) => `<section class="ar-hub__sec" id="${k}" aria-labelledby="${k}-h"><h3 id="${k}-h">${esc(c.label)}</h3><p>${esc(c.blurb)}</p><div class="ar-cards">${ARTS.filter((x) => x.cat === k).map((x) => card(x)).join("")}</div></section>`).join("\n  ")}
+</div></section>
+<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "ItemList", name: "Book A Shoot customer guides", numberOfItems: ARTS.length, itemListElement: ARTS.map((x, n) => ({ "@type": "ListItem", position: n + 1, url: `${HOST}/guides/${x.slug}`, name: x.title })) }).replace(/</g, "\\u003c")}</script>
+<!--ARTICLES-END-->`;
+if (hub.includes("<!--ARTICLES-START-->")) hub = hub.replace(/<!--ARTICLES-START-->[\s\S]*<!--ARTICLES-END-->/, block);
+else hub = hub.replace('<footer class="ftr">', block + '\n<footer class="ftr">');
+if (!hub.includes("/assets/css/articles.css")) hub = hub.replace("</head>", `<link rel="stylesheet" href="/assets/css/articles.css?${AV}">\n</head>`);
+fs.writeFileSync(hubPath, hub);
+console.log(`generate-articles: ${n} articles written, hub updated.`);
+module.exports = { ARTS };

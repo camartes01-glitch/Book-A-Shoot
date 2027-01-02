@@ -226,8 +226,21 @@ const NOT_EVENTS = new Set(["state", "locations", "locality"]);
 const title = (slug) => slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 const okTarget = (r) => ROUTES.has(r) && !NOINDEX_ROUTES.has(r);
 
+// route -> guide articles that point at it, so service and city pages link back to the relevant guides
+const GUIDE_LINKS = (() => {
+  const map = new Map();
+  try {
+    const meta = require("./data/articles-meta.js");
+    const src = require("./data/articles-source.json");
+    meta.forEach((a, i) => (a.links || []).forEach((l) => { if (!map.has(l)) map.set(l, []); map.get(l).push([`/guides/${a.slug}`, src[i].title]); }));
+  } catch {}
+  return map;
+})();
+
 function relatedLinks(route) {
   const groups = [];
+  const gl = GUIDE_LINKS.get(route);
+  if (gl && gl.length) groups.push(["Guides to read before you book", gl.filter(([r]) => okTarget(r)).slice(0, 4)]);
   let m;
   if ((m = route.match(/^\/services\/([^/]+)$/))) {
     const items = [...ROUTES].filter((r) => /^\/services\/[^/]+$/.test(r) && r !== route && okTarget(r)).sort();
