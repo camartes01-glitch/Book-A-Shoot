@@ -259,7 +259,10 @@ function relatedLinks(route) {
     groups.push([`Photographers in ${title(city)} by event`, events.map((r) => [r, `${title(r.split("/")[2])} photographers in ${title(city)}`])]);
   }
   if (/^\/(about|contact|services|how-it-works|how-to-book|why-choose-us|guides|careers)?$/.test(route) && okTarget("/careers/full-stack-developer")) {
-    groups.push(["We are hiring", [["/careers/full-stack-developer", "Full Stack Developer (0-4 years), Hyderabad"]]]);
+    groups.push(["We are hiring", [["/careers/full-stack-developer", "Full Stack Developer (0-4 years), Hyderabad"], ["/careers/seo-strategist", "SEO Strategist (remote)"], ["/careers/telecaller-remote", "Telecaller (remote)"], ["/careers/customer-support-executive", "Customer Support Executive (remote)"]]]);
+  }
+  if (/^\/(about|contact|services|how-it-works|how-to-book|why-choose-us|guides|careers|compare|why-you-can-trust-us|how-professionals-are-verified|join-as-a-photographer)?$/.test(route)) {
+    groups.push(["Trust and verification", [["/why-you-can-trust-us", "Why you can trust Book A Shoot"], ["/how-professionals-are-verified", "How professionals are verified"], ["/compare", "Book A Shoot vs other ways to book"], ["/join-as-a-photographer", "Join as a photography professional"]].filter(([r]) => okTarget(r) && r !== route)]);
   }
   return groups.filter(([, items]) => items.length);
 }

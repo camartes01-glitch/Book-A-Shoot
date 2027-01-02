@@ -448,3 +448,24 @@ body.is-inner .phero__meta li{white-space:normal!important}
  .map__find.ct-btn{width:auto;min-height:44px;padding:9px 18px;font-size:15px;gap:8px;box-shadow:3px 3px 0 var(--ct-ink,#111827)}
  .map__find svg{width:16px;height:16px;flex:none}
 }
+
+/* careers: roles list, Camartes banner, tighter spacing */
+.ct-roles{list-style:none;padding:0;margin:0 0 22px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.ct-role{display:flex;flex-direction:column;gap:8px;background:#fff;border:2px solid var(--ct-ink,#111827);border-radius:14px;padding:18px;box-shadow:4px 4px 0 var(--ct-ink,#111827)}
+.ct-role h3{margin:0;font-size:19px;line-height:1.25}
+.ct-role h3 a{color:inherit;text-decoration:none}
+.ct-role p{margin:0;font-size:14.5px;line-height:1.5}
+.ct-role .ct-btn{margin-top:auto;align-self:flex-start}
+.ct-role__m{align-self:flex-start;background:#FFEDD5;font-weight:700;font-size:12.5px;padding:3px 11px;border-radius:999px}
+.ct-camjobs{display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--ct-ink,#111827);color:#fff;border-radius:16px;padding:22px 26px}
+.ct-camjobs h3{margin:4px 0 6px;font-size:20px;color:#fff}
+.ct-camjobs p{margin:0;font-size:15px;line-height:1.5;color:#E5E7EB;max-width:680px}
+.ct-camjobs .ct-hand{color:#FDBA74}
+.ct-camjobs .ct-btn{flex:none}
+@media(max-width:1000px){.ct-roles{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.ct-roles{grid-template-columns:1fr}.ct-camjobs{flex-direction:column;align-items:stretch;text-align:left;padding:20px}.ct-camjobs .ct-btn{text-align:center;justify-content:center}}
+main.careers .section:not([style]){padding-top:clamp(28px,4vw,48px);padding-bottom:clamp(28px,4vw,48px)}
+main.careers .section .wrap[style*="max-width:860px"]{padding-top:6px!important;padding-bottom:18px!important}
+main.careers .section .wrap[style*="max-width:720px"]{padding-top:24px!important;padding-bottom:40px!important}
+main.careers .sect-head{margin-bottom:18px}
+.ct-tg+.ct-searches{margin-top:24px}
