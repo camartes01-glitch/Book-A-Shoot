@@ -403,7 +403,8 @@ body.is-inner .phero__meta li{white-space:normal!important}
  .loc__glow{filter:none!important;transition:none!important}
  .loc__map{box-shadow:none!important}
  .loc-pin i:before{animation:none!important;opacity:0}
- .map__chips{max-height:none!important;overflow:visible!important}
+ .map__chips{max-height:150px!important;overflow:hidden!important;position:relative;margin-bottom:8px!important}
+ .map__chips.is-open{max-height:none!important}
  .map__pin{animation:none!important;opacity:1}
  .map__dot{transition:none}
 }
@@ -438,3 +439,12 @@ body.is-inner .phero__meta li{white-space:normal!important}
 .ct-note.ct-wrap{padding-top:12px;padding-bottom:28px}
 @media(max-width:1000px){.ct-tg{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.ct-tg{grid-template-columns:1fr}.ct-btnrow .ct-btn{flex:1 1 100%;justify-content:center}}
+
+/* phones: city chips collapsed to a few rows with a Show all toggle */
+.ct-more{display:none}
+@media(max-width:860px),(hover:none){
+ .ct-more{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 20px;margin:0 0 14px;border:2px solid var(--ct-ink,#111827);border-radius:999px;background:#fff;color:var(--ct-ink,#111827);font:700 14px "DM Sans",sans-serif;box-shadow:3px 3px 0 var(--ct-ink,#111827);cursor:pointer}
+ .map__chips:not(.is-open){-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+ .map__find.ct-btn{width:auto;min-height:44px;padding:9px 18px;font-size:15px;gap:8px;box-shadow:3px 3px 0 var(--ct-ink,#111827)}
+ .map__find svg{width:16px;height:16px;flex:none}
+}
