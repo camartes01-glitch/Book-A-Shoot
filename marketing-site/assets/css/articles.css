@@ -174,3 +174,22 @@
 .ar-hub__head h2{font-size:clamp(28px,4.2vw,40px)}
 .ar-prose ul{margin:0 0 18px;padding-left:22px}.ar-prose li{margin:0 0 8px;line-height:1.7}
 .ar-prose h2,.ar-faq h2,.ar-next h2,.ar-links h2,.ar-hero h1{font-weight:650;letter-spacing:-.01em}.ar-prose h2{max-width:none}
+
+/* content carried over from the earlier guides (tables, figures, callouts, sub-headings) */
+.ar-prose h3{display:block;overflow:visible;font-size:clamp(19px,4vw,22px);line-height:1.3;font-weight:650;color:var(--ar-ink);margin:28px 0 10px;text-transform:none;letter-spacing:0;white-space:normal}
+.ar-prose ol{margin:0 0 18px;padding-left:22px}.ar-prose ol li{margin:0 0 8px;line-height:1.7}
+.ar-prose figure{margin:26px 0}
+.ar-prose figure img{display:block;width:100%;height:auto;border-radius:14px}
+.ar-prose figcaption{margin-top:8px;font-size:13.5px;line-height:1.5;color:var(--ar-muted)}
+.ar-tablewrap{overflow-x:auto;margin:24px 0;border:1px solid var(--ar-line);border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch}
+.ar-prose table{width:100%;min-width:560px;border-collapse:collapse;font-size:15px;line-height:1.55;margin:0}
+.ar-prose caption{caption-side:top;text-align:left;font-weight:700;color:var(--ar-ink);padding:12px 16px;background:var(--ar-peach);border-bottom:1px solid var(--ar-line)}
+.ar-prose th{background:var(--ar-peach2);color:var(--ar-ink);text-align:left;font-size:13.5px;font-weight:700;padding:10px 16px}
+.ar-prose td{padding:12px 16px;border-top:1px solid var(--ar-line);vertical-align:top;color:#1f2937}
+.ar-prose tbody tr:nth-child(even) td{background:#fffaf5}
+.ar-callout{margin:24px 0;padding:16px 18px;border-left:6px solid var(--ar-orange);background:var(--ar-peach);border-radius:0 14px 14px 0}
+.ar-callout b{display:block;margin-bottom:6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ar-orange)}
+.ar-callout p{margin:0}
+.ar-prose a{color:var(--ar-orange)}
+.ar-prose h2,.ar-prose h3,.ar-faq h2,.ar-next h2,.ar-links h2{display:block!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;-webkit-box-orient:initial!important;white-space:normal!important;max-width:none}
+.ar-prose figure img{max-height:540px;object-fit:cover}

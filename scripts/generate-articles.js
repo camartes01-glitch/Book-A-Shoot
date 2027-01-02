@@ -27,7 +27,7 @@ const HOST = "https://bookashoot.online";
 const LOGIN = "https://www.bookashoot.online/login";
 const PUBLISHED = "2027-01-02";
 const MODIFIED = "2027-01-02";
-const AV = "v=9"; // articles.css / articles.js version
+const AV = "v=12"; // articles.css / articles.js version
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const clean = (s) => s.replace(/\bcrews\b/g, "teams").replace(/\bcrew\b/gi, (m) => (m[0] === "C" ? "Team" : "team")).replace(/--/g, "\u2013").replace(/\s+/g, " ").trim();
@@ -68,7 +68,7 @@ function fitTitle(h1) {
 }
 
 // site chrome is taken from an existing guide so header, footer and scripts always match the rest of the site
-const TPL = fs.readFileSync(path.join(SITE, "guides", "dslr-reels-guide.html"), "utf8");
+const TPL = fs.readFileSync(path.join(__dirname, "data", "old-guides", "dslr-reels-guide.html"), "utf8");
 const headLinks = (TPL.match(/<link rel="(?:icon|apple-touch-icon|preload)"[^>]*>/g) || []).join("\n");
 const bodyStart = TPL.indexOf("<body");
 const chromeTop = TPL.slice(bodyStart, TPL.indexOf("<main")).replace(/<body[^>]*>/, '<body class="is-inner ar-page">');
@@ -123,8 +123,23 @@ const ARTS = SRC.map((a, i) => {
   return { ...m, i, title, kw: a.kw, direct, secs, next: clean(a.next), alt, seoTitle: m.seoTitle || fitTitle(title), desc: m.desc || fitMeta(sentences(direct).concat(sentences(secs.practical), sentences(secs.check))), mins: Math.max(3, Math.round(wc / 210)) };
 });
 
+// publication dates: the 30 new guides are spread over 31 Dec 2026, 1 Jan 2027 and 2 Jan 2027; only the 2 Jan ones carry the "New" tag
+const NEW_DATES = ["2027-01-02", "2027-01-01", "2026-12-31"];
+ARTS.forEach((a) => { a.date = NEW_DATES[a.i % 3]; a.isNew = a.date === "2027-01-02"; });
+const OLD = require("./lib-old-guides.js").load();
+const ALL = ARTS.concat(OLD).map((a, k) => ({ a, k })).sort((x, y) => (y.a.date > x.a.date ? 1 : y.a.date < x.a.date ? -1 : x.k - y.k)).map((x) => x.a);
+const MONS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const fmtShort = (d) => `${+d.slice(8)} ${MONS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+const fmtLong = (d) => `${+d.slice(8)} ${MONL[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+
 // each article has a designed cover tile (scripts/data/article-tiles.json); cut from the supplied 30-image guide sheet
 const tile = (a, eager) => {
+  if (a.old) {
+    const c = eager ? a.cover : a.cardImg;
+    const set = eager && c.srcset ? ` srcset="${c.srcset}" sizes="(max-width: 900px) 100vw, 460px"` : "";
+    return `<img src="${c.src}"${set} width="${c.w}" height="${c.h}" alt="${esc(c.alt)}"${eager ? ' fetchpriority="high" decoding="async"' : ' loading="lazy" decoding="async"'}>`;
+  }
   const d = TILES[a.slug];
   return `<img src="/assets/img/opt/articles/${a.slug}.webp?v=2" width="${d.w}" height="${d.h}" alt="${esc(a.alt)}"${eager ? ' fetchpriority="high" decoding="async"' : ' loading="lazy" decoding="async"'}>`;
 };
@@ -141,12 +156,13 @@ const FAQ_STD = [
 ];
 
 function related(a) {
-  const same = ARTS.filter((x) => x.cat === a.cat && x.slug !== a.slug);
-  const idx = same.findIndex((x) => x.i > a.i);
-  const rot = idx < 0 ? same : [...same.slice(idx), ...same.slice(0, idx)];
-  const others = ARTS.filter((x) => x.cat !== a.cat);
-  const pick = rot.slice(0, 2).concat(others[(a.i * 7) % others.length]);
-  return pick.filter(Boolean).slice(0, 3);
+  const me = ALL.indexOf(a);
+  const same = ALL.filter((x) => x.cat === a.cat && x.slug !== a.slug);
+  const pos = same.findIndex((x) => ALL.indexOf(x) > me);
+  const rot = pos < 0 ? same : [...same.slice(pos), ...same.slice(0, pos)];
+  const others = ALL.filter((x) => x.cat !== a.cat);
+  const pick = rot.slice(0, 3).concat(others[(me * 7) % others.length]);
+  return pick.filter(Boolean).slice(0, 4);
 }
 
 const card = (a, lazy = true) => `<a class="ar-card" href="/guides/${a.slug}"><span class="ar-card__media">${tile(a, false)}</span><span class="ar-card__body"><span class="ar-card__cat">${esc(CATS[a.cat].label)}</span><span class="ar-card__title">${esc(a.title)}</span><span class="ar-card__meta">${a.mins} min read</span></span></a>`;
@@ -154,24 +170,28 @@ const card = (a, lazy = true) => `<a class="ar-card" href="/guides/${a.slug}"><s
 function page(a) {
   const url = `${HOST}/guides/${a.slug}`;
   const cat = CATS[a.cat];
-  const ogImg = `${HOST}/assets/img/og/articles/${a.slug}.jpg?v=2`;
-  const sec = a.secs;
+  const ogImg = a.old ? a.ogImage : `${HOST}/assets/img/og/articles/${a.slug}.jpg?v=2`;
+  const ogW = a.old ? a.ogW : "1200", ogH = a.old ? a.ogH : "630";
+  const sec = a.secs || {};
   const first = (t) => sentences(t)[0];
-  const glance = [first(sec.practical), first(sec.check), first(sec.expert)].filter(Boolean);
+  const glance = a.old ? [] : [first(sec.practical), first(sec.check), first(sec.expert)].filter(Boolean);
   const LG = longOf(a.slug);
-  const faq = [[`${a.title.replace(/\?$/, "")}? The short answer`, a.direct]].concat(LG.faqs || [], FAQ_STD);
+  const faq = a.old ? (a.faqs.length ? [[`${a.title.replace(/\?$/, "")}? The short answer`, a.direct]].concat(a.faqs) : [[`${a.title.replace(/\?$/, "")}? The short answer`, a.direct]].concat(FAQ_STD)) : [[`${a.title.replace(/\?$/, "")}? The short answer`, a.direct]].concat(LG.faqs || [], FAQ_STD);
   const lgHtml = (LG.sections || []).map((x) => `<h2 id="${slugId(x.h)}">${esc(x.h)}</h2>\n        ${(x.p || []).map((t) => `<p>${mark(t, a.slug)}</p>`).join("\n        ")}${x.ul ? `\n        <ul>${x.ul.map((t) => `<li>${mark(t, a.slug)}</li>`).join("")}</ul>` : ""}${(x.p2 || []).map((t) => `\n        <p>${mark(t, a.slug)}</p>`).join("")}`).join("\n        ");
   const lgText = (LG.sections || []).map((x) => (x.p || []).concat(x.ul || [], x.p2 || []).join(" ")).join(" ").replace(/\[\[(.+?)\|.+?\]\]/g, "$1");
-  const links = a.links.filter(exists);
-  const toc = [["quick", "Quick answer"], ["decision", "The practical decision"], ["check", "What to check before you commit"], ["expert", "The expert perspective and next steps"]].concat((LG.sections || []).map((x) => [slugId(x.h), x.h]), [["faq", "Questions readers commonly ask"], ["next", "Next step"]]);
+  const links = a.old ? a.links.filter((l) => exists(l.href)).map((l) => l.href) : a.links.filter(exists);
+  const oldLabel = {}; if (a.old) a.links.forEach((l) => { if (l.text) oldLabel[l.href] = l.text; });
+  const toc = a.old
+    ? [["quick", "Quick answer"]].concat(a.h2s.map((h) => [h[0], h[1]]), [["faq", "Questions readers commonly ask"], ["next", "Next step"]])
+    : [["quick", "Quick answer"], ["decision", "The practical decision"], ["check", "What to check before you commit"], ["expert", "The expert perspective and next steps"]].concat((LG.sections || []).map((x) => [slugId(x.h), x.h]), [["faq", "Questions readers commonly ask"], ["next", "Next step"]]);
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "BlogPosting", "@id": `${url}#article`, headline: a.title, description: a.desc, mainEntityOfPage: { "@id": `${url}#webpage` }, url,
-        image: { "@type": "ImageObject", url: ogImg, width: 1200, height: 630 }, datePublished: PUBLISHED, dateModified: MODIFIED, inLanguage: "en-IN",
+        image: { "@type": "ImageObject", url: ogImg, width: 1200, height: 630 }, datePublished: a.date, dateModified: a.date, inLanguage: "en-IN",
         author: { "@type": "Organization", "@id": `${HOST}/#organization`, name: "Book A Shoot" }, publisher: { "@id": `${HOST}/#organization` },
-        articleSection: cat.label, keywords: [a.kw, a.short].join(", "), wordCount: words(a.direct + " " + sec.practical + " " + sec.check + " " + sec.expert + " " + lgText),
+        articleSection: cat.label, keywords: [a.kw, a.short].join(", "), wordCount: a.old ? words(a.direct + " " + a.bodyHtml.replace(/<[^>]+>/g, " ")) : words(a.direct + " " + sec.practical + " " + sec.check + " " + sec.expert + " " + lgText),
         about: { "@type": "Thing", name: a.kw }, isPartOf: { "@id": `${HOST}/guides#webpage` },
         speakable: { "@type": "SpeakableSpecification", cssSelector: [".ar-quick__text", ".ar-hero h1"] },
       },
@@ -183,7 +203,14 @@ function page(a) {
   // the breadcrumb item without a URL (category) is not allowed by Google for the last items only; keep item for the category hub anchor
   ld["@graph"][2].itemListElement[2].item = `${HOST}/guides#${a.cat}`;
   const midCta = `<aside class="ar-cta" aria-label="Start your booking"><div><strong>Have your brief ready?</strong><p>Add your requirements, see your budget before you send, and customise it. Up to six verified professionals can respond. No platform fee.</p></div><div class="ar-cta__btns"><a class="btn" href="${LOGIN}">Book now</a><a class="btn btn--ghost" href="/how-to-book">How to book</a></div></aside>`;
-  const chips = links.map((l) => `<a href="${l}">${esc(LABELS[l] || l)}</a>`).join("");
+  const chips = links.map((l) => `<a href="${l}">${esc(LABELS[l] || oldLabel[l] || l)}</a>`).join("");
+  let oldProse = "";
+  if (a.old) {
+    const cta = a.ctaH ? `<aside class="ar-cta" aria-label="Start your booking"><div><strong>${esc(a.ctaH)}</strong><p>${esc(a.ctaP)}</p></div><div class="ar-cta__btns"><a class="btn" href="${LOGIN}">Book now</a><a class="btn btn--ghost" href="/how-to-book">How to book</a></div></aside>` : "";
+    const parts = a.bodyHtml.split(/(?=<h2 )/);
+    // standard call-to-action after the second section, the guide's own after the last one
+    oldProse = parts.map((p, n) => (n === 2 && !a.ctaH ? midCta : "") + p).join("\n") + (parts.length < 3 && !a.ctaH ? midCta : "") + "\n" + (cta || "");
+  }
   return `<!DOCTYPE html>
 <html lang="en-IN">
 <head>
@@ -201,12 +228,12 @@ function page(a) {
 <meta property="og:title" content="${esc(a.seoTitle)}">
 <meta property="og:description" content="${esc(a.desc)}">
 <meta property="og:image" content="${ogImg}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="${ogW}">
+<meta property="og:image:height" content="${ogH}">
 <meta property="og:image:alt" content="${esc(a.alt)}">
 <meta property="og:locale" content="en_IN">
-<meta property="article:published_time" content="${PUBLISHED}">
-<meta property="article:modified_time" content="${MODIFIED}">
+<meta property="article:published_time" content="${a.date}">
+<meta property="article:modified_time" content="${a.date}">
 <meta property="article:section" content="${esc(cat.label)}">
 <meta property="article:tag" content="${esc(a.kw)}">
 <meta name="twitter:card" content="summary_large_image">
@@ -226,7 +253,7 @@ ${chromeTop}<div class="ar-progress" aria-hidden="true"><span></span></div>
       <nav class="ar-crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides">Guides</a><span aria-hidden="true">/</span><a href="/guides#${a.cat}">${esc(cat.label)}</a></nav>
       <p class="ar-chip">${esc(cat.label)}</p>
       <h1 itemprop="headline">${esc(a.title)}</h1>
-      <ul class="ar-meta"><li>By <b>Book A Shoot Editorial Team</b></li><li>${a.mins} min read</li><li>Updated <time datetime="${MODIFIED}" itemprop="dateModified">2 January 2027</time></li></ul>
+      <ul class="ar-meta"><li>By <b>Book A Shoot Editorial Team</b></li><li>${a.mins} min read</li><li>Published <time datetime="${a.date}" itemprop="datePublished">${fmtLong(a.date)}</time></li></ul>
       </div>
       <figure class="ar-cover">${tile(a, true)}</figure>
     </div>
@@ -241,21 +268,21 @@ ${chromeTop}<div class="ar-progress" aria-hidden="true"><span></span></div>
       ${glance.length ? `<section class="ar-glance" aria-label="At a glance"><p class="ar-glance__label">At a glance</p><ul>${glance.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></section>` : ""}
 
       <div class="ar-prose">
-        <h2 id="decision">The practical decision</h2>
+        ${a.old ? oldProse : `<h2 id="decision">The practical decision</h2>
         ${paras(sec.practical)}
         ${midCta}
         <h2 id="check">What to check before you commit</h2>
         ${paras(sec.check)}
         <h2 id="expert">The expert perspective and next steps</h2>
         ${paras(sec.expert)}
-        ${lgHtml}
+        ${lgHtml}`}
       </div>
 
       <section id="faq" class="ar-faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions readers commonly ask</h2>
         ${faq.map(([q, ans], n) => `<details${n === 0 ? " open" : ""}><summary>${esc(q)}</summary><p>${esc(ans)}</p></details>`).join("\n")}
       </section>
 
-      <section id="next" class="ar-next" aria-labelledby="next-h"><h2 id="next-h">Next step</h2><p>${esc(a.next)}</p>
+      <section id="next" class="ar-next" aria-labelledby="next-h"><h2 id="next-h">${a.old && a.nextH ? esc(a.nextH) : "Next step"}</h2><p>${esc(a.old ? (a.nextP || "Send one clear request with your requirements and budget, review the responses, and confirm the final scope and terms with the professional before you pay.") : a.next)}</p>
         <div class="ar-next__btns"><a class="btn" href="${LOGIN}">Start my request</a><a class="btn btn--ghost" href="/how-it-works">See how it works</a></div>
         <p class="ar-note">Zero commission and no platform fee. You pay the professional directly. Confirm the final scope, price and terms in writing with the professional before you pay.</p>
       </section>
@@ -279,27 +306,34 @@ ${chromeBottom.replace("</body>", `<script src="/assets/js/articles.js?${AV}" de
 
 const outDir = path.join(SITE, "guides");
 let n = 0;
-for (const a of ARTS) { fs.writeFileSync(path.join(outDir, a.slug + ".html"), page(a)); n += 1; }
+for (const a of ALL) { fs.writeFileSync(path.join(outDir, a.slug + ".html"), page(a)); n += 1; }
 
 // ---- hub block on /guides: newest first, above the older guides ------------------------------------------------------
 const hubPath = path.join(SITE, "guides.html");
 let hub = fs.readFileSync(hubPath, "utf8");
-const hubCard = (x) => card(x).replace('<a class="ar-card"', `<a data-cat="${x.cat}" class="ar-card"`).replace('<span class="ar-card__meta">', '<span class="ar-card__meta"><span class="ar-new">New</span> 2 Jan 2027 &middot; ');
+const hubCard = (x) => card(x).replace('<a class="ar-card"', `<a data-cat="${x.cat}" class="ar-card"`).replace('<span class="ar-card__meta">', `<span class="ar-card__meta">${x.isNew ? '<span class="ar-new">New</span> ' : ""}${fmtShort(x.date)} &middot; `);
 const block = `<!--ARTICLES-START-->
 <section class="ar-hub" aria-labelledby="ar-hub-h"><div class="ar-wrap">
-  <div class="ar-hub__head"><h2 id="ar-hub-h">Choose, compare and book the right professional</h2><p>${ARTS.length} new practical guides for weddings, family milestones, business shoots, CamReels and booking within your budget.</p>
-  <div class="ar-hub__nav" role="group" aria-label="Filter guides by topic"><button type="button" data-filter="all" aria-pressed="true">All ${ARTS.length}</button>${Object.entries(CATS).map(([k, c]) => `<button type="button" data-filter="${k}" aria-pressed="false">${esc(c.label)}</button>`).join("")}</div></div>
-  <div class="ar-cards ar-cards--hub" data-hub-grid>${ARTS.map(hubCard).join("")}</div>
+  <div class="ar-hub__head"><h2 id="ar-hub-h">Choose, compare and book the right professional</h2><p>${ALL.length} practical guides for weddings, family milestones, business shoots, CamReels and booking within your budget.</p>
+  <div class="ar-hub__nav" role="group" aria-label="Filter guides by topic"><button type="button" data-filter="all" aria-pressed="true">All ${ALL.length}</button>${Object.entries(CATS).map(([k, c]) => `<button type="button" data-filter="${k}" aria-pressed="false">${esc(c.label)}</button>`).join("")}</div></div>
+  <div class="ar-cards ar-cards--hub" data-hub-grid>${ALL.map(hubCard).join("")}</div>
 </div></section>
-<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "ItemList", name: "Book A Shoot customer guides", numberOfItems: ARTS.length, itemListElement: ARTS.map((x, n) => ({ "@type": "ListItem", position: n + 1, url: `${HOST}/guides/${x.slug}`, name: x.title })) }).replace(/</g, "\\u003c")}</script>
+<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "ItemList", name: "Book A Shoot customer guides", numberOfItems: ALL.length, itemListElement: ALL.map((x, n) => ({ "@type": "ListItem", position: n + 1, url: `${HOST}/guides/${x.slug}`, name: x.title })) }).replace(/</g, "\\u003c")}</script>
 <!--ARTICLES-END-->`;
-hub = hub.replace(/<!--ARTICLES-START-->[\s\S]*<!--ARTICLES-END-->\s*/, "");
-hub = hub.replace('<section class="gl">', () => block + '\n<section class="gl">');
-hub = hub.replace('<h2 class="gl__title">Guides</h2>', '<h2 class="gl__title">Earlier guides</h2>');
+// the earlier guides now live in the same grid, so the old separate listing is removed
+const gl0 = hub.indexOf('<section class="gl">');
+if (gl0 >= 0) {
+  let depth = 0, gl1 = gl0; const re = /<\/?section\b/g; re.lastIndex = gl0; let mm;
+  while ((mm = re.exec(hub))) { if (mm[0] === "<section") depth++; else { depth--; if (depth === 0) { gl1 = hub.indexOf(">", mm.index) + 1; break; } } }
+  hub = hub.slice(0, gl0) + "<!--GL-REMOVED-->" + hub.slice(gl1);
+}
+if (/<!--ARTICLES-START-->/.test(hub)) hub = hub.replace(/<!--ARTICLES-START-->[\s\S]*<!--ARTICLES-END-->/, () => block);
+else hub = hub.replace("<!--GL-REMOVED-->", () => block);
+hub = hub.replace("<!--GL-REMOVED-->", "");
 hub = hub.replace(/<link rel="stylesheet" href="\/assets\/css\/articles\.css[^>]*>\n?/, "");
 hub = hub.replace("</head>", () => `<link rel="stylesheet" href="/assets/css/articles.css?${AV}">\n</head>`);
 hub = hub.replace(/<script src="\/assets\/js\/articles\.js[^>]*><\/script>/, "");
 hub = hub.replace("</body>", () => `<script src="/assets/js/articles.js?${AV}" defer></script></body>`);
 fs.writeFileSync(hubPath, hub);
 console.log(`generate-articles: ${n} articles written, hub updated.`);
-module.exports = { ARTS };
+module.exports = { ARTS, ALL };
