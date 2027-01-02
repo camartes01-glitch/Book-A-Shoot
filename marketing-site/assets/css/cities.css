@@ -484,3 +484,18 @@ main.careers .sect-head{margin-bottom:18px}
 .ct-flow__cta{margin-top:18px}
 @media(max-width:1000px){.ct-roles--3{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.ct-roles--3{grid-template-columns:1fr}.ct-cmp--facts th{width:110px}.ct-prose p{font-size:16.5px}}
+/* spacing fixes for the trust, careers and wedding-story pages */
+.ct-fine{font-size:14.5px;line-height:1.65;color:#4b5563;margin:22px 0 0;max-width:72ch}
+.ct-fine a{color:inherit;text-decoration:underline}
+.ct-fine.ct-wrap{padding:6px 0 34px;margin:0 auto}
+.ct-searches{margin-top:24px}
+.ct-chips--gap{margin:18px 0 6px}
+.ct-chips+.ct-flow__cta,.ct-chips+.ct-searches,.ct-chips--gap+.ct-searches{margin-top:22px}
+.ct-flow__cta+.ct-list,.ct-btnrow+.ct-list,.ct-flow__cta+.ct-searches,.ct-btnrow+.ct-searches{margin-top:26px}
+.ct-prose .ct-chips{margin:20px 0 0}
+.ct-prose .ct-list{margin-top:26px}
+.ct-prose .ct-flow__cta{margin:22px 0 0}
+.ct-tg+.ct-flow__cta,.ct-tg+.ct-btnrow,.ct-flow+.ct-flow__cta,.ct-grid3+.ct-searches{margin-top:28px}
+.ct-cmpwrap+.ct-fine{margin-top:16px}
+.ct-btnrow{margin-bottom:0}
+@media(max-width:640px){.ct-fine.ct-wrap{padding:4px 0 28px}.ct-chips--gap{margin-top:16px}.ct-searches{margin-top:20px;font-size:14px}.ct-prose .ct-flow__cta .ct-btn{flex:1 1 100%;justify-content:center;text-align:center}}
